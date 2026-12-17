@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from engine import load_env
 
 load_env()
+DEFAULT_BASE_URL = "https://api.hindsight.ai"
 _client = None
 _ready_banks: set[str] = set()
 
@@ -24,16 +25,16 @@ class MemoryUnavailable(RuntimeError):
 
 
 def configured() -> bool:
-    return bool(os.environ.get("HINDSIGHT_BASE_URL") and os.environ.get("HINDSIGHT_API_KEY"))
+    return bool(os.environ.get("HINDSIGHT_API_KEY"))
 
 
 def client():
     global _client
     if _client is None:
         if not configured():
-            raise MemoryUnavailable("Set HINDSIGHT_BASE_URL and HINDSIGHT_API_KEY in app/.env")
+            raise MemoryUnavailable("Set HINDSIGHT_API_KEY in app/.env")
         from hindsight_client import Hindsight
-        _client = Hindsight(base_url=os.environ["HINDSIGHT_BASE_URL"].rstrip("/"),
+        _client = Hindsight(base_url=(os.environ.get("HINDSIGHT_BASE_URL") or DEFAULT_BASE_URL).rstrip("/"),
                             api_key=os.environ["HINDSIGHT_API_KEY"], timeout=120.0)
     return _client
 
@@ -94,10 +95,10 @@ def recall_rulings(bank: str, query: str) -> list[dict]:
             continue
         scores = getattr(res, "scores", None)
         score = None
-        if scores is not None:
-            score = getattr(scores, "final", None)
+        if scores is not None:  # 'final' is a rank within this result list; 'semantic' is comparable across queries
+            score = getattr(scores, "semantic", None)
             if score is None and isinstance(scores, dict):
-                score = scores.get("final")
+                score = scores.get("semantic")
         out.append({"ruling_id": rid, "text": text, "score": score, "type": getattr(res, "type", None)})
     return out
 

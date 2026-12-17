@@ -1,0 +1,63 @@
+{
+  "started": "2026-12-17 16:55:57",
+  "bank_epoch": "1217165557",
+  "runs": [
+    {
+      "run": "batch 1, memory on (empty)",
+      "documents": 10,
+      "passed": 4,
+      "rejected_by_rule": 3,
+      "sent_to_reviewer": 3,
+      "settled_from_memory": 0,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    },
+    {
+      "run": "batch 2, memory OFF",
+      "documents": 10,
+      "passed": 3,
+      "rejected_by_rule": 1,
+      "sent_to_reviewer": 6,
+      "settled_from_memory": 0,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    },
+    {
+      "run": "batch 2, memory ON",
+      "documents": 10,
+      "passed": 3,
+      "rejected_by_rule": 1,
+      "sent_to_reviewer": 2,
+      "settled_from_memory": 4,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    }
+  ],
+  "rulings": [
+    {
+      "ruling": "R-001",
+      "file": "a05_eye_camp_unsigned.pdf",
+      "decision": "reject",
+      "retained_in_memory": true,
+      "error": ""
+    },
+    {
+      "ruling": "R-002",
+      "file": "a06_cleanliness_drive_undated.pdf",
+      "decision": "reject",
+      "retained_in_memory": true,
+      "error": ""
+    },
+    {
+      "ruling": "R-003",
+      "file": "a07_blood_camp_mixed.pdf",
+      "decision": "accept",
+      "retained_in_memory": true,
+      "error": ""
+    }
+  ],
+  "review_load_memory_off": 6,
+  "review_load_memory_on": 2,
+  "wrong_settlements": 0,
+  "auto_settlements_checked": 4
+}
