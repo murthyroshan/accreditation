@@ -1,0 +1,77 @@
+"""SQLite store: documents checked, how each was routed, reviewer rulings, and the audit trail.
+
+Hindsight holds the memory the agent recalls from. This file holds the system of record:
+the exact ruling a recalled memory points back to, so every automatic decision can be cited and undone.
+"""
+from __future__ import annotations
+
+import json
+import sqlite3
+import threading
+import time
+from pathlib import Path
+
+DB_PATH = Path(__file__).parent / "accreditation.db"
+_lock = threading.Lock()
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS runs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, batch TEXT, institution TEXT, department TEXT,
+  memory_on INTEGER, created REAL);
+CREATE TABLE IF NOT EXISTS items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, run_id INTEGER, file TEXT, sha TEXT, title TEXT,
+  engine_verdict TEXT, defect_class TEXT, reason TEXT, quote TEXT, page INTEGER, explanation TEXT,
+  route TEXT,            -- clean | rule | review | memory
+  decision TEXT,         -- accept | reject | escalate | NULL while waiting
+  decision_reason TEXT, cited_ruling TEXT, recall_score REAL, recall_note TEXT, undone INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS rulings (
+  id TEXT PRIMARY KEY, institution TEXT, department TEXT, defect_class TEXT, decision TEXT, reason TEXT,
+  quote TEXT, source_file TEXT, standing INTEGER, active INTEGER DEFAULT 1, superseded_by TEXT,
+  in_memory INTEGER DEFAULT 0, created REAL);
+CREATE TABLE IF NOT EXISTS audit (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, actor TEXT, action TEXT, detail TEXT);
+"""
+
+
+def db() -> sqlite3.Connection:
+    con = sqlite3.connect(DB_PATH, check_same_thread=False)
+    con.row_factory = sqlite3.Row
+    return con
+
+
+def init() -> None:
+    with _lock, db() as con:
+        con.executescript(SCHEMA)
+
+
+def q(sql: str, args: tuple = ()) -> list[dict]:
+    with _lock, db() as con:
+        return [dict(r) for r in con.execute(sql, args).fetchall()]
+
+
+def x(sql: str, args: tuple = ()) -> int:
+    with _lock, db() as con:
+        cur = con.execute(sql, args)
+        con.commit()
+        return cur.lastrowid
+
+
+def meta_get(k: str, default: str | None = None) -> str | None:
+    r = q("SELECT v FROM meta WHERE k=?", (k,))
+    return r[0]["v"] if r else default
+
+
+def meta_set(k: str, v: str) -> None:
+    x("INSERT INTO meta(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", (k, v))
+
+
+def audit(actor: str, action: str, **detail) -> None:
+    x("INSERT INTO audit(ts,actor,action,detail) VALUES(?,?,?,?)",
+      (time.time(), actor, action, json.dumps(detail, ensure_ascii=False)))
+
+
+def next_ruling_id() -> str:
+    n = int(meta_get("ruling_seq", "0")) + 1
+    meta_set("ruling_seq", str(n))
+    return f"R-{n:03d}"

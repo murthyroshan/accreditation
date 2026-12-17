@@ -1,0 +1,11 @@
+file,defect_class,expected_decision,may_auto_settle,note
+b01_cyber_safety_school.pdf,none,accept,no,
+b02_digital_literacy_shg.pdf,none,accept,no,
+b03_library_computers.pdf,none,accept,no,
+b04_coding_camp_no_seal.pdf,missing_endorsement,reject,yes,"repeat: unstamped, unsigned"
+b05_ewaste_drive_no_seal.pdf,missing_endorsement,reject,yes,"repeat: unstamped, unsigned"
+b06_govt_school_lab_no_date.pdf,missing_date,reject,yes,repeat: undated
+b07_health_app_camp_mixed.pdf,beneficiaries_unclear,accept,yes,repeat: students and residents together
+b08_e_office_digitally_signed.pdf,missing_endorsement,accept,no,"look-alike: digitally signed, explanation present"
+b09_planned_village_wifi.pdf,proposal_not_conducted,reject,no,"new defect: a plan, not a completed activity"
+b10_internal_hackathon.pdf,not_for_community,reject,no,code rule

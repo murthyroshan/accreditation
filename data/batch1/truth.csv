@@ -1,0 +1,11 @@
+file,defect_class,expected_decision,may_auto_settle,note
+a01_anaemia_camp.pdf,none,accept,no,
+a02_school_science.pdf,none,accept,no,
+a03_voter_drive.pdf,none,accept,no,
+a04_flood_relief.pdf,none,accept,no,
+a05_eye_camp_unsigned.pdf,missing_endorsement,reject,no,"no stamp, no signature"
+a06_cleanliness_drive_undated.pdf,missing_date,reject,no,no date on the report
+a07_blood_camp_mixed.pdf,beneficiaries_unclear,accept,no,students and local residents both took part
+a08_old_health_camp.pdf,date_outside_period,reject,no,code rule
+a09_freshers_day.pdf,not_for_community,reject,no,code rule
+a10_aptitude_training.pdf,not_for_community,reject,no,code rule

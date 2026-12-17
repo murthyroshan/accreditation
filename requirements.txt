@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+python-multipart
+pymupdf
+pyyaml
+google-genai
+rapidfuzz
+pillow
+hindsight-client

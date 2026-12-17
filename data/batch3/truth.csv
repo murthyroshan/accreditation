@@ -1,0 +1,4 @@
+file,defect_class,expected_decision,may_auto_settle,note
+c01_solar_lamp_village.pdf,none,accept,no,
+c02_radio_workshop_no_seal.pdf,missing_endorsement,reject,yes,"transfer: unstamped, unsigned"
+c03_water_sensor_no_date.pdf,missing_date,reject,yes,transfer: undated

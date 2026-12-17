@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+app/.env
+app/.cache/
+app/accreditation.db
+data/real_public/
