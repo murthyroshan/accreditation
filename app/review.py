@@ -9,6 +9,7 @@ Routes
 from __future__ import annotations
 
 import csv
+import json
 import os
 import re
 import time
@@ -240,8 +241,22 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
     if score is not None and score < MIN_SCORE:
         return {"route": "review", "cited_ruling": top["id"], "recall_score": score,
                 "note": f"Ruling {top['id']} was recalled with low confidence ({score:.2f}); sent to reviewer."}
+    bank = bank_for(institution)
+    # Standing instructions are matched here, on the department and the defect, not by asking a model: when a
+    # model was asked, an instruction about one department also blocked a different department.
+    for d in store.q("SELECT * FROM directives WHERE institution=? AND active=1 ORDER BY id", (institution,)):
+        if ((not d["department"] or d["department"].lower() in department.lower())
+                and (not d["defect_class"] or d["defect_class"] == cls)):
+            return {"route": "review", "cited_ruling": top["id"],
+                    "note": (f"Ruling {top['id']} would apply, but the standing instruction \"{d['name']}\" says "
+                             f"this must go to a person: {_clip(d['content'], 200)}")}
+    belief = None
+    try:
+        belief = memory.belief_behind(bank, query, top["id"])
+    except Exception:  # noqa: BLE001  the evidence trail is extra; the settlement does not depend on it
+        belief = None
     return {"route": "memory", "decision": top["decision"], "cited_ruling": top["id"], "recall_score": score,
-            "decision_reason": top["reason"],
+            "decision_reason": top["reason"], "belief": belief,
             "note": f"Settled from ruling {top['id']} ({top['source_file']}): {top['reason']}{why}"}
 
 
@@ -303,15 +318,22 @@ def run_batch(batch: str, memory_on: bool) -> int:
                 out = consult(item, cfg["institution"], cfg["department"], metric_key)
                 memory_down = bool(out.get("memory_down"))
         store.x("INSERT INTO items(run_id,file,sha,title,engine_verdict,defect_class,reason,quote,page,explanation,"
-                "route,decision,decision_reason,cited_ruling,recall_score,recall_note) "
-                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "route,decision,decision_reason,cited_ruling,recall_score,recall_note,belief) "
+                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (run_id, item["file"], item["sha"], item["title"], item["engine_verdict"], item["defect_class"],
                  item["reason"], item["quote"], item["page"], item["explanation"], out["route"],
                  out.get("decision"), out.get("decision_reason"), out.get("cited_ruling"),
-                 out.get("recall_score"), out.get("note", "")))
+                 out.get("recall_score"), out.get("note", ""),
+                 json.dumps(out["belief"]) if out.get("belief") else ""))
         if out["route"] == "memory":
             store.audit("agent", "auto_settled", run=run_id, file=item["file"], decision=out["decision"],
                         ruling=out["cited_ruling"], score=out.get("recall_score"))
+            try:   # memory also learns that the ruling was used, and on whose document
+                memory.retain_application(bank_for(cfg["institution"]), out["cited_ruling"], item["title"],
+                                          cfg["department"], out["decision"], defect_label(item["defect_class"]),
+                                          f"{run_id}-{item['sha'][:8]}")
+            except Exception:  # noqa: BLE001
+                pass
     store.audit("system", "run_finished", run=run_id, **summary(run_id)["counts"])
     return run_id
 
@@ -329,6 +351,7 @@ def summary(run_id: int) -> dict:
         proven += it["decision"] == "accept"
         pending += it["decision"] is None
         it["defect_label"] = defect_label(it["defect_class"]) if it["defect_class"] else ""
+        it["belief"] = json.loads(it["belief"]) if it.get("belief") else None
         it["defect_basis"] = DEFECTS.get(it["defect_class"], ("", ""))[1] if it["defect_class"] else ""
         tr = t.get(it["file"])
         if tr:
@@ -444,15 +467,157 @@ def undo(item_id: int) -> None:
                 retained_in_memory=kept)
 
 
-def withdraw(ruling_id: str) -> None:
+def withdraw(ruling_id: str, reason: str = "") -> dict:
+    """Withdraw a ruling. Locally it stops being applied at once. In memory, every fact Hindsight extracted from
+    it is invalidated with the reason, so it drops out of recall and the beliefs built on it are recomputed."""
     r = store.q("SELECT * FROM rulings WHERE id=?", (ruling_id,))
     if not r or not r[0]["active"]:
         raise ValueError("unknown or already withdrawn ruling")
+    why = reason.strip() or "Withdrawn by the reviewer."
     store.x("UPDATE rulings SET active=0 WHERE id=?", (ruling_id,))
+    forgotten, err = 0, ""
+    try:
+        forgotten = memory.invalidate_ruling(bank_for(r[0]["institution"]), ruling_id, why)
+    except Exception as e:  # noqa: BLE001
+        err = str(e)[:160]
     kept = _remember(r[0]["institution"],
-                     f"Reviewer ruling {ruling_id} has been withdrawn by the reviewer and must no longer be applied.",
-                     f"withdraw-{ruling_id}", ["ruling_event"])
-    store.audit("reviewer", "ruling_withdrawn", ruling=ruling_id, retained_in_memory=kept)
+                     f"Reviewer ruling {ruling_id} has been withdrawn by the reviewer and must no longer be applied. "
+                     f"Reason: {why}", f"withdraw-{ruling_id}", ["ruling_event"])
+    store.audit("reviewer", "ruling_withdrawn", ruling=ruling_id, reason=why, facts_invalidated_in_memory=forgotten,
+                retained_in_memory=kept, memory_error=err)
+    return {"facts_invalidated": forgotten, "memory_error": err}
+
+
+# ---------------- the front page ----------------
+def overview() -> dict:
+    """One view of what has been learned: totals, the load with and without memory, and recent settlements."""
+    latest: dict[tuple, dict] = {}
+    for r in store.q("SELECT * FROM runs ORDER BY id"):
+        latest[(r["batch"], r["memory_on"])] = r
+    settled = wrong = checked = 0
+    pairs = []
+    for (batch, on), r in latest.items():
+        if not on:
+            continue
+        s = summary(r["id"])
+        settled += s["auto_settled"]
+        wrong += s["wrong_settles"]
+        checked += s["auto_settles_checked"]
+        off = latest.get((batch, 0))
+        if off:
+            pairs.append({"batch": batch, "department": r["department"],
+                          "without_memory": summary(off["id"])["review_load"], "with_memory": s["review_load"]})
+    recent = store.q(
+        "SELECT i.title, i.file, i.decision, i.cited_ruling, i.belief, r.department, g.reason, g.source_file "
+        "FROM items i JOIN runs r ON r.id=i.run_id JOIN rulings g ON g.id=i.cited_ruling "
+        "WHERE i.route='memory' ORDER BY i.id DESC LIMIT 5")
+    for x in recent:
+        x["belief"] = json.loads(x["belief"]) if x["belief"] else None
+    return {"standing_rulings": store.q("SELECT COUNT(*) n FROM rulings WHERE active=1 AND standing=1")[0]["n"],
+            "settled_from_memory": settled, "wrong_settlements": wrong, "settlements_checked": checked,
+            "pairs": pairs, "recent": recent, "runs": len(latest)}
+
+
+def apply_recorded_rulings(run_id: int) -> list[dict]:
+    """For the guided run: apply the reviewer rulings recorded for this batch (rulings.csv), as a person would."""
+    run = store.q("SELECT * FROM runs WHERE id=?", (run_id,))
+    if not run:
+        raise ValueError("unknown run")
+    p = DATA / run[0]["batch"] / "rulings.csv"
+    if not p.exists():
+        return []
+    by_file = {i["file"]: i for i in store.q("SELECT * FROM items WHERE run_id=?", (run_id,))}
+    out = []
+    with open(p, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            it = by_file.get(r["file"])
+            if not it or it["route"] != "review" or it["decision"]:
+                continue
+            res = rule_on(it["id"], r["decision"], r["reason"], r["standing"] == "yes")
+            out.append({"ruling": res["ruling"], "file": r["file"], "decision": r["decision"], "reason": r["reason"],
+                        "retained_in_memory": res["retained_in_memory"], "memory_error": res["memory_error"]})
+    return out
+
+
+# ---------------- the rulebook Hindsight writes, checked against the record ----------------
+def rulebook_page(institution: str) -> dict:
+    """Hindsight's own page of the rules, with the versions seen so far and a check against the record: which
+    standing rulings the page fails to mention. The page is memory's account; the record is the authority."""
+    bank = bank_for(institution)
+    memory.ensure_bank(bank, institution)
+    page = memory.mental_model(bank)
+    last = store.q("SELECT content FROM rulebook_versions WHERE institution=? ORDER BY id DESC LIMIT 1", (institution,))
+    if page["content"] and (not last or last[0]["content"] != page["content"]):
+        store.x("INSERT INTO rulebook_versions(institution,content,seen_at) VALUES(?,?,?)",
+                (institution, page["content"], time.time()))
+    versions = store.q("SELECT content, seen_at FROM rulebook_versions WHERE institution=? ORDER BY id DESC",
+                       (institution,))
+    standing = store.q("SELECT id FROM rulings WHERE institution=? AND active=1 AND standing=1 ORDER BY created",
+                       (institution,))
+    withdrawn = store.q("SELECT id FROM rulings WHERE institution=? AND active=0 ORDER BY created", (institution,))
+    text = page["content"]
+    return {**page, "bank": bank, "versions": versions,
+            "missing": [r["id"] for r in standing if text and r["id"] not in text],
+            "stale": [r["id"] for r in withdrawn if r["id"] in text], "standing_count": len(standing)}
+
+
+def department_patterns(institution: str) -> list[dict]:
+    """Which departments keep submitting which defects, counted from the record (latest check of each batch)."""
+    latest = {}
+    for r in store.q("SELECT id, batch, department FROM runs WHERE institution=? ORDER BY id", (institution,)):
+        latest[r["batch"]] = r
+    rows: dict[tuple, dict] = {}
+    for r in latest.values():
+        for x in store.q("SELECT defect_class, route FROM items WHERE run_id=? AND defect_class IS NOT NULL "
+                         "AND route IN ('review','memory')", (r["id"],)):
+            k = (r["department"], x["defect_class"])
+            row = rows.setdefault(k, {"department": r["department"], "defect": defect_label(x["defect_class"]),
+                                      "documents": 0, "settled_from_memory": 0})
+            row["documents"] += 1
+            row["settled_from_memory"] += x["route"] == "memory"
+    return sorted(rows.values(), key=lambda r: (-r["documents"], r["department"]))
+
+
+# ---------------- standing instructions (directives) ----------------
+def directives(institution: str | None = None) -> list[dict]:
+    if institution:
+        return store.q("SELECT * FROM directives WHERE institution=? AND active=1 ORDER BY id", (institution,))
+    return store.q("SELECT * FROM directives WHERE active=1 ORDER BY id")
+
+
+def add_directive(institution: str, name: str, content: str, department: str = "", defect_class: str = "") -> dict:
+    """An instruction that documents from a department, or with a defect, always go to a person. It is matched in
+    code, and also stored in Hindsight as a directive so memory's own account of the rules includes it."""
+    if not name.strip() or not content.strip():
+        raise ValueError("A standing instruction needs a short name and the instruction itself.")
+    if not department.strip() and not defect_class.strip():
+        raise ValueError("Say which department or which defect the instruction covers.")
+    if defect_class and defect_class not in DEFECTS:
+        raise ValueError("unknown defect")
+    bank = bank_for(institution)
+    memory.ensure_bank(bank, institution)
+    try:
+        hid = memory.add_directive(bank, name.strip(), content.strip())
+    except Exception:  # noqa: BLE001  it is enforced locally either way
+        hid = ""
+    did = store.x("INSERT INTO directives(institution,name,content,hindsight_id,created,department,defect_class) "
+                  "VALUES(?,?,?,?,?,?,?)", (institution, name.strip(), content.strip(), hid, time.time(),
+                                           department.strip(), defect_class.strip()))
+    store.audit("reviewer", "instruction_added", name=name.strip(), instruction=content.strip(), in_memory=bool(hid))
+    return {"id": did, "hindsight_id": hid}
+
+
+def remove_directive(directive_id: int) -> None:
+    d = store.q("SELECT * FROM directives WHERE id=? AND active=1", (directive_id,))
+    if not d:
+        raise ValueError("unknown instruction")
+    try:
+        if d[0]["hindsight_id"]:
+            memory.remove_directive(bank_for(d[0]["institution"]), d[0]["hindsight_id"])
+    except Exception:  # noqa: BLE001  it is switched off locally either way, which is what stops it being used
+        pass
+    store.x("UPDATE directives SET active=0 WHERE id=?", (directive_id,))
+    store.audit("reviewer", "instruction_removed", name=d[0]["name"])
 
 
 def reconfirm(ruling_id: str) -> None:
@@ -465,7 +630,7 @@ def reconfirm(ruling_id: str) -> None:
 
 def reset() -> str:
     """Start a fresh demo: clears local records and points at a NEW memory bank. Old banks are left untouched."""
-    for t in ("runs", "items", "rulings", "audit"):
+    for t in ("runs", "items", "rulings", "audit", "directives", "rulebook_versions"):
         store.x(f"DELETE FROM {t}")
     store.meta_set("ruling_seq", "0")
     store.meta_set("epoch", time.strftime("%m%d%H%M%S"))
@@ -606,13 +771,20 @@ def handbook(institution: str, learned: str = "") -> str:
                        + (f"; {r['overturned']} of those were undone and the rule awaits reconfirmation."
                           if r["overturned"] else "."))
         out.append("")
+    ds = directives(institution)
+    if ds:
+        out += ["## Standing instructions", "",
+                "Set by the reviewer. They are enforced by the memory system before anything is settled.", ""]
+        out += [f"- **{d['name']}.** {d['content']} (applies to: {d['department'] or 'any department'}; "
+                f"{defect_label(d['defect_class']) if d['defect_class'] else 'any defect'})" for d in ds] + [""]
     out += ["## What is never decided automatically", "",
             "- A document with a defect no ruling covers.",
             "- A document that explains its own defect, unless a ruling was made on the same kind of explanation.",
             "- A scanned page with no readable text, when the defect is that something is missing.",
-            "- A defect on which two standing rulings disagree.", ""]
+            "- A defect on which two standing rulings disagree.",
+            "- Anything a standing instruction says must go to a person.", ""]
     if learned:
-        out += ["## As recalled by the memory system", "",
-                "The same rules, restated by Hindsight from what it has retained. Compare it with the list above.",
+        out += ["## The rulebook as the memory system has written it", "",
+                "Hindsight rewrites this page by itself as rulings arrive. Compare it with the list above.",
                 "", learned.strip(), ""]
     return "\n".join(out)

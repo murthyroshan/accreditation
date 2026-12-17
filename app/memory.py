@@ -8,15 +8,34 @@ Memory "off" is a flag checked by the caller. Nothing in a bank is ever deleted 
 """
 from __future__ import annotations
 
+import functools
+import json
 import os
 import re
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from pathlib import Path
 
 from engine import load_env
 
 load_env()
 DEFAULT_BASE_URL = "https://api.hindsight.ai"
 _client = None
+
+# The Hindsight client keeps one network session tied to the thread that created it. A web server answers each
+# request on a different worker thread, and calls made from a second thread fail ("Timeout context manager
+# should be used inside a task"). So every function here that talks to Hindsight runs on this one thread.
+_MEMORY_THREAD = ThreadPoolExecutor(max_workers=1, thread_name_prefix="hindsight")
+
+
+def on_memory_thread(fn):
+    @functools.wraps(fn)
+    def run(*args, **kwargs):
+        if threading.current_thread().name.startswith("hindsight"):
+            return fn(*args, **kwargs)          # already there: a memory function calling another one
+        return _MEMORY_THREAD.submit(fn, *args, **kwargs).result()
+    return run
 _ready_banks: set[str] = set()
 
 
@@ -44,18 +63,32 @@ def bank_id(institution: str, epoch: str) -> str:
     return f"accreditation-{slug}-{epoch}"
 
 
+# Bank missions and the mental models every bank starts with, in the template format Hindsight's own agents use
+TEMPLATE = json.loads((Path(__file__).parent / "bank-template.json").read_text(encoding="utf-8"))
+RULEBOOK = "reviewers-rulebook"
+
 MISSION = ("You are the memory of an evidence reviewer for accreditation submissions. Remember each ruling the "
            "reviewer makes on a flagged document: the kind of defect, whether the document was accepted or "
            "rejected, and the reviewer's stated reason, including any exception the reviewer mentions.")
 
 
+@on_memory_thread
 def ensure_bank(bank: str, name: str) -> None:
+    """Create the bank with its missions, and the mental models Hindsight keeps rewriting as rulings arrive."""
     if bank in _ready_banks:
         return
     try:
-        client().create_bank(bank_id=bank, name=name, mission=MISSION, retain_mission=MISSION)
+        client().create_bank(bank_id=bank, name=name, mission=MISSION,
+                             retain_mission=TEMPLATE["bank"]["retain_mission"],
+                             observations_mission=TEMPLATE["bank"]["observations_mission"])
     except Exception:  # noqa: BLE001  bank already exists, or the server creates it on first write
         pass
+    for mm in TEMPLATE["mental_models"]:
+        try:
+            client().create_mental_model(bank_id=bank, name=mm["name"], source_query=mm["source_query"],
+                                         max_tokens=mm.get("max_tokens"), trigger=mm.get("trigger"), id=mm["id"])
+        except Exception:  # noqa: BLE001  already there
+            pass
     _ready_banks.add(bank)
 
 
@@ -74,6 +107,7 @@ def ruling_text(r: dict) -> str:
             f"Reviewer's reason: {r['reason']} {scope}")
 
 
+@on_memory_thread
 def retain_ruling(bank: str, r: dict) -> None:
     client().retain(
         bank_id=bank, content=ruling_text(r), context="reviewer ruling on a flagged evidence document",
@@ -86,6 +120,7 @@ def retain_ruling(bank: str, r: dict) -> None:
 RULING_ID = re.compile(r"\bR-\d{3}\b")
 
 
+@on_memory_thread
 def recall_rulings(bank: str, query: str) -> list[dict]:
     """Returns [{ruling_id, text, score, type}] for memories that point back to a reviewer ruling."""
     resp = client().recall(bank_id=bank, query=query, budget="low", max_tokens=2048)
@@ -109,6 +144,7 @@ def recall_rulings(bank: str, query: str) -> list[dict]:
     return out
 
 
+@on_memory_thread
 def standing_rules(bank: str) -> str:
     """Hindsight's own statement of what it has learned, for the memory inspector."""
     resp = client().reflect(
@@ -119,6 +155,7 @@ def standing_rules(bank: str) -> str:
     return getattr(resp, "text", "") or ""
 
 
+@on_memory_thread
 def observations(bank: str) -> list[str]:
     try:
         resp = client().list_memories(bank_id=bank, type="observation", limit=50)
@@ -136,6 +173,7 @@ JUDGE_SCHEMA = {"type": "object",
                 "required": ["covered", "ruling_id", "confidence", "why"]}
 
 
+@on_memory_thread
 def judge_exception(bank: str, defect_label: str, title: str, explanation: str, candidates: list[dict],
                     document_text: str = "") -> dict:
     """A document explains its own defect. Ask Hindsight whether an earlier ruling, made on a document that gave
@@ -158,8 +196,107 @@ def judge_exception(bank: str, defect_label: str, title: str, explanation: str, 
             "why": out.get("why") or (getattr(resp, "text", "") or "")[:300]}
 
 
+@on_memory_thread
 def note(bank: str, text: str, doc_id: str, tags: list[str]) -> None:
     """Retain an event about a ruling (withdrawn, overturned) so the bank's own account stays true."""
     client().retain(bank_id=bank, content=text, context="change to a reviewer ruling",
                     timestamp=datetime.now(timezone.utc), document_id=doc_id,
                     metadata={"kind": "ruling_event"}, tags=tags)
+
+
+# ---------------- what Hindsight itself has made of the rulings ----------------
+def _d(x) -> dict:
+    return x if isinstance(x, dict) else getattr(x, "__dict__", {}) or {}
+
+
+@on_memory_thread
+def mental_model(bank: str, model_id: str = RULEBOOK) -> dict:
+    """The current text of a mental model: a page Hindsight rewrites by itself after each consolidation."""
+    d = _d(client().get_mental_model(bank_id=bank, mental_model_id=model_id, detail="full"))
+    return {"id": model_id, "name": d.get("name") or model_id, "content": d.get("content") or "",
+            "refreshed_at": str(d.get("last_refreshed_at") or ""), "stale": bool(d.get("is_stale"))}
+
+
+@on_memory_thread
+def mental_model_history(bank: str, model_id: str = RULEBOOK) -> list[dict]:
+    """Earlier versions of the page, newest first: what it said before each rewrite, and when it changed."""
+    out = []
+    for h in client().get_mental_model_history(bank_id=bank, mental_model_id=model_id) or []:
+        d = _d(h)
+        out.append({"changed_at": str(d.get("changed_at") or d.get("created_at") or ""),
+                    "previous_content": d.get("previous_content") or "",
+                    "failed": bool(d.get("refresh_failed"))})
+    return out
+
+
+@on_memory_thread
+def refresh_mental_model(bank: str, model_id: str = RULEBOOK) -> None:
+    client().refresh_mental_model(bank_id=bank, mental_model_id=model_id)
+
+
+@on_memory_thread
+def belief_behind(bank: str, query: str, ruling_id: str) -> dict | None:
+    """The consolidated belief (observation) that rests on a ruling, with how many facts support it and which
+    rulings those facts come from. This is Hindsight's evidence trail, shown beside an automatic settlement."""
+    resp = client().recall(bank_id=bank, query=query, types=["observation"], budget="low", max_tokens=2048,
+                           include_source_facts=True)
+    facts = getattr(resp, "source_facts", None) or {}
+    best = None
+    for res in getattr(resp, "results", None) or []:
+        d = _d(res)
+        rulings = set()
+        for fid in d.get("source_fact_ids") or []:
+            doc = _d(facts.get(fid)).get("document_id") or ""
+            if doc.startswith("ruling-"):
+                rulings.add(doc.removeprefix("ruling-"))
+        if ruling_id in rulings:
+            cand = {"text": d.get("text") or "", "proof_count": d.get("proof_count") or len(rulings),
+                    "rulings": sorted(rulings)}
+            if best is None or cand["proof_count"] > best["proof_count"]:
+                best = cand
+    return best
+
+
+@on_memory_thread
+def retain_application(bank: str, ruling_id: str, title: str, department: str, decision: str, defect: str,
+                       key: str) -> None:
+    """Tell memory that a ruling was applied to a later document, so its own picture of how often each rule is
+    used, and by which department, keeps growing. Sent in the background: nothing waits on it."""
+    verb = "accepted" if decision == "accept" else "rejected and returned"
+    client().retain(
+        bank_id=bank, retain_async=True, document_id=f"applied-{ruling_id}-{key}",
+        content=(f"Ruling {ruling_id} was applied automatically to a later document. The document '{title}', "
+                 f"submitted by {department}, had the defect: {defect}. It was {verb} under ruling {ruling_id}."),
+        context="an earlier reviewer ruling applied to a later document", timestamp=datetime.now(timezone.utc),
+        metadata={"kind": "application", "ruling_id": ruling_id, "department": department},
+        tags=["application"])
+
+
+@on_memory_thread
+def invalidate_ruling(bank: str, ruling_id: str, reason: str) -> int:
+    """Un-learn a ruling: mark every fact extracted from it as invalidated, with the reason. Hindsight then drops
+    it from recall and recomputes the beliefs that rested on it. Returns how many facts were invalidated."""
+    from hindsight_client.hindsight_client import _run_async
+    from hindsight_client_api.models.update_memory_request import UpdateMemoryRequest
+    c = client()
+    n = 0
+    for m in getattr(c.list_memories(bank_id=bank, document_id=f"ruling-{ruling_id}", limit=50), "items", None) or []:
+        d = _d(m)
+        if d.get("fact_type") == "observation" or d.get("state") == "invalidated":
+            continue
+        _run_async(c.memory.update_memory(bank_id=bank, memory_id=d["id"],
+                                          update_memory_request=UpdateMemoryRequest(state="invalidated", reason=reason)))
+        n += 1
+    return n
+
+
+# ---------------- directives: instructions the reviewer sets that memory must obey ----------------
+@on_memory_thread
+def add_directive(bank: str, name: str, content: str) -> str:
+    d = _d(client().create_directive(bank_id=bank, name=name, content=content, priority=10, is_active=True))
+    return str(d.get("id") or "")
+
+
+@on_memory_thread
+def remove_directive(bank: str, directive_id: str) -> None:
+    client().delete_directive(bank_id=bank, directive_id=directive_id)

@@ -39,6 +39,15 @@ def fresh(tmp_path, monkeypatch):
     monkeypatch.setattr(memory, "retain_ruling", lambda bank, r: state["retained"].append(r))
     monkeypatch.setattr(memory, "note", lambda bank, text, doc_id, tags: state["notes"].append(text))
     monkeypatch.setattr(memory, "judge_exception", lambda *a, **k: dict(state["judge"]))
+    state.update(belief=None, allow={"allowed": True, "instruction": "", "why": ""}, applications=[], forgotten=[],
+                 instructions=[])
+    monkeypatch.setattr(memory, "belief_behind", lambda bank, query, rid: state["belief"])
+    monkeypatch.setattr(memory, "retain_application", lambda *a, **k: state["applications"].append(a))
+    monkeypatch.setattr(memory, "invalidate_ruling",
+                        lambda bank, rid, why: state["forgotten"].append((rid, why)) or 2)
+    monkeypatch.setattr(memory, "add_directive",
+                        lambda bank, name, content: state["instructions"].append(name) or "hd-1")
+    monkeypatch.setattr(memory, "remove_directive", lambda bank, did: None)
     return state
 
 
@@ -468,3 +477,151 @@ def test_precheck_ignores_any_folder_in_the_uploaded_name(monkeypatch, tmp_path)
     out = review.precheck("../../app/evil.pdf", b"%PDF", INST, "D", review.METRIC_KEY)
     assert out["file"] == "evil.pdf" and (tmp_path / "uploads" / out["stored"]).exists()
     assert not (tmp_path / "app").exists()
+
+
+# ---------- un-learning, standing instructions and the evidence trail ----------
+def test_withdrawing_a_ruling_invalidates_it_in_memory_with_the_reason(fresh):
+    rid = rule()
+    out = review.withdraw(rid, "The accreditor now accepts unsigned reports.")
+    assert fresh["forgotten"] == [(rid, "The accreditor now accepts unsigned reports.")]
+    assert out["facts_invalidated"] == 2
+    assert review.consult(doc(), INST)["route"] == "review"
+
+
+def test_an_instruction_for_one_department_does_not_block_another(fresh):
+    """Found live: when a model was asked to apply an instruction, one about a single department also blocked a
+    different department. Instructions are now matched in code."""
+    rid = rule()
+    review.add_directive(INST, "Finance goes to a person", "Never settle Finance documents automatically.",
+                         department="Finance")
+    out = review.consult(doc(), INST, "Finance Office")
+    assert out["route"] == "review" and out["cited_ruling"] == rid and "Finance goes to a person" in out["note"]
+    assert review.consult(doc(), INST, "Department of Physics")["route"] == "memory"
+
+
+def test_an_instruction_can_cover_one_defect_everywhere(fresh):
+    rule(defect="missing_endorsement")
+    rule(defect="missing_date")
+    review.add_directive(INST, "Seals are always checked by hand", "Send every missing seal to a person.",
+                         defect_class="missing_endorsement")
+    assert review.consult(doc("missing_endorsement"), INST, "Physics")["route"] == "review"
+    assert review.consult(doc("missing_date"), INST, "Physics")["route"] == "memory"
+
+
+def test_a_removed_instruction_no_longer_applies(fresh):
+    rule()
+    added = review.add_directive(INST, "Hold seals", "Send to a person.", defect_class="missing_endorsement")
+    assert review.consult(doc(), INST)["route"] == "review"
+    review.remove_directive(added["id"])
+    assert review.consult(doc(), INST)["route"] == "memory"
+
+
+def test_an_instruction_must_say_what_it_covers(fresh):
+    for kw in ({}, {"defect_class": "no_such_defect"}):
+        with pytest.raises(ValueError):
+            review.add_directive(INST, "Vague", "Be careful.", **kw)
+    with pytest.raises(ValueError):
+        review.add_directive(INST, " ", "x", department="Finance")
+
+
+def test_an_instruction_still_works_if_memory_cannot_store_it(monkeypatch):
+    rule()
+    def down(*a, **k):
+        raise RuntimeError("no network")
+    monkeypatch.setattr(memory, "add_directive", down)
+    review.add_directive(INST, "Hold seals", "Send to a person.", defect_class="missing_endorsement")
+    assert review.consult(doc(), INST)["route"] == "review"
+
+
+def test_a_settlement_carries_the_belief_behind_it_and_survives_without_one(fresh, monkeypatch):
+    rid = rule()
+    fresh["belief"] = {"text": "Unsigned reports are returned.", "proof_count": 3, "rulings": [rid]}
+    assert review.consult(doc(), INST)["belief"]["proof_count"] == 3
+    def down(*a, **k):
+        raise RuntimeError("no evidence trail today")
+    monkeypatch.setattr(memory, "belief_behind", down)
+    out = review.consult(doc(), INST)
+    assert out["route"] == "memory" and out["belief"] is None
+
+
+def test_handbook_lists_standing_instructions(fresh):
+    rule()
+    review.add_directive(INST, "Finance goes to a person", "Never settle Finance documents automatically.",
+                         department="Finance")
+    text = review.handbook(INST)
+    assert "Never settle Finance documents automatically." in text and "applies to: Finance" in text
+
+
+def test_the_bank_template_is_well_formed():
+    t = memory.TEMPLATE
+    assert t["bank"]["retain_mission"] and t["bank"]["observations_mission"]
+    assert [m["id"] for m in t["mental_models"]] == [memory.RULEBOOK]
+    assert t["mental_models"][0]["trigger"]["refresh_after_consolidation"] is True
+
+
+# ---------- Hindsight's own rulebook, checked against the record ----------
+def page(monkeypatch, text):
+    monkeypatch.setattr(memory, "mental_model", lambda bank, model_id=memory.RULEBOOK: {
+        "id": model_id, "name": "Reviewer's rulebook", "content": text, "refreshed_at": "", "stale": False})
+
+
+def test_rulebook_check_names_rulings_the_page_left_out(fresh, monkeypatch):
+    """Found live: the page Hindsight wrote cited one ruling where two applied and left another out."""
+    first, second = rule(), rule(defect="missing_date")
+    page(monkeypatch, f"Unsigned reports are returned ({first}).")
+    out = review.rulebook_page(INST)
+    assert out["missing"] == [second] and out["stale"] == [] and out["standing_count"] == 2
+
+
+def test_rulebook_check_flags_a_withdrawn_ruling_still_on_the_page(fresh, monkeypatch):
+    rid = rule()
+    review.withdraw(rid, "No longer applies.")
+    page(monkeypatch, f"Unsigned reports are returned ({rid}).")
+    assert review.rulebook_page(INST)["stale"] == [rid]
+
+
+def test_rulebook_versions_are_recorded_only_when_the_text_changes(fresh, monkeypatch):
+    rule()
+    page(monkeypatch, "Version one.")
+    review.rulebook_page(INST)
+    review.rulebook_page(INST)
+    page(monkeypatch, "Version two.")
+    out = review.rulebook_page(INST)
+    assert [v["content"] for v in out["versions"]] == ["Version two.", "Version one."]
+    page(monkeypatch, "")
+    assert len(review.rulebook_page(INST)["versions"]) == 2        # an empty page is not a version
+
+
+def test_department_patterns_are_counted_from_the_record():
+    in_batch(1, department="Physics")
+    in_batch(2, department="Physics")
+    in_batch(3, department="Chemistry", route="memory", decision="reject")
+    in_batch(4, department="Chemistry", defect="missing_date")
+    rows = {(r["department"], r["defect"]): r for r in review.department_patterns(INST)}
+    assert rows[("Physics", "No seal or signature")]["documents"] == 2
+    assert rows[("Chemistry", "No seal or signature")]["settled_from_memory"] == 1
+    assert rows[("Chemistry", "No date on the document")]["documents"] == 1
+
+
+def test_memory_calls_from_any_worker_thread_run_on_one_thread():
+    """Found by the guided run: called from a second server thread, the memory client failed and three rulings
+    were silently not stored. Every memory call is now made on a single dedicated thread."""
+    import threading
+    seen = []
+
+    @memory.on_memory_thread
+    def where():
+        seen.append(threading.current_thread().name)
+        return inner()
+
+    @memory.on_memory_thread
+    def inner():                      # a memory function calling another must not wait on itself
+        return threading.current_thread().name
+
+    workers = [threading.Thread(target=where) for _ in range(4)]
+    for w in workers:
+        w.start()
+    for w in workers:
+        w.join(timeout=10)
+    assert len(seen) == 4 and len(set(seen)) == 1 and seen[0].startswith("hindsight")
+    assert where().startswith("hindsight")

@@ -15,6 +15,38 @@ conflicts with an earlier ruling, and anything that explains itself still goes t
 Memory is provided by [Hindsight](https://github.com/vectorize-io/hindsight). With memory switched off, every
 flagged document goes back to the reviewer.
 
+What is different about it:
+
+- **It learns from a person's decision, with the reason.** Not from outcomes written into a seed file.
+- **It knows when not to act.** A document that explains its defect, a scanned page, a defect two rulings
+  disagree on, and anything a standing instruction covers all go to a person.
+- **Hindsight writes the rulebook.** Nobody types it. Hindsight rewrites the page by itself as rulings arrive,
+  and the app checks that page against its own record and says what the page left out.
+- **It can un-learn.** Withdrawing a ruling invalidates the facts Hindsight extracted from it, with the reason,
+  and the rulebook is rewritten without it.
+- **The decision stays in code.** Memory proposes; checks that can be read and tested decide.
+- **It reports its own failures.** See "What went wrong" below.
+
+```mermaid
+flowchart LR
+  D[Department] -->|uploads a document| P[Pre-check]
+  B[Batch of evidence] --> C[Checker: model verdict + code checks]
+  P --> C
+  C -->|clean| OK[Passed]
+  C -->|fixed rule| RJ[Rejected]
+  C -->|flagged| G{Guards in code}
+  G -->|a standing ruling covers it| S[Settled, ruling cited, undo]
+  G -->|new, excused, scanned, disputed| R[Reviewer]
+  R -->|ruling + reason + scope| REC[(Record: SQLite)]
+  R -->|retain| H[(Hindsight bank, one per institution)]
+  H -->|recall before every verdict| G
+  H -->|judges an explanation| G
+  H -->|consolidates| O[Observations with proof counts]
+  O -->|rewrites by itself| RB[Rulebook page]
+  REC -->|checked against| RB
+  S -->|retain: rule applied| H
+```
+
 ## What it does
 
 | Step | What happens |
@@ -46,9 +78,34 @@ A report with no seal that says it is digitally signed goes to the reviewer, who
 After that, another digitally signed report with a verification code is accepted from memory, while a report
 that says "the office was closed, the seal will be added later" still goes to a person.
 
+### What Hindsight does here
+
+| Hindsight feature | Use |
+|---|---|
+| Bank missions | Each institution's bank is told to keep rules, reasons and exceptions and to ignore one-off details (`app/bank-template.json`, in the template format Hindsight's own example agents use) |
+| Retain | Every ruling, with its reason, scope and metric. Also each time a ruling is applied to a later document, overturned or withdrawn |
+| Recall | Before every verdict on a flagged document |
+| Reflect with a schema | Judges whether a document's own explanation is the kind an earlier exception covers |
+| Observations | The belief behind each settlement is shown with how many facts support it and which rulings they came from |
+| Mental model | The reviewer's rulebook, refreshed after each consolidation |
+| Memory invalidation | Withdrawing a ruling invalidates its facts, with the reason |
+| Directives | Standing instructions the reviewer sets are stored as directives |
+
+Two of these are not trusted on their own, because they were wrong in testing:
+
+- **The rulebook page.** Hindsight's page once cited one ruling where two applied and left a ruling number out.
+  The app compares the page with its record and lists what is missing. The record decides what is applied.
+- **Applying an instruction.** When Hindsight was asked whether a standing instruction covered a document, an
+  instruction about one department also blocked a different department. Instructions are now matched on the
+  department and the defect in code, and stored in Hindsight as well.
+
 ### The screen
 
-The document is on the left and its flags are on the right, with a line comparing what is claimed with what
+The front page tells the story in one view: review load run by run, the latest decisions made from memory with
+the rulings they cite, the rulebook Hindsight has written, and a **Run the story** button that plays three
+departments in six captioned steps.
+
+In the Review tab the document is on the left and its flags are on the right, with a line comparing what is claimed with what
 the evidence proves so far. The Memory tab shows the review load run by run as a chart, lists every ruling
 with how often it has been applied and how often undone, lets the reviewer withdraw or reconfirm a ruling,
 and shows Hindsight's own statement of the rules it has learned. There is an audit trail, and a rejection
@@ -109,6 +166,10 @@ What each row tests:
 
 ### What went wrong, and what these numbers do not show
 
+- **Rulings were silently not stored.** Run through the web server, the memory client failed when called from
+  a second worker thread, so the first three rulings of a session never reached Hindsight and nothing on
+  screen said so. Earlier tests through the server had passed by chance. Every memory call now runs on one
+  dedicated thread, and the guided run stops with an error if a ruling is not stored.
 - **Scans broke it once.** On the first run of the scanned copies, two valid, stamped reports were rejected
   from memory: the checker could not see the stamp through the blur, reported it missing with high
   confidence, and the "no seal" ruling was applied. Two of six settlements were wrong. The guard on scanned
@@ -179,15 +240,19 @@ content. `make_regional.py` needs a Chromium-based browser to print the Hindi an
 python -m pytest tests -q
 ```
 
-52 tests cover the checks that decide whether a document may be settled from memory: defect class, scope by
+66 tests cover the checks that decide whether a document may be settled from memory: defect class, scope by
 department, carry-over between metrics, conflicts, exceptions and excuses, scanned pages, undo and reconfirm,
 withdrawal, another institution's rulings, the language check, and what happens when memory cannot be
-reached. They also cover the ruling preview, the handbook, and the department pre-check, including uploads
-that must be refused. Hindsight is replaced by a stand-in, so they need no key.
+reached. They also cover the ruling preview, the handbook, the department pre-check including uploads that
+must be refused, un-learning, standing instructions, the check of Hindsight's rulebook against the record,
+and the thread fault described above. Hindsight is replaced by a stand-in, so they need no key.
 
 ## Using the screen
 
-1. Press **New demo**, choose **Batch 1** and press **Check batch**. Three documents need a ruling.
+The quickest way in is **Run the story** on the front page. To do the same by hand:
+
+1. Open **Review**, press **New demo**, choose **Batch 1** and press **Check batch**. Three documents need a
+   ruling.
 2. Give each a decision and a reason, leaving the scope on the whole institution.
 3. Choose **Batch 2**, switch **Memory** off, and check it: six documents need a ruling.
 4. Switch **Memory** on and check it again: four are settled, each citing the ruling it came from. Rule on
@@ -208,7 +273,8 @@ are left as they are.
 |---|---|
 | `app/engine.py` | Document checker: model verdict, quote verification, date and duplicate checks |
 | `app/review.py` | Routing, reviewer rulings, the memory consult and its guards |
-| `app/memory.py` | Hindsight: retain a ruling, recall rulings, judge an explanation, state the learned rules |
+| `app/memory.py` | Hindsight: retain, recall, judge an explanation, the rulebook page, beliefs, invalidation, directives |
+| `app/bank-template.json` | Bank missions and the rulebook mental model |
 | `app/store.py` | SQLite system of record and audit trail |
 | `app/main.py`, `app/index.html` | Server and reviewer screen |
 | `app/metric_packs/` | The metrics and their rubrics, one file per framework |

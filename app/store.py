@@ -24,7 +24,8 @@ CREATE TABLE IF NOT EXISTS items (
   engine_verdict TEXT, defect_class TEXT, reason TEXT, quote TEXT, page INTEGER, explanation TEXT,
   route TEXT,            -- clean | rule | review | memory
   decision TEXT,         -- accept | reject | escalate | NULL while waiting
-  decision_reason TEXT, cited_ruling TEXT, recall_score REAL, recall_note TEXT, undone INTEGER DEFAULT 0);
+  decision_reason TEXT, cited_ruling TEXT, recall_score REAL, recall_note TEXT, undone INTEGER DEFAULT 0,
+  belief TEXT DEFAULT '');   -- Hindsight's own consolidated belief behind an automatic settlement, as JSON
 CREATE TABLE IF NOT EXISTS rulings (
   id TEXT PRIMARY KEY, institution TEXT, department TEXT, defect_class TEXT, decision TEXT, reason TEXT,
   quote TEXT, source_file TEXT, standing INTEGER, active INTEGER DEFAULT 1, superseded_by TEXT,
@@ -33,6 +34,13 @@ CREATE TABLE IF NOT EXISTS rulings (
   overturned INTEGER DEFAULT 0,         -- automatic settlements from this ruling that a reviewer undid
   scope TEXT DEFAULT 'institution',     -- institution | department | document
   metric TEXT DEFAULT '');              -- the metric the ruled document was submitted under
+CREATE TABLE IF NOT EXISTS directives (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, institution TEXT, name TEXT, content TEXT, active INTEGER DEFAULT 1,
+  hindsight_id TEXT DEFAULT '', created REAL,
+  department TEXT DEFAULT '',     -- the instruction applies to documents from this department (blank = any)
+  defect_class TEXT DEFAULT '');  -- and to this defect (blank = any)
+CREATE TABLE IF NOT EXISTS rulebook_versions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, institution TEXT, content TEXT, seen_at REAL);
 CREATE TABLE IF NOT EXISTS audit (
   id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, actor TEXT, action TEXT, detail TEXT);
 """

@@ -103,8 +103,9 @@ def preview(payload: dict = Body(...)):
 def handbook(institution: str, learned: int = 0):
     text = ""
     if learned and memory.configured():
-        try:
-            text = memory.standing_rules(review.bank_for(institution))
+        try:   # the page Hindsight maintains; fall back to asking it directly if the page is still empty
+            bank = review.bank_for(institution)
+            text = memory.mental_model(bank)["content"] or memory.standing_rules(bank)
         except Exception:  # noqa: BLE001  the handbook is still complete without Hindsight's restatement
             text = ""
     slug = "".join(c if c.isalnum() else "_" for c in institution)[:40]
@@ -115,10 +116,9 @@ def handbook(institution: str, learned: int = 0):
 @app.post("/api/withdraw")
 def withdraw(payload: dict = Body(...)):
     try:
-        review.withdraw(str(payload["ruling_id"]))
+        return {"ok": True, **review.withdraw(str(payload["ruling_id"]), str(payload.get("reason") or ""))}
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
-    return {"ok": True}
 
 
 @app.post("/api/reconfirm")
@@ -156,6 +156,67 @@ def memory_view(learned: int = 0):
         except Exception as e:  # noqa: BLE001
             out["error"] = str(e)[:300]
     return out
+
+
+@app.get("/api/overview")
+def overview():
+    return review.overview()
+
+
+@app.post("/api/story/rulings")
+def story_rulings(payload: dict = Body(...)):
+    try:
+        return review.apply_recorded_rulings(int(payload["run_id"]))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.get("/api/rulebook")
+def rulebook(institution: str):
+    """The pages Hindsight keeps rewriting for this institution, with their earlier versions."""
+    if not memory.configured():
+        raise HTTPException(400, "Hindsight is not configured.")
+    try:
+        return {"institution": institution, "error": "", "page": review.rulebook_page(institution),
+                "patterns": review.department_patterns(institution)}
+    except Exception as e:  # noqa: BLE001
+        return {"institution": institution, "error": str(e).splitlines()[0][:200], "page": None,
+                "patterns": review.department_patterns(institution)}
+
+
+@app.post("/api/rulebook/refresh")
+def rulebook_refresh(payload: dict = Body(...)):
+    try:
+        memory.refresh_mental_model(review.bank_for(str(payload["institution"])))
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, str(e).splitlines()[0][:200]) from e
+    return {"ok": True}
+
+
+@app.get("/api/directives")
+def directives():
+    return review.directives()
+
+
+@app.post("/api/directives")
+def add_directive(payload: dict = Body(...)):
+    try:
+        return review.add_directive(str(payload.get("institution") or ""), str(payload.get("name") or ""),
+                                    str(payload.get("content") or ""), str(payload.get("department") or ""),
+                                    str(payload.get("defect_class") or ""))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, str(e).splitlines()[0][:200]) from e
+
+
+@app.post("/api/directives/remove")
+def remove_directive(payload: dict = Body(...)):
+    try:
+        review.remove_directive(int(payload["id"]))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    return {"ok": True}
 
 
 @app.get("/api/curve")

@@ -1,0 +1,18 @@
+{
+  "version": "1",
+  "bank": {
+    "retain_mission": "Extract each ruling a reviewer makes on a flagged evidence document: the kind of defect, whether the document was accepted or rejected, the reviewer's stated reason, any condition or exception the reviewer mentions, how far the ruling reaches, and the department that submitted the document. Also extract each time an earlier ruling was applied to a later document, overturned, or withdrawn.",
+    "observations_mission": "Observations are the standing rules a reviewer has established for a kind of defect: what to do, why, and every exception or condition, together with how often each rule has been applied and which departments keep submitting documents with which defects. Ignore the details of individual documents and one-off decisions that the reviewer did not make a rule."
+  },
+  "mental_models": [
+    {
+      "id": "reviewers-rulebook",
+      "name": "Reviewer's rulebook",
+      "max_tokens": 4096,
+      "source_query": "What standing rules has the reviewer established for flagged evidence documents? For each rule give the defect, what to do, the reviewer's reason, every exception or condition, and the ruling ids it rests on. Leave out one-off decisions and rulings that were withdrawn.",
+      "trigger": {
+        "refresh_after_consolidation": true
+      }
+    }
+  ]
+}
