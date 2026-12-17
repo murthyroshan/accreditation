@@ -122,7 +122,8 @@ def file(batch: str, name: str):
     p = (review.DATA / batch / name).resolve()
     if batch not in review.BATCHES or review.DATA.resolve() not in p.parents or not p.exists():
         raise HTTPException(404, "not found")
-    return FileResponse(p, media_type="application/pdf", headers={"Content-Disposition": "inline"})
+    return FileResponse(p, media_type=review.MIME.get(p.suffix.lower(), "application/octet-stream"),
+                        headers={"Content-Disposition": "inline"})
 
 
 @app.post("/api/reset")

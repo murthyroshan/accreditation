@@ -1,9 +1,9 @@
 {
-  "started": "2026-12-17 16:55:57",
-  "bank_epoch": "1217165557",
+  "started": "2026-12-17 17:01:17",
+  "bank_epoch": "1217170117",
   "runs": [
     {
-      "run": "batch 1, memory on (empty)",
+      "run": "batch1, memory on (empty)",
       "documents": 10,
       "passed": 4,
       "rejected_by_rule": 3,
@@ -13,7 +13,7 @@
       "wrong_files": []
     },
     {
-      "run": "batch 2, memory OFF",
+      "run": "batch2, memory OFF",
       "documents": 10,
       "passed": 3,
       "rejected_by_rule": 1,
@@ -23,11 +23,41 @@
       "wrong_files": []
     },
     {
-      "run": "batch 2, memory ON",
+      "run": "batch2, memory ON",
       "documents": 10,
       "passed": 3,
       "rejected_by_rule": 1,
       "sent_to_reviewer": 2,
+      "settled_from_memory": 4,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    },
+    {
+      "run": "real_photos_a, memory on (empty)",
+      "documents": 8,
+      "passed": 0,
+      "rejected_by_rule": 3,
+      "sent_to_reviewer": 5,
+      "settled_from_memory": 0,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    },
+    {
+      "run": "real_photos_b, memory OFF",
+      "documents": 16,
+      "passed": 0,
+      "rejected_by_rule": 11,
+      "sent_to_reviewer": 5,
+      "settled_from_memory": 0,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    },
+    {
+      "run": "real_photos_b, memory ON",
+      "documents": 16,
+      "passed": 0,
+      "rejected_by_rule": 11,
+      "sent_to_reviewer": 1,
       "settled_from_memory": 4,
       "wrong_settlements": 0,
       "wrong_files": []
@@ -54,10 +84,41 @@
       "decision": "accept",
       "retained_in_memory": true,
       "error": ""
+    },
+    {
+      "ruling": "R-004",
+      "file": "a02_auxilium_college_autonomous_nss_sp.jpg",
+      "decision": "reject",
+      "retained_in_memory": true,
+      "error": ""
     }
   ],
-  "review_load_memory_off": 6,
-  "review_load_memory_on": 2,
-  "wrong_settlements": 0,
-  "auto_settlements_checked": 4
+  "sequences": [
+    {
+      "title": "Synthetic reports (fictional institution A)",
+      "first": "batch1",
+      "second": "batch2",
+      "review_load_memory_off": 6,
+      "review_load_memory_on": 2,
+      "settled_from_memory": 4,
+      "wrong_settlements": 0,
+      "wrong_files": [],
+      "auto_settlements_checked": 4,
+      "checker_class_matches_hand_label": 20,
+      "documents": 20
+    },
+    {
+      "title": "Real public photographs (Wikimedia Commons)",
+      "first": "real_photos_a",
+      "second": "real_photos_b",
+      "review_load_memory_off": 5,
+      "review_load_memory_on": 1,
+      "settled_from_memory": 4,
+      "wrong_settlements": 0,
+      "wrong_files": [],
+      "auto_settlements_checked": 4,
+      "checker_class_matches_hand_label": 14,
+      "documents": 24
+    }
+  ]
 }

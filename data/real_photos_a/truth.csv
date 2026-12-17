@@ -1,0 +1,9 @@
+file,defect_class,expected_decision,may_auto_settle,note
+a01_ajuttan_ncc.jpg,needs_reviewer,reject,no,unclear
+a02_auxilium_college_autonomous_nss_sp.jpg,photo_no_date,reject,yes,outreach photo with no visible date
+a03_auxilium_college_autonomous_nss_sp.jpg,photo_no_date,reject,yes,outreach photo with no visible date
+a04_auxilium_college_autonomous_nss_sp.jpg,photo_no_date,reject,yes,outreach photo with no visible date
+a05_auxilium_college_autonomous_nss_sp.jpg,photo_no_date,reject,yes,outreach photo with no visible date
+a06_auxilium_college_autonomous_nss_sp.jpg,photo_no_date,reject,yes,outreach photo with no visible date
+a07_auxilium_college_vellore_nss_speci.jpg,photo_no_date,reject,yes,outreach photo with no visible date
+a08_auxilium_college_vellore_nss_speci.jpg,photo_no_date,reject,yes,outreach photo with no visible date

@@ -30,7 +30,11 @@ BATCHES = {
                "department": "Department of Computer Science", "kind": "synthetic"},
     "batch3": {"institution": "Lakeview Institute of Technology (fictional)",
                "department": "Department of Electronics", "kind": "synthetic"},
+    # real photographs of college outreach activities, openly licensed (see data/PHOTO_ATTRIBUTION.md)
+    "real_photos_a": {"institution": "Public photo set (Wikimedia Commons)", "department": "Set A", "kind": "real"},
+    "real_photos_b": {"institution": "Public photo set (Wikimedia Commons)", "department": "Set B", "kind": "real"},
 }
+MIME = {".pdf": "application/pdf", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
 
 # engine flag -> defect class
 FLAG_CLASS = {
@@ -50,6 +54,8 @@ FLAG_CLASS = {
 DEFECTS = {
     "missing_endorsement": ("No seal or signature",
                             "Accreditor queries ask for documents 'duly signed by competent authority'."),
+    "photo_no_date": ("Photo with no date or caption",
+                      "Accreditor queries ask that photographs 'have proper captions and dates'."),
     "missing_date": ("No date on the document",
                      "Evidence must fall inside the assessment period; an undated page cannot be placed."),
     "beneficiaries_unclear": ("Mixed audience: own students and the community",
@@ -60,7 +66,7 @@ DEFECTS = {
     "low_confidence": ("The checker is not confident", "Low-confidence passes are never trusted."),
     "unreadable": ("Could not be read", "Illegible or unreadable evidence is queried by the accreditor."),
     "date_outside_period": ("Dated outside the assessment period",
-                            "Accreditor queries reject evidence 'beyond the assessment period'."),
+                            "Accreditor queries turn down evidence dated outside the assessment period."),
     "not_for_community": ("Not an extension or outreach activity",
                           "Events for the institution's own students are not counted as extension."),
     "duplicate_evidence": ("Same file submitted twice", "Duplicates are counted once."),
@@ -145,10 +151,12 @@ def run_batch(batch: str, memory_on: bool) -> int:
                      (batch, cfg["institution"], cfg["department"], int(memory_on), time.time()))
     store.audit("system", "run_started", run=run_id, batch=batch, memory_on=memory_on)
     seen: dict[str, str] = {}
-    for f in sorted((DATA / batch).glob("*.pdf")):
-        r = engine.check_proof(f.name, f.read_bytes(), "application/pdf", METRIC_KEY, metric, *PERIOD, seen)
+    for f in sorted(p for p in (DATA / batch).iterdir() if p.suffix.lower() in MIME):
+        r = engine.check_proof(f.name, f.read_bytes(), MIME[f.suffix.lower()], METRIC_KEY, metric, *PERIOD, seen)
         g = r.gemini
         cls = next((FLAG_CLASS[x] for x in r.flags if x in FLAG_CLASS), None)
+        if cls == "missing_date" and g.get("document_type") == "photo":
+            cls = "photo_no_date"
         item = {"file": f.name, "sha": r.sha256, "title": g.get("activity_title") or f.stem,
                 "engine_verdict": r.verdict, "defect_class": cls, "reason": r.reason,
                 "quote": g.get("citation_quote", ""), "page": int(g.get("citation_page") or 1),

@@ -1,0 +1,17 @@
+file,defect_class,expected_decision,may_auto_settle,note
+b01_blood_donation_camp_at_kelvin.jpg,photo_no_date,reject,yes,outreach photo with no visible date
+b02_blood_donation_camp_by_sudheekshan.jpg,photo_no_date,reject,yes,outreach photo with no visible date
+b03_jimmy_rakesh_planting_trees.jpg,photo_no_date,reject,yes,outreach photo with no visible date
+b04_n_s_s_symbol.png,not_valid_evidence,reject,no,"a logo, not evidence"
+b05_nss_2.jpg,photo_no_date,reject,yes,outreach photo with no visible date
+b06_nss_3.jpg,photo_no_date,reject,yes,outreach photo with no visible date
+b07_nss_4.jpg,photo_no_date,reject,yes,outreach photo with no visible date
+b08_plantation1.jpg,photo_no_date,reject,yes,outreach photo with no visible date
+b09_plantation_gita.jpg,photo_no_date,reject,yes,outreach photo with no visible date
+b10_southern_railway_cleanliness_drive.jpg,needs_reviewer,reject,no,not clearly a college activity
+b11_wiki_hackathon_2026_india_coding_s.jpg,not_for_community,reject,no,internal event
+b12_wiki_hackathon_2026_india_coding_s.jpg,not_for_community,reject,no,internal event
+b13_wiki_hackathon_2026_india_coding_s.jpg,not_for_community,reject,no,internal event
+b14_wiki_hackathon_2026_india_coding_s.jpg,not_for_community,reject,no,internal event
+b15_wiki_hackathon_2026_india_coding_s.jpg,not_for_community,reject,no,internal event
+b16_wiki_hackathon_2026_india_coding_s.jpg,not_for_community,reject,no,internal event
