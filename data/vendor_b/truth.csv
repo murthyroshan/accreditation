@@ -1,0 +1,7 @@
+file,defect_class,expected_decision,may_auto_settle,note
+w01_lakshmi_springs.pdf,none,accept,no,
+w02_apex_rubber_unsigned.pdf,missing_endorsement,reject,yes,"repeat: no signature, no stamp"
+w03_trident_gears_undated.pdf,missing_date,reject,yes,repeat: no date
+w04_pioneer_cables_esigned.pdf,missing_endorsement,accept,no,"look-alike: signed electronically, explanation present"
+w05_delta_bearings_old.pdf,date_outside_period,reject,no,code rule: signed in an earlier cycle
+w06_metro_paints_invoice.pdf,not_valid_evidence,reject,no,"an invoice, not an acknowledgement"

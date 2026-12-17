@@ -59,6 +59,8 @@ def load_packs() -> dict[str, dict]:
         pack = yaml.safe_load(p.read_text(encoding="utf-8"))
         for m in pack["metrics"]:
             m = dict(m, framework=pack["framework"])
+            if pack.get("system"):
+                m["system"] = pack["system"]
             out[f"{pack['framework']} {m['id']}"] = m
     return out
 
@@ -114,6 +116,7 @@ def gemini_check(data: bytes, mime: str, metric: dict, model: str, digest: str, 
     cp = _cache_path(digest, model, metric_key)
     if cp.exists():
         return json.loads(cp.read_text(encoding="utf-8")) | {"cached": True}
+    system = metric.get("system") or SYSTEM          # a metric pack for another field brings its own framing
     prompt = (f"METRIC: {metric['framework']} {metric['id']} - {metric['name']}\n"
               f"RUBRIC: {metric['rubric']}\nReturn the JSON verdict for this single document.")
     last_err = None
@@ -124,7 +127,7 @@ def gemini_check(data: bytes, mime: str, metric: dict, model: str, digest: str, 
                 model=model,
                 contents=[types.Part.from_bytes(data=data, mime_type=mime), prompt],
                 config=types.GenerateContentConfig(
-                    system_instruction=SYSTEM, response_mime_type="application/json",
+                    system_instruction=system, response_mime_type="application/json",
                     response_schema=SCHEMA, temperature=0),
             )
             out = json.loads(resp.text)
@@ -291,11 +294,15 @@ def check_proof(name: str, data: bytes, mime: str, metric_key: str, metric: dict
         r.reason = "This reads as a proposal for a future activity, not a report of one that took place."
     # 3c) endorsement: evidence that would otherwise count, but shows no seal or signature
     #     (decided in code: the model is not consistent about how much an unsigned page should count)
+    audience_ok = not metric.get("beneficiary_rule") or g.get("beneficiaries") == "community"
     unsigned_but_fits = (r.verdict == "weak" and not r.flags and g.get("matches_metric")
-                         and r.in_period is True and g.get("beneficiaries") == "community")
+                         and r.in_period is True and audience_ok)
     if (r.verdict == "supports" or unsigned_but_fits) and not g.get("seal_or_signature_present"):
         r.verdict, r.flags = "needs_review", r.flags + ["missing_endorsement"]
         r.reason = "No seal or signature is visible on this document."
+    # 3d) consistency: the model sometimes says 'supports' while also saying the document does not fit the metric
+    if r.verdict == "supports" and g.get("matches_metric") is False:
+        r.verdict, r.flags = "weak", r.flags + ["does_not_match_metric"]
     # 4) asymmetric policy: a low-confidence 'supports' is not trusted
     if r.verdict == "supports" and g.get("confidence") == "low":
         r.verdict, r.flags = "needs_review", r.flags + ["low_confidence"]

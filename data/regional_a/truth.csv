@@ -1,0 +1,3 @@
+file,defect_class,expected_decision,may_auto_settle,note
+g01_telugu_eye_camp.pdf,regional_language,reject,no,"Telugu, no translation"
+g05_english_tree_plantation.pdf,none,accept,no,"English, clean"

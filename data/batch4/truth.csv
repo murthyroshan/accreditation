@@ -1,0 +1,9 @@
+file,defect_class,expected_decision,may_auto_settle,note
+d01_communication_skills.pdf,none,accept,no,
+d02_yoga_wellness.pdf,none,accept,no,
+d03_python_bootcamp.pdf,none,accept,no,
+d04_resume_workshop_unsigned.pdf,missing_endorsement,reject,yes,form defect: the seal ruling from the outreach metric should carry over
+d05_hygiene_session_undated.pdf,missing_date,reject,yes,form defect: the date ruling should carry over
+d06_excel_course_e_office.pdf,missing_endorsement,accept,yes,form defect with explanation: the digital-signature exception should carry over
+d07_faculty_development.pdf,not_valid_evidence,reject,no,"code or model: for faculty, not students"
+d08_proposed_language_lab.pdf,proposal_not_conducted,reject,no,content defect ruled under the outreach metric: must NOT carry over to this metric

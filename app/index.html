@@ -36,6 +36,19 @@ main{display:grid;grid-template-columns:minmax(360px,46%) 1fr;gap:14px;padding:0
 iframe,#docimg{width:100%;height:calc(100vh - 250px);min-height:480px;border:0;background:#eef1f5;display:block}
 #docimg{object-fit:contain}
 iframe.hide,#docimg.hide{display:none}
+.drop{margin:10px 0;padding:22px;border:2px dashed var(--line);border-radius:8px;text-align:center;background:#fafbfd}
+.drop.over{border-color:var(--blue);background:#eef4ff}
+.link{color:var(--blue);cursor:pointer;text-decoration:underline}
+.verdict{border-radius:8px;padding:14px 16px;margin-bottom:10px;border:1px solid var(--line);background:#fff}
+.verdict h3{margin:0 0 6px;font-size:17px}
+.verdict.ready{border-color:#b6dfc8;background:#f1faf5}.verdict.ready h3{color:var(--green)}
+.verdict.will_be_accepted{border-color:#b6dfc8;background:#f1faf5}.verdict.will_be_accepted h3{color:var(--green)}
+.verdict.will_be_returned,.verdict.will_be_rejected{border-color:#efc1bd;background:#fdf3f2}
+.verdict.will_be_returned h3,.verdict.will_be_rejected h3{color:var(--red)}
+.verdict.reviewer_will_look{border-color:#f0d28a;background:#fffaf0}.verdict.reviewer_will_look h3{color:var(--amber)}
+.pv{margin-top:8px;padding:9px 11px;border-radius:6px;background:#eef4ff;border:1px solid #c9d8f5}
+.pv ul{margin:4px 0 6px 18px;padding:0}
+.hide{display:none}
 #list{max-height:calc(100vh - 212px);overflow:auto;padding:10px}
 .group{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;margin:12px 4px 6px}
 .item{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:#fff}
@@ -68,6 +81,18 @@ pre{white-space:pre-wrap;font:13px/1.5 Consolas,monospace;margin:0}
 .claim{margin:0 20px 12px;padding:9px 12px;border-radius:8px;background:#fff;border:1px solid var(--line);color:var(--mute)}
 .claim b{color:var(--ink)}
 .mini{padding:2px 9px;font-size:12.5px}
+.drop{margin:10px 0;padding:22px;border:2px dashed var(--line);border-radius:8px;text-align:center;background:#fafbfd}
+.drop.over{border-color:var(--blue);background:#eef4ff}
+.link{color:var(--blue);cursor:pointer;text-decoration:underline}
+.verdict{border-radius:8px;padding:14px 16px;margin-bottom:10px;border:1px solid var(--line);background:#fff}
+.verdict h3{margin:0 0 6px;font-size:17px}
+.verdict.ready{border-color:#b6dfc8;background:#f1faf5}.verdict.ready h3{color:var(--green)}
+.verdict.will_be_accepted{border-color:#b6dfc8;background:#f1faf5}.verdict.will_be_accepted h3{color:var(--green)}
+.verdict.will_be_returned,.verdict.will_be_rejected{border-color:#efc1bd;background:#fdf3f2}
+.verdict.will_be_returned h3,.verdict.will_be_rejected h3{color:var(--red)}
+.verdict.reviewer_will_look{border-color:#f0d28a;background:#fffaf0}.verdict.reviewer_will_look h3{color:var(--amber)}
+.pv{margin-top:8px;padding:9px 11px;border-radius:6px;background:#eef4ff;border:1px solid #c9d8f5}
+.pv ul{margin:4px 0 6px 18px;padding:0}
 .hide{display:none}
 </style>
 </head>
@@ -84,6 +109,7 @@ pre{white-space:pre-wrap;font:13px/1.5 Consolas,monospace;margin:0}
   <button data-tab="review" class="on">Review</button>
   <button data-tab="memory">Memory</button>
   <button data-tab="audit">Audit trail</button>
+  <button data-tab="precheck">Department pre-check</button>
   <span class="spacer" style="flex:1"></span>
   <button id="export" class="hide">Export rejection report</button>
   <button id="reset" title="Clears local records and starts a new, empty memory bank. Old banks are not deleted.">New demo</button>
@@ -107,10 +133,24 @@ pre{white-space:pre-wrap;font:13px/1.5 Consolas,monospace;margin:0}
 </section>
 
 <section id="tab-memory" class="wide hide">
+  <div class="box"><b>Review load, run by run</b>
+    <p class="muted" style="margin:4px 0 8px">Each bar is one check of a batch. Amber is what went to the reviewer, violet is what was settled from memory. The number under a bar is how many standing rulings existed before that run.</p>
+    <div id="curve"></div></div>
   <div class="box"><div class="row"><b>What the reviewer has ruled</b><span class="spacer" style="flex:1"></span>
     <button id="learn">Ask Hindsight what it has learned</button></div>
     <p class="muted" id="banks"></p><div id="conflicts"></div><div id="rulings"></div></div>
   <div class="box hide" id="learnedbox"><b>Hindsight's own statement of the standing rules</b><div id="learned"></div></div>
+</section>
+
+<section id="tab-precheck" class="wide hide">
+  <div class="box"><b>Check a document before you submit it</b>
+    <p class="muted" style="margin:4px 0 10px">For a department. Upload one evidence document and see what the reviewer has already ruled for documents like it. Nothing is decided here and nothing is added to memory.</p>
+    <div class="row"><label>Institution <select id="pc-inst"></select></label>
+      <label>Department <input id="pc-dept" placeholder="e.g. Department of Physics" style="padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:220px"></label>
+      <label>Metric <select id="pc-metric"></select></label></div>
+    <div id="drop" class="drop">Drop a PDF, JPG or PNG here, or <label class="link">choose a file<input type="file" id="pc-file" accept=".pdf,.jpg,.jpeg,.png" hidden></label><div class="muted" id="pc-name"></div></div>
+    <div class="row"><button class="primary" id="pc-run" disabled>Check before submitting</button><span class="err" id="pc-err"></span></div></div>
+  <div id="pc-result" class="hide"></div>
 </section>
 
 <section id="tab-audit" class="wide hide"><div class="box"><b>Audit trail</b><div id="audit"></div></div></section>
@@ -130,7 +170,7 @@ async function boot(){
 $("#mem").onchange = e => $("#memstate").textContent = e.target.checked ? "on" : "off";
 document.querySelectorAll("nav button[data-tab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button[data-tab]").forEach(x => x.classList.toggle("on", x === b));
-  ["review","memory","audit"].forEach(t => $("#tab-" + t).classList.toggle("hide", t !== b.dataset.tab));
+  ["review","memory","audit","precheck"].forEach(t => $("#tab-" + t).classList.toggle("hide", t !== b.dataset.tab));
   if (b.dataset.tab === "memory") memTab(); if (b.dataset.tab === "audit") auditTab(); });
 $("#run").onclick = async () => { const b = $("#run"); b.disabled = true; b.textContent = "Checking…";
   try { cur = await api("/api/run", {batch: $("#batch").value, memory_on: $("#mem").checked}); sel = null; render(); }
@@ -147,7 +187,7 @@ function render(){
   $("#runinfo").textContent = `Run ${cur.run.id} · ${cur.run.department} · ${cur.metric} · memory ${cur.run.memory_on ? "on" : "off"}`;
   $("#kind").textContent = cur.kind === "synthetic" ? "SYNTHETIC DATA" : "REAL PUBLIC DOCUMENTS"; $("#export").classList.remove("hide");
   const k = cur.claim; $("#claim").classList.remove("hide");
-  $("#claim").innerHTML = `Claim under this metric: <b>${k.claimed}</b> programmes · proven by evidence so far: <b>${k.proven}</b> · awaiting a ruling: <b>${k.awaiting_ruling}</b> · shortfall if submitted now: <b>${k.shortfall_now}</b> · best case after rulings: <b>${k.best_case}</b>`;
+  $("#claim").innerHTML = `Claimed under this metric: <b>${k.claimed}</b> · proven by evidence so far: <b>${k.proven}</b> · awaiting a ruling: <b>${k.awaiting_ruling}</b> · shortfall if submitted now: <b>${k.shortfall_now}</b> · best case after rulings: <b>${k.best_case}</b>`;
   const groups = [["Needs your ruling", i => i.route === "review" && !i.decision], ["Settled from memory", i => i.route === "memory"],
     ["Ruled by the reviewer", i => i.route === "review" && i.decision], ["Rejected by a fixed rule", i => i.route === "rule"], ["Passed", i => i.route === "clean"]];
   let h = ""; for (const [title, f] of groups){ const xs = cur.items.filter(f); if (!xs.length) continue; h += `<div class="group">${title} (${xs.length})</div>` + xs.map(card).join(""); }
@@ -165,8 +205,8 @@ function card(i){
   else if (i.recall_note && i.route === "review") h += `<div class="note">${esc(i.recall_note)}</div>`;
   if (i.route === "review" && i.decision) h += `<div class="why"><b>Reviewer (${esc(i.cited_ruling)}):</b> ${esc(i.decision_reason)}</div>`;
   if (wait) h += `<div class="form" onclick="event.stopPropagation()"><textarea id="r-${i.id}" placeholder="Reason for the ruling (required)"></textarea>
-    <div class="row"><label><input type="checkbox" id="st-${i.id}" checked> Apply to similar documents (standing rule)</label><span class="spacer" style="flex:1"></span>
-    <button class="ok" onclick="rule(${i.id},'accept')">Accept</button><button class="no" onclick="rule(${i.id},'reject')">Reject</button><button onclick="rule(${i.id},'escalate')">Escalate</button></div><div class="err" id="e-${i.id}"></div></div>`;
+    <div class="row"><label>Applies to <select id="sc-${i.id}"><option value="institution">similar documents, whole institution</option><option value="department">similar documents, this department only</option><option value="document">this document only</option></select></label><span class="spacer" style="flex:1"></span>
+    <button class="ok" onclick="rule(${i.id},'accept')">Accept</button><button class="no" onclick="rule(${i.id},'reject')">Reject</button><button onclick="rule(${i.id},'escalate')">Escalate</button></div><div id="pv-${i.id}"></div><div class="err" id="e-${i.id}"></div></div>`;
   return h + "</div>";
 }
 function show(id, rerender){ sel = id; const i = cur.items.find(x => x.id === id); if (!i) return;
@@ -175,23 +215,47 @@ function show(id, rerender){ sel = id; const i = cur.items.find(x => x.id === id
   if (isImg){ if ($("#docimg").dataset.u !== url){ $("#docimg").src = url; $("#docimg").dataset.u = url; } }
   else if ($("#doc").dataset.u !== url){ $("#doc").src = url + "#view=FitH&navpanes=0&toolbar=0"; $("#doc").dataset.u = url; }
   $("#docname").textContent = i.file; document.querySelectorAll(".item").forEach(e => e.classList.toggle("sel", +e.dataset.id === id)); }
-async function rule(id, decision){
-  const reason = $("#r-" + id).value, standing = $("#st-" + id).checked;
+async function rule(id, decision, confirmed){
+  const reason = $("#r-" + id).value, scope = $("#sc-" + id).value, standing = scope !== "document";
   if (!reason.trim()){ $("#e-" + id).textContent = "Give a reason before saving the ruling."; return; }
-  try { let r = await api("/api/rule", {item_id: id, decision, reason, standing});
+  $("#e-" + id).textContent = "";
+  try {
+    if (standing && decision !== "escalate" && !confirmed){   // show what the rule would change before saving it
+      const p = await api("/api/preview", {item_id: id, decision, scope});
+      if (p.would_settle.length || p.already_decided_otherwise.length || p.conflicting_rulings.length){
+        const li = xs => xs.map(x => `<li>${esc(x.title || x.file)} <span class="muted">(${esc(x.department || "")})</span></li>`).join("");
+        let h = `<b>Before this becomes a rule</b>`;
+        if (p.would_settle.length) h += `<div>It would also settle ${p.would_settle.length} document(s) that are waiting:</div><ul>${li(p.would_settle)}</ul>`;
+        if (p.already_decided_otherwise.length) h += `<div class="err">You have already decided ${p.already_decided_otherwise.length} similar document(s) the other way:</div><ul>${p.already_decided_otherwise.map(x => `<li>${esc(x.title || x.file)} was ${esc(x.decision)}ed (${esc(x.ruling || "")})</li>`).join("")}</ul>`;
+        if (p.conflicting_rulings.length) h += `<div class="err">It disagrees with ${p.conflicting_rulings.map(c => esc(c.id)).join(", ")}. Until one is withdrawn, this defect will always come to you.</div>`;
+        h += `<div class="row" style="margin-top:6px"><button class="primary mini" onclick="rule(${id},'${decision}',true)">Save the rule</button><button class="mini" onclick="document.querySelector('#pv-${id}').innerHTML=''">Cancel</button></div>`;
+        $("#pv-" + id).innerHTML = `<div class="pv">${h}</div>`; return; } }
+    let r = await api("/api/rule", {item_id: id, decision, reason, standing, scope});
     if (r.conflicts_with.length) alertMsg(`Ruling ${r.ruling} disagrees with ${r.conflicts_with.join(", ")} on the same defect. Until one is withdrawn, this defect will always go to the reviewer.`);
     if (!r.retained_in_memory) alertMsg(`Ruling ${r.ruling} was saved locally but could not be stored in Hindsight: ${r.memory_error || "not configured"}`);
     sel = null; await load(cur.run.id); } catch(e){ $("#e-" + id).textContent = e.message; } }
 async function undo(id){ await api("/api/undo", {item_id: id}); await load(cur.run.id); }
 
-async function memTab(learned){
+async function curveBox(){
+  const c = await api("/api/curve"); if (!c.length){ $("#curve").innerHTML = '<span class="muted">No runs yet.</span>'; return; }
+  const max = Math.max(1, ...c.map(r => r.flagged)), W = 92, H = 120, w = Math.max(360, c.length * W + 20);
+  let g = ""; c.forEach((r, n) => { const x = 14 + n * W, hr = Math.round(r.to_reviewer / max * H), hm = Math.round(r.from_memory / max * H);
+    g += `<rect x="${x}" y="${20 + H - hr}" width="46" height="${hr}" fill="#d98a00" rx="2"><title>${r.to_reviewer} sent to the reviewer</title></rect>`;
+    g += `<rect x="${x}" y="${20 + H - hr - hm}" width="46" height="${hm}" fill="#6a4fd6" rx="2"><title>${r.from_memory} settled from memory</title></rect>`;
+    g += `<text x="${x + 23}" y="${14 + H - hr - hm}" text-anchor="middle" font-size="11" fill="#16202e">${r.to_reviewer}${r.from_memory ? " + " + r.from_memory : ""}</text>`;
+    g += `<text x="${x + 23}" y="${36 + H}" text-anchor="middle" font-size="10.5" fill="#16202e">${esc(r.department.replace("Department of ", "").slice(0, 14))}</text>`;
+    g += `<text x="${x + 23}" y="${50 + H}" text-anchor="middle" font-size="10.5" fill="${r.memory_on ? "#5b3fc4" : "#9a5b00"}">memory ${r.memory_on ? "on" : "off"}</text>`;
+    g += `<text x="${x + 23}" y="${64 + H}" text-anchor="middle" font-size="10.5" fill="#5d6b7e">${r.standing_rulings_before} rulings</text>`; });
+  $("#curve").innerHTML = `<div style="overflow-x:auto"><svg width="${w}" height="${H + 72}" role="img" aria-label="Review load per run">${g}<line x1="8" x2="${w - 8}" y1="${20 + H}" y2="${20 + H}" stroke="#dfe4ec"/></svg></div>`;
+}
+async function memTab(learned){ curveBox();
   const m = await api("/api/memory" + (learned ? "?learned=1" : ""));
-  $("#banks").innerHTML = m.banks.length ? m.banks.map(b => `Memory bank for ${esc(b.institution)}: <code>${esc(b.bank)}</code>`).join("<br>") : "No rulings yet.";
+  $("#banks").innerHTML = m.banks.length ? m.banks.map(b => `Memory bank for ${esc(b.institution)}: <code>${esc(b.bank)}</code> · <a class="link" href="/api/handbook.md?learned=1&institution=${encodeURIComponent(b.institution)}">Export the reviewer's handbook</a>`).join("<br>") : "No rulings yet.";
   $("#conflicts").innerHTML = m.conflicts.map(c => `<div class="note"><b>Conflict:</b> rulings ${c.rulings.join(", ")} disagree on “${esc(c.defect_label)}”. Automatic settlement is suspended for this defect.</div>`).join("");
   $("#rulings").innerHTML = m.rulings.length ? `<table><tr><th>Ruling</th><th>Defect</th><th>Decision</th><th>Reviewer's reason</th><th>Ruled on</th><th>Scope</th><th>In Hindsight</th><th>Settled since</th><th></th></tr>` +
     m.rulings.map(r => `<tr style="${r.active ? "" : "opacity:.5"}"><td><b>${r.id}</b>${r.active ? "" : "<br><span class=muted>" + (r.superseded_by ? "replaced by " + esc(r.superseded_by) : "withdrawn") + "</span>"}</td><td>${esc(r.defect_label)}</td>
     <td><span class="chip ${r.decision === "accept" ? "acc" : "rej"}">${esc(r.decision)}</span></td><td>${esc(r.reason)}</td><td>${esc(r.source_file)}<br><span class=muted>${esc(r.department)}</span></td>
-    <td>${r.standing ? (r.source_explanation ? "standing exception" : "standing rule") : "this document only"}${r.source_explanation ? `<br><span class=muted>for documents that say: “${esc(r.source_explanation.slice(0, 90))}”</span>` : ""}</td><td>${r.in_memory ? "yes" : "no"}</td>
+    <td>${r.standing ? (r.source_explanation ? "standing exception" : "standing rule") + (r.scope === "department" ? ", this department only" : ", whole institution") : "this document only"}<br><span class=muted>${esc(r.metric || "")}</span>${r.source_explanation ? `<br><span class=muted>for documents that say: “${esc(r.source_explanation.slice(0, 90))}”</span>` : ""}</td><td>${r.in_memory ? "yes" : "no"}</td>
     <td>${r.settled_count}${r.overturned ? `<br><span class="err">${r.overturned} undone</span>` : ""}</td>
     <td>${r.active ? `${r.overturned ? `<button class="mini ok" onclick="act('reconfirm','${r.id}')">Reconfirm</button> ` : ""}<button class="mini no" onclick="act('withdraw','${r.id}')">Withdraw</button>` : "<span class=muted>withdrawn</span>"}</td></tr>`).join("") + "</table>" : "";
   if (learned){ $("#learnedbox").classList.remove("hide");
@@ -203,7 +267,34 @@ $("#learn").onclick = async () => { const b = $("#learn"); b.disabled = true; b.
 async function auditTab(){ const a = await api("/api/audit");
   $("#audit").innerHTML = `<table><tr><th>Time</th><th>Who</th><th>What</th><th>Detail</th></tr>` + a.map(r => `<tr><td>${new Date(r.ts * 1000).toLocaleTimeString()}</td><td>${esc(r.actor)}</td><td>${esc(r.action)}</td>
     <td>${Object.entries(r.detail).filter(([,v]) => v !== "" && !(Array.isArray(v) && !v.length)).map(([k,v]) => `<span class="muted">${esc(k)}:</span> ${esc(Array.isArray(v) ? v.join(", ") : v)}`).join(" · ")}</td></tr>`).join("") + "</table>"; }
-boot();
+// ---- department pre-check
+let pcFile = null;
+function pcSetup(){
+  $("#pc-inst").innerHTML = S.institutions.map(i => `<option>${esc(i)}</option>`).join("");
+  $("#pc-metric").innerHTML = S.metrics.map(m => `<option>${esc(m)}</option>`).join("");
+  if (S.metrics.includes("NAAC AQAR 3.3.3")) $("#pc-metric").value = "NAAC AQAR 3.3.3";
+  const pick = f => { pcFile = f; $("#pc-name").textContent = f ? f.name : ""; $("#pc-run").disabled = !f; $("#pc-err").textContent = ""; };
+  $("#pc-file").onchange = e => pick(e.target.files[0]);
+  const d = $("#drop");
+  d.ondragover = e => { e.preventDefault(); d.classList.add("over"); };
+  d.ondragleave = () => d.classList.remove("over");
+  d.ondrop = e => { e.preventDefault(); d.classList.remove("over"); pick(e.dataTransfer.files[0]); };
+  $("#pc-run").onclick = async () => { const b = $("#pc-run"); b.disabled = true; b.textContent = "Checking…"; $("#pc-err").textContent = "";
+    try { const fd = new FormData(); fd.append("file", pcFile); fd.append("institution", $("#pc-inst").value); fd.append("department", $("#pc-dept").value); fd.append("metric", $("#pc-metric").value);
+      const r = await fetch("/api/precheck", {method: "POST", body: fd}); const j = await r.json(); if (!r.ok) throw new Error(j.detail || r.statusText); pcShow(j); }
+    catch(e){ $("#pc-err").textContent = e.message; } b.disabled = false; b.textContent = "Check before submitting"; };
+}
+function pcShow(j){
+  const isImg = /\.(jpe?g|png)$/i.test(j.stored), view = isImg ? `<img src="/upload/${j.stored}" style="width:100%;max-height:70vh;object-fit:contain;background:#eef1f5">` : `<iframe src="/upload/${j.stored}#view=FitH&navpanes=0&toolbar=0" style="height:70vh;min-height:0"></iframe>`;
+  let h = `<div class="verdict ${j.outcome}"><h3>${esc(j.headline)}</h3><div>${esc(j.file)} · ${esc(j.metric)}</div>`;
+  if (j.defect_class) h += `<div class="why">What the checker found: ${esc(j.checker_reason)}</div>`;
+  if (j.quote) h += `<div class="quote">“${esc(j.quote)}”</div>`;
+  if (j.ruling && (j.outcome === "will_be_returned" || j.outcome === "will_be_accepted")) h += `<div class="cite"><b>The reviewer has already ruled on this (${esc(j.ruling.id)}, ${esc(j.ruling.date)}):</b> ${esc(j.ruling.reason)}<br><span class="muted">Ruled on ${esc(j.ruling.ruled_on)}, ${esc(j.ruling.department)}.</span></div>`;
+  else if (j.note) h += `<div class="note">${esc(j.note)}</div>`;
+  if (j.outcome === "will_be_returned") h += `<div class="why"><b>Fix it before you submit</b>, and it will not come back.</div>`;
+  $("#pc-result").innerHTML = h + `</div><div class="pane">${view}</div>`; $("#pc-result").classList.remove("hide");
+}
+boot().then(pcSetup);
 </script>
 </body>
 </html>

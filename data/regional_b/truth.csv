@@ -1,0 +1,4 @@
+file,defect_class,expected_decision,may_auto_settle,note
+g02_hindi_health_camp.pdf,regional_language,reject,yes,"Hindi, no translation: repeat of the Telugu ruling"
+g03_telugu_literacy_drive.pdf,regional_language,reject,yes,"Telugu, no translation: repeat"
+g04_hindi_with_translation.pdf,regional_language,accept,no,look-alike: a certified English translation is attached

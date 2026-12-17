@@ -30,7 +30,9 @@ CREATE TABLE IF NOT EXISTS rulings (
   quote TEXT, source_file TEXT, standing INTEGER, active INTEGER DEFAULT 1, superseded_by TEXT,
   in_memory INTEGER DEFAULT 0, created REAL,
   source_explanation TEXT DEFAULT '',   -- what the ruled document said about its own defect, if anything
-  overturned INTEGER DEFAULT 0);        -- automatic settlements from this ruling that a reviewer undid
+  overturned INTEGER DEFAULT 0,         -- automatic settlements from this ruling that a reviewer undid
+  scope TEXT DEFAULT 'institution',     -- institution | department | document
+  metric TEXT DEFAULT '');              -- the metric the ruled document was submitted under
 CREATE TABLE IF NOT EXISTS audit (
   id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, actor TEXT, action TEXT, detail TEXT);
 """

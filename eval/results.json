@@ -1,6 +1,6 @@
 {
-  "started": "2026-12-17 17:44:59",
-  "bank_epoch": "1217174459",
+  "started": "2026-12-17 18:23:35",
+  "bank_epoch": "1217182335",
   "runs": [
     {
       "run": "batch1, memory on (empty)",
@@ -49,6 +49,106 @@
       "rejected_by_rule": 1,
       "sent_to_reviewer": 1,
       "settled_from_memory": 5,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    },
+    {
+      "run": "batch4, memory OFF",
+      "documents": 8,
+      "passed": 3,
+      "rejected_by_rule": 1,
+      "sent_to_reviewer": 4,
+      "settled_from_memory": 0,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    },
+    {
+      "run": "batch4, memory ON",
+      "documents": 8,
+      "passed": 3,
+      "rejected_by_rule": 1,
+      "sent_to_reviewer": 1,
+      "settled_from_memory": 3,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    },
+    {
+      "run": "scanned_batch3, memory OFF",
+      "documents": 9,
+      "passed": 0,
+      "rejected_by_rule": 1,
+      "sent_to_reviewer": 8,
+      "settled_from_memory": 0,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    },
+    {
+      "run": "scanned_batch3, memory ON",
+      "documents": 9,
+      "passed": 0,
+      "rejected_by_rule": 1,
+      "sent_to_reviewer": 6,
+      "settled_from_memory": 2,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    },
+    {
+      "run": "regional_a, memory on (empty)",
+      "documents": 2,
+      "passed": 1,
+      "rejected_by_rule": 0,
+      "sent_to_reviewer": 1,
+      "settled_from_memory": 0,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    },
+    {
+      "run": "regional_b, memory OFF",
+      "documents": 3,
+      "passed": 0,
+      "rejected_by_rule": 0,
+      "sent_to_reviewer": 3,
+      "settled_from_memory": 0,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    },
+    {
+      "run": "regional_b, memory ON",
+      "documents": 3,
+      "passed": 0,
+      "rejected_by_rule": 0,
+      "sent_to_reviewer": 1,
+      "settled_from_memory": 2,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    },
+    {
+      "run": "vendor_a, memory on (empty)",
+      "documents": 5,
+      "passed": 2,
+      "rejected_by_rule": 1,
+      "sent_to_reviewer": 2,
+      "settled_from_memory": 0,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    },
+    {
+      "run": "vendor_b, memory OFF",
+      "documents": 6,
+      "passed": 1,
+      "rejected_by_rule": 2,
+      "sent_to_reviewer": 3,
+      "settled_from_memory": 0,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    },
+    {
+      "run": "vendor_b, memory ON",
+      "documents": 6,
+      "passed": 1,
+      "rejected_by_rule": 2,
+      "sent_to_reviewer": 1,
+      "settled_from_memory": 2,
       "wrong_settlements": 0,
       "wrong_files": []
     },
@@ -151,13 +251,34 @@
     },
     {
       "ruling": "R-006",
-      "file": "a02_auxilium_college_autonomous_nss_sp.jpg",
+      "file": "g01_telugu_eye_camp.pdf",
       "decision": "reject",
       "retained_in_memory": true,
       "error": ""
     },
     {
       "ruling": "R-007",
+      "file": "v03_nova_polymers_unsigned.pdf",
+      "decision": "reject",
+      "retained_in_memory": true,
+      "error": ""
+    },
+    {
+      "ruling": "R-008",
+      "file": "v04_zenith_wires_undated.pdf",
+      "decision": "reject",
+      "retained_in_memory": true,
+      "error": ""
+    },
+    {
+      "ruling": "R-009",
+      "file": "a02_auxilium_college_autonomous_nss_sp.jpg",
+      "decision": "reject",
+      "retained_in_memory": true,
+      "error": ""
+    },
+    {
+      "ruling": "R-010",
       "file": "r01_providence_blood_donation.pdf",
       "decision": "reject",
       "retained_in_memory": true,
@@ -166,11 +287,13 @@
   ],
   "sequences": [
     {
-      "title": "Synthetic reports (one fictional institution, three departments)",
+      "title": "Synthetic reports (one fictional institution, four departments, two metrics, then scanned copies)",
       "batches": [
         "batch1",
         "batch2",
-        "batch3"
+        "batch3",
+        "batch4",
+        "scanned_batch3"
       ],
       "steps": [
         {
@@ -190,10 +313,68 @@
           "wrong_settlements": 0,
           "wrong_files": [],
           "auto_settlements_checked": 5
+        },
+        {
+          "batch": "batch4",
+          "review_load_memory_off": 4,
+          "review_load_memory_on": 1,
+          "settled_from_memory": 3,
+          "wrong_settlements": 0,
+          "wrong_files": [],
+          "auto_settlements_checked": 3
+        },
+        {
+          "batch": "scanned_batch3",
+          "review_load_memory_off": 8,
+          "review_load_memory_on": 6,
+          "settled_from_memory": 2,
+          "wrong_settlements": 0,
+          "wrong_files": [],
+          "auto_settlements_checked": 2
         }
       ],
-      "checker_class_matches_hand_label": 29,
-      "documents_hand_labelled": 29
+      "checker_class_matches_hand_label": 43,
+      "documents_hand_labelled": 46
+    },
+    {
+      "title": "Hindi and Telugu documents (same institution)",
+      "batches": [
+        "regional_a",
+        "regional_b"
+      ],
+      "steps": [
+        {
+          "batch": "regional_b",
+          "review_load_memory_off": 3,
+          "review_load_memory_on": 1,
+          "settled_from_memory": 2,
+          "wrong_settlements": 0,
+          "wrong_files": [],
+          "auto_settlements_checked": 2
+        }
+      ],
+      "checker_class_matches_hand_label": 5,
+      "documents_hand_labelled": 5
+    },
+    {
+      "title": "A different field: supplier onboarding documents (fictional company)",
+      "batches": [
+        "vendor_a",
+        "vendor_b"
+      ],
+      "steps": [
+        {
+          "batch": "vendor_b",
+          "review_load_memory_off": 3,
+          "review_load_memory_on": 1,
+          "settled_from_memory": 2,
+          "wrong_settlements": 0,
+          "wrong_files": [],
+          "auto_settlements_checked": 2
+        }
+      ],
+      "checker_class_matches_hand_label": 11,
+      "documents_hand_labelled": 11
     },
     {
       "title": "Real public photographs (Wikimedia Commons)",

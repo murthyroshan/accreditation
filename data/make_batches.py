@@ -8,6 +8,8 @@ Every page is stamped SYNTHETIC. Nothing here is a real institution's document.
                                                        one defect the reviewer has never ruled on
   batch3  Institution A, Dept. of Mechanical Engg.  -> a learned exception (digitally signed) applied once,
                                                        and a different excuse that must NOT be settled by it
+  batch4  Institution A, Training & Placement Cell  -> a second metric (skills programmes for students):
+                                                       seal and date rulings carry over, a content ruling does not
 
 Answer sheet columns (truth.csv):
   file, defect_class, expected_decision, may_auto_settle, note
@@ -234,7 +236,59 @@ def batch3():
     b.close()
 
 
+def batch4():
+    """A different metric: capacity-building and skills programmes for students. Rulings about a document's
+    form (seal, date) should carry over from the outreach metric. Rulings about what an activity was should not."""
+    b = Batch("batch4", "A", "Training & Placement Cell")
+    b.make("d01_communication_skills", "TPC/SKILL/2023-24/02      Dates: 7-11 August 2023",
+           ["Subject: Communication skills programme for second-year students.",
+            "A five-day programme on spoken English and presentation skills was conducted for 180 second-year "
+            "students by a certified trainer."], footer="Sd/- Training & Placement Officer")
+    b.make("d02_yoga_wellness", "TPC/SKILL/2023-24/06      Date: 21 June 2024",
+           ["Subject: Yoga and physical fitness session for students.",
+            "A yoga and fitness session was held for 240 students on the college ground as a life-skills "
+            "initiative."], footer="Sd/- Physical Director")
+    b.make("d03_python_bootcamp", "TPC/SKILL/2023-24/09      Dates: 15-19 January 2024",
+           ["Subject: Python programming bootcamp for first-year students.",
+            "A hands-on computing skills bootcamp was conducted in the laboratories for 120 first-year students."],
+           footer="Sd/- Training & Placement Officer")
+    b.make("d04_resume_workshop_unsigned", "TPC/SKILL/2023-24/12      Date: 9 February 2024",
+           ["Subject: Resume writing and interview skills workshop for final-year students.",
+            "A one-day soft-skills workshop on resume writing and mock interviews was attended by 210 final-year "
+            "students."],
+           defect="missing_endorsement", decision="reject", auto=True,
+           note="form defect: the seal ruling from the outreach metric should carry over",
+           footer="Summary prepared by student volunteers", stamp=False)
+    b.make("d05_hygiene_session_undated", "TPC/SKILL/2023-24/15",
+           ["Subject: Health and hygiene awareness session for hostel students.",
+            "A life-skills session on personal hygiene and nutrition was conducted for 150 hostel students by a "
+            "doctor from the area hospital."],
+           defect="missing_date", decision="reject", auto=True,
+           note="form defect: the date ruling should carry over", footer="Sd/- Warden")
+    b.make("d06_excel_course_e_office", "TPC/SKILL/2023-24/18      Dates: 4-6 March 2024",
+           ["Subject: Spreadsheet and data skills course for commerce-elective students.",
+            "Ninety students completed a three-day computing skills course. This report is issued through the "
+            "college e-office and is digitally signed; it carries no physical seal. Verification code: "
+            "EOF-2024-TPC-0306."],
+           defect="missing_endorsement", decision="accept", auto=True,
+           note="form defect with explanation: the digital-signature exception should carry over",
+           footer="", stamp=False)
+    b.make("d07_faculty_development", "TPC/FDP/2023-24/03      Dates: 10-12 July 2023",
+           ["Subject: Faculty development programme on outcome-based education.",
+            "A three-day programme was conducted for 45 faculty members of the college."],
+           defect="not_valid_evidence", decision="reject", note="code or model: for faculty, not students",
+           footer="Sd/- Dean Academics")
+    b.make("d08_proposed_language_lab", "TPC/SKILL/2024-25/01      Proposed for: 12 June 2024",
+           ["Subject: Proposal to start a language laboratory course for first-year students.",
+            "It is proposed to begin a language and communication course once the laboratory is furnished. "
+            "Approval of the budget is awaited."],
+           defect="proposal_not_conducted", decision="reject", auto=False,
+           note="content defect ruled under the outreach metric: must NOT carry over to this metric",
+           footer="Sd/- Training & Placement Officer")
+    b.close()
+
+
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["1", "2", "3"]
+    which = sys.argv[1:] or ["1", "2", "3", "4"]
     for w in which:
-        {"1": batch1, "2": batch2, "3": batch3}[w]()
+        {"1": batch1, "2": batch2, "3": batch3, "4": batch4}[w]()

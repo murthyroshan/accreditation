@@ -61,8 +61,12 @@ def ensure_bank(bank: str, name: str) -> None:
 
 def ruling_text(r: dict) -> str:
     verb = {"accept": "ACCEPTED", "reject": "REJECTED", "escalate": "ESCALATED"}[r["decision"]]
-    scope = ("The reviewer marked this as a standing rule for similar documents."
-             if r.get("standing") else "The reviewer ruled on this one document only.")
+    scope = {"institution": "The reviewer made this a standing rule for the whole institution.",
+             "department": f"The reviewer made this a standing rule for the {r.get('department')} only.",
+             "document": "The reviewer ruled on this one document only."}[
+        r.get("scope") or ("institution" if r.get("standing") else "document")]
+    if r.get("metric"):
+        scope += f" The document was filed under {r['metric']}."
     said = (f" The document explained its own defect: \"{r['source_explanation']}\"."
             if r.get("source_explanation") else " The document gave no explanation for the defect.")
     return (f"Reviewer ruling {r['id']} at {r['institution']} ({r['department']}). "

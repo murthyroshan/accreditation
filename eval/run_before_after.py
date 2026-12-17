@@ -3,7 +3,8 @@
   python eval/run_before_after.py
 
 Runs each sequence on its own empty memory bank:
-  synthetic reports   batch1 -> batch2 -> batch3
+  synthetic reports   batch1 -> batch2 -> batch3 -> batch4 (a different metric) -> scanned copies of batch3
+  Hindi and Telugu    regional_a -> regional_b (same institution, so the same memory bank)
   real public photos  real_photos_a -> real_photos_b
   (and, if the private files are present, real published college evidence)
 
@@ -104,7 +105,12 @@ def main() -> None:
     review.reset()
     out = {"started": time.strftime("%Y-%m-%d %H:%M:%S"), "bank_epoch": review.epoch(), "runs": [], "rulings": [],
            "sequences": []}
-    sequence(out, ["batch1", "batch2", "batch3"], "Synthetic reports (one fictional institution, three departments)")
+    sequence(out, ["batch1", "batch2", "batch3", "batch4", "scanned_batch3"],
+             "Synthetic reports (one fictional institution, four departments, two metrics, then scanned copies)")
+    if (ROOT / "data" / "regional_a").exists():     # same institution and memory bank as the sequence above
+        sequence(out, ["regional_a", "regional_b"], "Hindi and Telugu documents (same institution)")
+    if (ROOT / "data" / "vendor_a").exists():
+        sequence(out, ["vendor_a", "vendor_b"], "A different field: supplier onboarding documents (fictional company)")
     sequence(out, ["real_photos_a", "real_photos_b"], "Real public photographs (Wikimedia Commons)")
     if (ROOT / "data" / "real_public_a").exists():   # private files, not in the repository
         sequence(out, ["real_public_a", "real_public_b"],

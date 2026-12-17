@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import os
+import re
 import time
 from datetime import date
 from pathlib import Path
@@ -29,6 +30,22 @@ BATCHES = {
     "batch1": {"institution": A, "department": "NSS / Extension Cell", "kind": "synthetic"},
     "batch2": {"institution": A, "department": "Department of Computer Science", "kind": "synthetic"},
     "batch3": {"institution": A, "department": "Department of Mechanical Engineering", "kind": "synthetic"},
+    # a different metric (skills programmes for students), to see which rulings carry over
+    "batch4": {"institution": A, "department": "Training & Placement Cell", "kind": "synthetic",
+               "metric": "NAAC AQAR 5.1.3"},
+    # the same pages as batch 3, as degraded scans (tilted, blurred, speckled, low-quality greyscale)
+    "scanned_batch3": {"institution": A, "department": "Mechanical Engineering (scanned copies)",
+                       "kind": "synthetic"},
+    # documents written in Hindi and Telugu
+    "regional_a": {"institution": A, "department": "Language departments, set A", "kind": "synthetic"},
+    "regional_b": {"institution": A, "department": "Language departments, set B", "kind": "synthetic"},
+    # a different field altogether: a company's supplier onboarding file (see metric_packs/vendor_onboarding.yaml)
+    "vendor_a": {"institution": "Deccan Components Pvt Ltd (fictional)", "department": "Procurement, set A",
+                 "kind": "synthetic", "metric": "Vendor onboarding V1",
+                 "period": (date(2026, 1, 1), date(2026, 12, 31))},
+    "vendor_b": {"institution": "Deccan Components Pvt Ltd (fictional)", "department": "Procurement, set B",
+                 "kind": "synthetic", "metric": "Vendor onboarding V1",
+                 "period": (date(2026, 1, 1), date(2026, 12, 31))},
     # real photographs of college outreach activities, openly licensed (see data/PHOTO_ATTRIBUTION.md)
     "real_photos_a": {"institution": "Public photo set (Wikimedia Commons)", "department": "Set A", "kind": "real"},
     "real_photos_b": {"institution": "Public photo set (Wikimedia Commons)", "department": "Set B", "kind": "real"},
@@ -39,6 +56,13 @@ BATCHES = {
     "real_public_b": {"institution": "Published college evidence (private evaluation)", "department": "Set B",
                       "kind": "real", "period": WIDE},
 }
+# Defects in a document's form. A ruling on one of these holds whatever metric the document is filed under.
+# A ruling on what an activity was, or who it was for, holds only within the metric it was made under.
+# Defects that say something is ABSENT from the page. On a scanned page with no text layer the checker can
+# miss a faint stamp or date, so a ruling on one of these is never applied to a scan automatically.
+ABSENCE_DEFECTS = {"missing_endorsement", "missing_date"}
+FORM_DEFECTS = {"missing_endorsement", "missing_date", "photo_no_date", "regional_language"}
+SCOPES = ("institution", "department", "document")
 MIME = {".pdf": "application/pdf", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
 
 # engine flag -> defect class
@@ -51,6 +75,7 @@ FLAG_CLASS = {
     "low_confidence": "low_confidence",
     "ai_error": "unreadable",
     "out_of_period": "date_outside_period",
+    "does_not_match_metric": "not_valid_evidence",
     "internal_beneficiaries": "not_for_community",
     "duplicate": "duplicate_evidence",
 }
@@ -59,6 +84,8 @@ FLAG_CLASS = {
 DEFECTS = {
     "missing_endorsement": ("No seal or signature",
                             "Accreditor queries ask for documents 'duly signed by competent authority'."),
+    "regional_language": ("Not in English",
+                          "Accreditor queries note that documents in a regional language may not be considered."),
     "photo_no_date": ("Photo with no date or caption",
                       "Accreditor queries ask that photographs 'have proper captions and dates'."),
     "missing_date": ("No date on the document",
@@ -103,6 +130,20 @@ def truth(batch: str) -> dict[str, dict]:
         return {r["file"]: r for r in csv.DictReader(f)}
 
 
+TRANSLATION = re.compile(r"[^.\n]*\bEnglish translation\b[^.\n]*[.:]", re.I)
+
+
+def language_check(text: str) -> tuple[bool, str]:
+    """(written mainly in an Indian script?, the sentence announcing an English translation, if any).
+    Decided from the page text in code, by Unicode block, so it does not depend on a model."""
+    indic = sum(1 for c in text if "\u0900" <= c <= "\u0d7f")       # Devanagari through Malayalam, with marks
+    latin = sum(1 for c in text if c.isascii() and c.isalpha())
+    if not indic or indic / (indic + latin) < 0.2:
+        return False, ""
+    m = TRANSLATION.search(text)
+    return True, " ".join(m.group(0).split()) if m else ""
+
+
 def _clip(text: str, n: int = 320) -> str:
     """Shorten to whole sentences so a note never ends mid-phrase."""
     text = " ".join((text or "").split())
@@ -113,7 +154,7 @@ def _clip(text: str, n: int = 320) -> str:
 
 
 # ---------------- memory consult ----------------
-def consult(item: dict, institution: str) -> dict:
+def consult(item: dict, institution: str, department: str = "", metric: str = METRIC_KEY) -> dict:
     """Decide whether an earlier ruling settles this flagged document. Returns route/decision/citation/note.
 
     Hindsight decides what is relevant (recall) and, for a document that explains itself, whether an earlier
@@ -142,11 +183,18 @@ def consult(item: dict, institution: str) -> dict:
     marks = ",".join("?" * len(ids))
     rulings = store.q(f"SELECT * FROM rulings WHERE id IN ({marks}) AND active=1 AND institution=?",
                       (*ids, institution))
-    same = [r for r in rulings if r["defect_class"] == cls and r["standing"]]
+    same = [r for r in rulings if r["defect_class"] == cls and r["standing"]
+            and (r["scope"] != "department" or r["department"] == department)
+            and (cls in FORM_DEFECTS or not r["metric"] or r["metric"] == metric)]
     if not same:
         return {"route": "review",
                 "note": f"Recalled {len(ids)} earlier ruling(s), none is a standing rule for this defect."}
     same.sort(key=lambda r: ids.index(r["id"]))
+    if item.get("scanned") and cls in ABSENCE_DEFECTS:
+        return {"route": "review", "cited_ruling": same[0]["id"],
+                "note": (f"Ruling {same[0]['id']} would apply, but this is a scanned page with no readable text "
+                         f"layer, so the checker may simply have missed it ({defect_label(cls).lower()}). "
+                         "A person should look.")}
     plain = [r for r in same if not r["source_explanation"]]        # ruled on documents that gave no explanation
     exceptions = [r for r in same if r["source_explanation"]]      # ruled on documents that explained themselves
 
@@ -173,8 +221,11 @@ def consult(item: dict, institution: str) -> dict:
             return {"route": "review", "cited_ruling": same[0]["id"],
                     "note": (f"Ruling {same[0]['id']} was made on a document that explained itself. This one "
                              "gives no explanation, so it is not covered.")}
-        every = store.q("SELECT id, decision FROM rulings WHERE institution=? AND defect_class=? AND active=1 "
-                        "AND standing=1 AND source_explanation='' ORDER BY created", (institution, cls))
+        every = [r for r in store.q(
+            "SELECT id, decision, scope, department, metric FROM rulings WHERE institution=? AND defect_class=? "
+            "AND active=1 AND standing=1 AND source_explanation='' ORDER BY created", (institution, cls))
+            if (r["scope"] != "department" or r["department"] == department)
+            and (cls in FORM_DEFECTS or not r["metric"] or r["metric"] == metric)]
         if len({r["decision"] for r in every}) > 1:
             return {"route": "review", "cited_ruling": plain[0]["id"],
                     "note": "Earlier rulings on this defect disagree (" + ", ".join(r["id"] for r in every)
@@ -194,42 +245,62 @@ def consult(item: dict, institution: str) -> dict:
             "note": f"Settled from ruling {top['id']} ({top['source_file']}): {top['reason']}{why}"}
 
 
+def read_document(name: str, data: bytes, suffix: str, metric_key: str, metric: dict, period: tuple,
+                  seen: dict[str, str]) -> tuple[dict, dict]:
+    """Check one document. Returns (item, out) where out['route'] is clean, rule, or review. Memory is not
+    consulted here; a 'review' result is what a person would see with memory off."""
+    r = engine.check_proof(name, data, MIME[suffix], metric_key, metric, *period, seen)
+    g = r.gemini
+    cls = next((FLAG_CLASS[x] for x in r.flags if x in FLAG_CLASS), None)
+    if cls == "missing_date" and g.get("document_type") == "photo":
+        cls = "photo_no_date"
+    item = {"file": name, "sha": r.sha256, "title": g.get("activity_title") or Path(name).stem,
+            "engine_verdict": r.verdict, "defect_class": cls, "reason": r.reason,
+            "quote": g.get("citation_quote", ""), "page": int(g.get("citation_page") or 1),
+            "explanation": (g.get("endorsement_explanation") or "").strip()}
+    page_text = "\n".join(engine.pdf_text_pages(data) or []) if suffix == ".pdf" else ""
+    regional, translation = language_check(page_text)
+    if regional and r.verdict != "weak":
+        # otherwise acceptable evidence, but not in English: a person decides, and the ruling is remembered
+        r.verdict, cls = "needs_review", "regional_language"
+        item.update(defect_class=cls, explanation=translation,
+                    reason="This document is not in English. Regional-language documents may not be considered.")
+    if item["explanation"]:   # the judge reads the page, not just one sentence
+        item["text"] = page_text
+    # a text document that arrived as an image or an image-only PDF; photographs are a different case
+    item["scanned"] = len(page_text.strip()) < 40 and g.get("document_type") != "photo"
+    out = {"route": "clean", "decision": "accept", "decision_reason": "Supports the claim.", "note": ""}
+    if r.verdict == "weak":
+        own = bool(metric.get("beneficiary_rule")) and g.get("beneficiaries") == "own_students_or_staff"
+        item["defect_class"] = cls or ("not_for_community" if own else "not_valid_evidence")
+        out = {"route": "rule", "decision": "reject", "decision_reason": r.reason, "note": "Decided by a fixed rule."}
+    elif r.verdict == "needs_review":
+        item["defect_class"] = cls or "low_confidence"
+        out = {"route": "review", "note": ""}
+    return item, out
+
+
 # ---------------- run a batch ----------------
 def run_batch(batch: str, memory_on: bool) -> int:
     cfg = BATCHES[batch]
     packs = engine.load_packs()
-    metric = packs[METRIC_KEY]
+    metric_key = cfg.get("metric", METRIC_KEY)
+    metric = packs[metric_key]
     run_id = store.x("INSERT INTO runs(batch,institution,department,memory_on,created) VALUES(?,?,?,?,?)",
                      (batch, cfg["institution"], cfg["department"], int(memory_on), time.time()))
     store.audit("system", "run_started", run=run_id, batch=batch, memory_on=memory_on)
     seen: dict[str, str] = {}
     memory_down = False
     for f in sorted(p for p in (DATA / batch).iterdir() if p.suffix.lower() in MIME):
-        r = engine.check_proof(f.name, f.read_bytes(), MIME[f.suffix.lower()], METRIC_KEY, metric,
-                               *cfg.get("period", PERIOD), seen)
-        g = r.gemini
-        cls = next((FLAG_CLASS[x] for x in r.flags if x in FLAG_CLASS), None)
-        if cls == "missing_date" and g.get("document_type") == "photo":
-            cls = "photo_no_date"
-        item = {"file": f.name, "sha": r.sha256, "title": g.get("activity_title") or f.stem,
-                "engine_verdict": r.verdict, "defect_class": cls, "reason": r.reason,
-                "quote": g.get("citation_quote", ""), "page": int(g.get("citation_page") or 1),
-                "explanation": (g.get("endorsement_explanation") or "").strip()}
-        if item["explanation"] and f.suffix.lower() == ".pdf":   # the judge reads the page, not just one sentence
-            item["text"] = "\n".join(engine.pdf_text_pages(f.read_bytes()) or [])
-        out = {"route": "clean", "decision": "accept", "decision_reason": "Supports the claim.", "note": ""}
-        if r.verdict == "weak":
-            own = g.get("beneficiaries") == "own_students_or_staff"
-            item["defect_class"] = cls or ("not_for_community" if own else "not_valid_evidence")
-            out = {"route": "rule", "decision": "reject", "decision_reason": r.reason, "note": "Decided by a fixed rule."}
-        elif r.verdict == "needs_review":
-            item["defect_class"] = cls or "low_confidence"
-            out = {"route": "review", "note": "Memory is off." if not memory_on else ""}
+        item, out = read_document(f.name, f.read_bytes(), f.suffix.lower(), metric_key, metric,
+                                  cfg.get("period", PERIOD), seen)
+        if out["route"] == "review":
+            out["note"] = "Memory is off." if not memory_on else ""
             if memory_on and memory_down:
                 # one failed attempt is enough: do not make every remaining document wait for a timeout
                 out = {"route": "review", "note": "Memory could not be reached earlier in this run; sent to reviewer."}
             elif memory_on:
-                out = consult(item, cfg["institution"])
+                out = consult(item, cfg["institution"], cfg["department"], metric_key)
                 memory_down = bool(out.get("memory_down"))
         store.x("INSERT INTO items(run_id,file,sha,title,engine_verdict,defect_class,reason,quote,page,explanation,"
                 "route,decision,decision_reason,cited_ruling,recall_score,recall_note) "
@@ -276,34 +347,50 @@ def summary(run_id: int) -> dict:
     return {"run": run, "items": items, "counts": counts, "review_load": counts["review"],
             "auto_settled": counts["memory"], "claim": claim,
             "wrong_settles": len(wrong), "wrong_settle_files": wrong, "auto_settles_checked": checked,
-            "has_answer_sheet": bool(t), "metric": METRIC_KEY, "kind": BATCHES[run["batch"]]["kind"]}
+            "has_answer_sheet": bool(t), "metric": BATCHES[run["batch"]].get("metric", METRIC_KEY),
+            "kind": BATCHES[run["batch"]]["kind"]}
 
 
 # ---------------- reviewer actions ----------------
-def rule_on(item_id: int, decision: str, reason: str, standing: bool, replace: bool = False) -> dict:
+def rule_on(item_id: int, decision: str, reason: str, standing: bool, replace: bool = False,
+            scope: str | None = None) -> dict:
+    """`scope` says how far the ruling reaches: the whole institution, this department, or this document only.
+    `standing` is kept for callers that only say yes or no."""
     if decision not in ("accept", "reject", "escalate"):
         raise ValueError("decision must be accept, reject or escalate")
     if not reason.strip():
         raise ValueError("A reason is required before a ruling is saved.")
-    it = store.q("SELECT i.*, r.institution, r.department FROM items i JOIN runs r ON r.id=i.run_id WHERE i.id=?",
-                 (item_id,))
+    it = store.q("SELECT i.*, r.institution, r.department, r.batch FROM items i JOIN runs r ON r.id=i.run_id "
+                 "WHERE i.id=?", (item_id,))
     if not it:
         raise ValueError("unknown item")
     it = it[0]
+    scope = scope or ("institution" if standing else "document")
+    if scope not in SCOPES:
+        raise ValueError("scope must be institution, department or document")
+    if decision == "escalate":
+        scope = "document"
+    standing = scope != "document"
+    metric_key = BATCHES.get(it["batch"], {}).get("metric", METRIC_KEY)
     rid = store.next_ruling_id()
-    standing = bool(standing) and decision != "escalate"
     explained = (it["explanation"] or "").strip()
     # A conflict is another standing ruling, also made on a document with no explanation, that decides the other
     # way. Exception rulings are weighed case by case against each document's own explanation instead.
     conflict = []
     if standing and not explained:
         conflict = store.q(
-            "SELECT id FROM rulings WHERE institution=? AND defect_class=? AND active=1 AND standing=1 "
-            "AND decision<>? AND source_explanation=''", (it["institution"], it["defect_class"], decision))
+            "SELECT id, scope, department, metric FROM rulings WHERE institution=? AND defect_class=? AND active=1 "
+            "AND standing=1 AND decision<>? AND source_explanation=''",
+            (it["institution"], it["defect_class"], decision))
+        # two department rulings for different departments, or content rulings under different metrics, can differ
+        conflict = [c for c in conflict
+                    if not (scope == "department" and c["scope"] == "department"
+                            and c["department"] != it["department"])
+                    and (it["defect_class"] in FORM_DEFECTS or not c["metric"] or c["metric"] == metric_key)]
     store.x("INSERT INTO rulings(id,institution,department,defect_class,decision,reason,quote,source_file,standing,"
-            "created,source_explanation) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            "created,source_explanation,scope,metric) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (rid, it["institution"], it["department"], it["defect_class"], decision, reason.strip(), it["quote"],
-             it["file"], int(standing), time.time(), explained))
+             it["file"], int(standing), time.time(), explained, scope, metric_key))
     if conflict and replace:
         for c in conflict:
             store.x("UPDATE rulings SET active=0, superseded_by=? WHERE id=?", (rid, c["id"]))
@@ -317,13 +404,13 @@ def rule_on(item_id: int, decision: str, reason: str, standing: bool, replace: b
                                     "defect_class": it["defect_class"],
                                     "defect_label": defect_label(it["defect_class"]), "decision": decision,
                                     "reason": reason.strip(), "standing": standing, "source_title": it["title"],
-                                    "source_explanation": explained})
+                                    "source_explanation": explained, "scope": scope, "metric": metric_key})
         stored = True
         store.x("UPDATE rulings SET in_memory=1 WHERE id=?", (rid,))
     except Exception as e:  # noqa: BLE001
         err = str(e)[:200]
     store.audit("reviewer", "ruling", ruling=rid, file=it["file"], defect=it["defect_class"], decision=decision,
-                reason=reason.strip(), standing=standing, exception_ruling=bool(explained),
+                reason=reason.strip(), scope=scope, metric=metric_key, exception_ruling=bool(explained),
                 retained_in_memory=stored, superseded=[c["id"] for c in conflict] if replace else [],
                 conflicts_with=[c["id"] for c in conflict] if not replace else [], memory_error=err)
     return {"ruling": rid, "retained_in_memory": stored, "memory_error": err,
@@ -384,3 +471,148 @@ def reset() -> str:
     store.meta_set("epoch", time.strftime("%m%d%H%M%S"))
     store.audit("system", "reset", new_epoch=epoch())
     return epoch()
+
+
+# ---------------- department pre-check ----------------
+UPLOADS = Path(__file__).parent / "uploads"
+MAX_UPLOAD = 8 * 1024 * 1024
+
+
+def institutions() -> list[str]:
+    known = [r["institution"] for r in store.q("SELECT DISTINCT institution FROM rulings WHERE active=1")]
+    return sorted(set(known) | {A})
+
+
+def precheck(name: str, data: bytes, institution: str, department: str, metric_key: str) -> dict:
+    """A department checks its own document before submitting it. Nothing is decided and nothing is added to
+    memory: the answer says what the reviewer has already ruled for documents like this one."""
+    suffix = Path(name).suffix.lower()
+    if suffix not in MIME:
+        raise ValueError("Upload a PDF, JPG or PNG.")
+    if not data:
+        raise ValueError("The file is empty.")
+    if len(data) > MAX_UPLOAD:
+        raise ValueError("The file is larger than 8 MB.")
+    packs = engine.load_packs()
+    if metric_key not in packs:
+        raise ValueError("unknown metric")
+    item, out = read_document(Path(name).name, data, suffix, metric_key, packs[metric_key], WIDE, {})
+    if out["route"] == "review":
+        out = consult(item, institution, department, metric_key)
+    ruling = None
+    if out.get("cited_ruling"):
+        r = store.q("SELECT * FROM rulings WHERE id=?", (out["cited_ruling"],))
+        ruling = r[0] if r else None
+    label = defect_label(item["defect_class"]) if item["defect_class"] else ""
+    if out["route"] == "clean":
+        outcome, headline = "ready", "Ready to submit. No defect found."
+    elif out["route"] == "rule":
+        outcome, headline = "will_be_rejected", f"This will be rejected: {label.lower()}."
+    elif out["route"] == "memory" and out["decision"] == "reject":
+        outcome, headline = "will_be_returned", f"This will be returned: {label.lower()}."
+    elif out["route"] == "memory":
+        outcome, headline = "will_be_accepted", f"This will be accepted. The reviewer has already ruled on: {label.lower()}."
+    else:
+        outcome, headline = "reviewer_will_look", f"A reviewer will need to look at this: {label.lower()}."
+    UPLOADS.mkdir(exist_ok=True)
+    stored = f"{item['sha'][:16]}{suffix}"
+    (UPLOADS / stored).write_bytes(data)
+    store.audit("department", "precheck", file=item["file"], department=department, outcome=outcome,
+                defect=item["defect_class"] or "", ruling=out.get("cited_ruling") or "")
+    return {"outcome": outcome, "headline": headline, "file": item["file"], "title": item["title"],
+            "defect_class": item["defect_class"], "defect_label": label, "checker_reason": item["reason"],
+            "quote": item["quote"], "note": out.get("note", ""), "metric": metric_key, "stored": stored,
+            "ruling": ({"id": ruling["id"], "decision": ruling["decision"], "reason": ruling["reason"],
+                        "ruled_on": ruling["source_file"], "department": ruling["department"],
+                        "date": time.strftime("%d %B %Y", time.localtime(ruling["created"]))} if ruling else None)}
+
+
+# ---------------- what a ruling would change, before it is saved ----------------
+def preview_ruling(item_id: int, decision: str, scope: str) -> dict:
+    """Show the reviewer what making this a standing rule would touch: documents still waiting that it would
+    settle, decisions already made the other way, and standing rulings it would contradict."""
+    it = store.q("SELECT i.*, r.institution, r.department, r.batch FROM items i JOIN runs r ON r.id=i.run_id "
+                 "WHERE i.id=?", (item_id,))
+    if not it:
+        raise ValueError("unknown item")
+    it = it[0]
+    if decision not in ("accept", "reject") or scope not in ("institution", "department"):
+        return {"applies": False, "would_settle": [], "already_decided_otherwise": [], "conflicting_rulings": []}
+    cls, explained = it["defect_class"], bool((it["explanation"] or "").strip())
+    metric_key = BATCHES.get(it["batch"], {}).get("metric", METRIC_KEY)
+    latest = {}   # the most recent check of each batch at this institution
+    for r in store.q("SELECT id, batch, department FROM runs WHERE institution=? ORDER BY id", (it["institution"],)):
+        latest[r["batch"]] = r
+    settle, otherwise = [], []
+    for r in latest.values():
+        if scope == "department" and r["department"] != it["department"]:
+            continue
+        other_metric = BATCHES.get(r["batch"], {}).get("metric", METRIC_KEY)
+        if cls not in FORM_DEFECTS and other_metric != metric_key:
+            continue
+        for x in store.q("SELECT * FROM items WHERE run_id=? AND defect_class=? AND id<>?", (r["id"], cls, item_id)):
+            if bool((x["explanation"] or "").strip()) != explained:
+                continue     # a plain ruling never covers a document that explains itself, and the reverse
+            row = {"file": x["file"], "department": r["department"], "title": x["title"]}
+            if x["route"] == "review" and x["decision"] is None:
+                settle.append(row)
+            elif x["route"] == "review" and x["decision"] in ("accept", "reject") and x["decision"] != decision:
+                otherwise.append({**row, "decision": x["decision"], "ruling": x["cited_ruling"]})
+    conflicts = []
+    if not explained:
+        for c in store.q("SELECT id, decision, reason, scope, department, metric FROM rulings WHERE institution=? "
+                         "AND defect_class=? AND active=1 AND standing=1 AND decision<>? AND source_explanation=''",
+                         (it["institution"], cls, decision)):
+            if scope == "department" and c["scope"] == "department" and c["department"] != it["department"]:
+                continue
+            if cls not in FORM_DEFECTS and c["metric"] and c["metric"] != metric_key:
+                continue
+            conflicts.append({"id": c["id"], "decision": c["decision"], "reason": c["reason"]})
+    return {"applies": True, "explained": explained, "would_settle": settle,
+            "already_decided_otherwise": otherwise, "conflicting_rulings": conflicts}
+
+
+# ---------------- the reviewer's handbook ----------------
+def handbook(institution: str, learned: str = "") -> str:
+    """Everything the reviewer has ruled for one institution, written out as a policy document."""
+    rulings = store.q("SELECT * FROM rulings WHERE institution=? AND active=1 AND standing=1 ORDER BY defect_class, "
+                      "created", (institution,))
+    used = {r["cited_ruling"]: r["n"] for r in store.q(
+        "SELECT cited_ruling, COUNT(*) n FROM items WHERE route='memory' GROUP BY cited_ruling")}
+    out = [f"# Reviewer's handbook: {institution}", "",
+           f"Written from {len(rulings)} standing ruling(s) on {time.strftime('%d %B %Y')}. Every rule below was "
+           "made by a reviewer on a document in front of them and is applied to later documents of the same kind.", ""]
+    if not rulings:
+        out.append("No standing rulings have been made yet.")
+    by_class: dict[str, list] = {}
+    for r in rulings:
+        by_class.setdefault(r["defect_class"], []).append(r)
+    for cls, rs in by_class.items():
+        out += [f"## {defect_label(cls)}", ""]
+        basis = DEFECTS.get(cls, ("", ""))[1]
+        if basis:
+            out += [f"*Why this matters:* {basis}", ""]
+        for r in rs:
+            verb = "Accept" if r["decision"] == "accept" else "Reject and return"
+            reach = "this department only" if r["scope"] == "department" else "the whole institution"
+            out.append(f"- **{verb}.** {r['reason']}")
+            if r["source_explanation"]:
+                out.append(f"  - Exception. Applies only when the document itself says something like: "
+                           f"\"{r['source_explanation']}\"")
+            out.append(f"  - Ruling {r['id']}, made on `{r['source_file']}` ({r['department']}), "
+                       f"{time.strftime('%d %B %Y', time.localtime(r['created']))}. Reach: {reach}"
+                       + (f", filed under {r['metric']}" if r["metric"] else "") + ".")
+            out.append(f"  - Applied automatically {used.get(r['id'], 0)} time(s)"
+                       + (f"; {r['overturned']} of those were undone and the rule awaits reconfirmation."
+                          if r["overturned"] else "."))
+        out.append("")
+    out += ["## What is never decided automatically", "",
+            "- A document with a defect no ruling covers.",
+            "- A document that explains its own defect, unless a ruling was made on the same kind of explanation.",
+            "- A scanned page with no readable text, when the defect is that something is missing.",
+            "- A defect on which two standing rulings disagree.", ""]
+    if learned:
+        out += ["## As recalled by the memory system", "",
+                "The same rules, restated by Hindsight from what it has retained. Compare it with the list above.",
+                "", learned.strip(), ""]
+    return "\n".join(out)

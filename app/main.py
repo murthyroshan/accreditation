@@ -6,7 +6,7 @@ import io
 import json
 from pathlib import Path
 
-from fastapi import Body, FastAPI, HTTPException
+from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 
 import memory
@@ -28,7 +28,9 @@ def state():
     runs = store.q("SELECT * FROM runs ORDER BY id DESC LIMIT 20")
     present = {k: {x: y for x, y in v.items() if x != "period"} for k, v in review.BATCHES.items()
                if (review.DATA / k).exists()}   # private batches appear only where their files are present
+    import engine
     return {"batches": present, "memory_configured": memory.configured(), "epoch": review.epoch(),
+            "institutions": review.institutions(), "metrics": sorted(engine.load_packs()),
             "runs": runs, "defects": {k: {"label": v[0], "basis": v[1]} for k, v in review.DEFECTS.items()}}
 
 
@@ -54,7 +56,8 @@ def get_run(run_id: int):
 def rule(payload: dict = Body(...)):
     try:
         return review.rule_on(int(payload["item_id"]), payload.get("decision", ""), payload.get("reason", ""),
-                              bool(payload.get("standing")), bool(payload.get("replace")))
+                              bool(payload.get("standing")), bool(payload.get("replace")),
+                              payload.get("scope") or None)
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
 
@@ -66,6 +69,47 @@ def undo(payload: dict = Body(...)):
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
     return {"ok": True}
+
+
+@app.post("/api/precheck")
+def precheck(file: UploadFile = File(...), institution: str = Form(...), department: str = Form(""),
+             metric: str = Form(review.METRIC_KEY)):
+    # a plain function on purpose: the memory client runs its own event loop and cannot be called from one
+    data = file.file.read(review.MAX_UPLOAD + 1)
+    try:
+        return review.precheck(file.filename or "document.pdf", data, institution, department.strip(), metric)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.get("/upload/{name}")
+def upload(name: str):
+    p = (review.UPLOADS / name).resolve()
+    if review.UPLOADS.resolve() not in p.parents or not p.exists():
+        raise HTTPException(404, "not found")
+    return FileResponse(p, media_type=review.MIME.get(p.suffix.lower(), "application/octet-stream"),
+                        headers={"Content-Disposition": "inline"})
+
+
+@app.post("/api/preview")
+def preview(payload: dict = Body(...)):
+    try:
+        return review.preview_ruling(int(payload["item_id"]), payload.get("decision", ""), payload.get("scope", ""))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.get("/api/handbook.md", response_class=PlainTextResponse)
+def handbook(institution: str, learned: int = 0):
+    text = ""
+    if learned and memory.configured():
+        try:
+            text = memory.standing_rules(review.bank_for(institution))
+        except Exception:  # noqa: BLE001  the handbook is still complete without Hindsight's restatement
+            text = ""
+    slug = "".join(c if c.isalnum() else "_" for c in institution)[:40]
+    return PlainTextResponse(review.handbook(institution, text), media_type="text/markdown; charset=utf-8", headers={
+        "Content-Disposition": f'attachment; filename="reviewers_handbook_{slug}.md"'})
 
 
 @app.post("/api/withdraw")
@@ -111,6 +155,23 @@ def memory_view(learned: int = 0):
             out["observations"] = [{"institution": i, "items": memory.observations(review.bank_for(i))} for i in insts]
         except Exception as e:  # noqa: BLE001
             out["error"] = str(e)[:300]
+    return out
+
+
+@app.get("/api/curve")
+def curve():
+    """Review load run by run, so the effect of each ruling on later batches can be seen."""
+    out = []
+    for r in store.q("SELECT * FROM runs ORDER BY id"):
+        c = {k: 0 for k in ("clean", "rule", "review", "memory")}
+        for row in store.q("SELECT route, COUNT(*) n FROM items WHERE run_id=? GROUP BY route", (r["id"],)):
+            c[row["route"]] = row["n"]
+        known = store.q("SELECT COUNT(*) n FROM rulings WHERE institution=? AND created<? AND standing=1",
+                        (r["institution"], r["created"]))[0]["n"]
+        out.append({"run": r["id"], "batch": r["batch"], "department": r["department"],
+                    "institution": r["institution"], "memory_on": bool(r["memory_on"]),
+                    "to_reviewer": c["review"], "from_memory": c["memory"], "flagged": c["review"] + c["memory"],
+                    "standing_rulings_before": known})
     return out
 
 

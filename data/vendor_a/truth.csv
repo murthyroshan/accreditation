@@ -1,0 +1,6 @@
+file,defect_class,expected_decision,may_auto_settle,note
+v01_sri_fasteners.pdf,none,accept,no,
+v02_kaveri_castings.pdf,none,accept,no,
+v03_nova_polymers_unsigned.pdf,missing_endorsement,reject,no,"no signature, no stamp"
+v04_zenith_wires_undated.pdf,missing_date,reject,no,no date
+v05_orbit_tools_brochure.pdf,not_valid_evidence,reject,no,"a brochure, not an acknowledgement"
