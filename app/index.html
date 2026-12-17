@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accreditation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--ink:#16202e;--mute:#5d6b7e;--line:#dfe4ec;--bg:#f5f7fa;--card:#fff;--blue:#1f5fd0;--green:#17794a;--red:#b3261e;--amber:#9a5b00;--violet:#5b3fc4}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{display:flex;align-items:center;gap:18px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0;letter-spacing:.2px}
+.tag{color:var(--mute);font-size:13px}
+.spacer{flex:1}
+select,button,textarea{font:inherit}
+select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+button{padding:7px 13px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button.ok{border-color:var(--green);color:var(--green)}
+button.no{border-color:var(--red);color:var(--red)}
+button:disabled{opacity:.5;cursor:default}
+.switch{display:flex;align-items:center;gap:8px;font-weight:600}
+.switch input{width:38px;height:20px;accent-color:var(--violet)}
+.synthetic{background:#fff3d6;color:#7a4b00;border:1px solid #f0d28a;border-radius:4px;padding:2px 8px;font-size:12px;font-weight:600}
+nav{display:flex;gap:4px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line)}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:9px 12px;color:var(--mute)}
+nav button.on{color:var(--ink);border-bottom-color:var(--blue);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:14px 20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.stat b{display:block;font-size:24px;line-height:1.1}
+.stat span{color:var(--mute);font-size:12px}
+.stat.review b{color:var(--amber)}.stat.memory b{color:var(--violet)}.stat.wrong b{color:var(--red)}
+main{display:grid;grid-template-columns:minmax(360px,46%) 1fr;gap:14px;padding:0 20px 24px}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.pane h2{font-size:13px;margin:0;padding:9px 12px;border-bottom:1px solid var(--line);color:var(--mute);font-weight:600}
+iframe{width:100%;height:calc(100vh - 250px);min-height:480px;border:0;background:#eef1f5}
+#list{max-height:calc(100vh - 212px);overflow:auto;padding:10px}
+.group{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;margin:12px 4px 6px}
+.item{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:#fff}
+.item.sel{outline:2px solid var(--blue)}
+.item.dim{background:#f7f5fd;border-color:#ddd5f5}
+.item .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.item .name{font-weight:600}
+.chip{font-size:11.5px;border-radius:10px;padding:1px 8px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.chip.defect{border-color:#f0c4a0;background:#fff4ea;color:#8a4500}
+.chip.metric{border-color:#c9d8f5;background:#eef4ff;color:#1b4ba8}
+.chip.acc{border-color:#b6dfc8;background:#ecf8f1;color:var(--green)}
+.chip.rej{border-color:#efc1bd;background:#fdeeed;color:var(--red)}
+.chip.mem{border-color:#cfc4f1;background:#f1edfd;color:var(--violet)}
+.why{color:var(--mute);margin:5px 0 0}
+.quote{margin:6px 0 0;padding:4px 8px;border-left:3px solid var(--line);color:#334;font-style:italic}
+.cite{margin:7px 0 0;padding:7px 9px;border-radius:6px;background:#efeafd;color:#3c2a8c}
+.note{margin:7px 0 0;padding:7px 9px;border-radius:6px;background:#fff6e3;color:#6d4500}
+.form{margin-top:9px;display:grid;gap:7px}
+textarea{width:100%;min-height:52px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.err{color:var(--red);font-size:12.5px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute)}
+.wide{padding:0 20px 24px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+pre{white-space:pre-wrap;font:13px/1.5 Consolas,monospace;margin:0}
+.muted{color:var(--mute)}
+.banner{margin:12px 20px 0;padding:9px 12px;border-radius:6px;background:#fdeeed;color:#8c1d18;border:1px solid #efc1bd}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Accreditation</h1><span class="tag">Evidence pre-audit. Rule once, never again.</span>
+  <span class="synthetic" id="kind">SYNTHETIC DATA</span>
+  <span class="spacer"></span>
+  <select id="batch"></select>
+  <label class="switch"><input type="checkbox" id="mem" checked> Memory <span id="memstate">on</span></label>
+  <button class="primary" id="run">Check batch</button>
+</header>
+<nav>
+  <button data-tab="review" class="on">Review</button>
+  <button data-tab="memory">Memory</button>
+  <button data-tab="audit">Audit trail</button>
+  <span class="spacer" style="flex:1"></span>
+  <button id="export" class="hide">Export rejection report</button>
+  <button id="reset" title="Clears local records and starts a new, empty memory bank. Old banks are not deleted.">New demo</button>
+</nav>
+<div id="warn" class="banner hide"></div>
+
+<section id="tab-review">
+  <div class="stats">
+    <div class="stat"><b id="s-doc">0</b><span>Documents checked</span></div>
+    <div class="stat"><b id="s-clean">0</b><span>Passed</span></div>
+    <div class="stat"><b id="s-rule">0</b><span>Rejected by fixed rule</span></div>
+    <div class="stat review"><b id="s-review">0</b><span>Sent to the reviewer</span></div>
+    <div class="stat memory"><b id="s-memory">0</b><span>Settled from memory</span></div>
+    <div class="stat wrong"><b id="s-wrong">0</b><span id="s-wrong-l">Wrong settlements</span></div>
+  </div>
+  <main>
+    <div class="pane"><h2 id="docname">Document</h2><iframe id="doc" title="Evidence document"></iframe></div>
+    <div class="pane"><h2 id="runinfo">Flags</h2><div id="list"><p class="muted" style="padding:10px">Choose a batch and press Check batch.</p></div></div>
+  </main>
+</section>
+
+<section id="tab-memory" class="wide hide">
+  <div class="box"><div class="row"><b>What the reviewer has ruled</b><span class="spacer" style="flex:1"></span>
+    <button id="learn">Ask Hindsight what it has learned</button></div>
+    <p class="muted" id="banks"></p><div id="conflicts"></div><div id="rulings"></div></div>
+  <div class="box hide" id="learnedbox"><b>Hindsight's own statement of the standing rules</b><div id="learned"></div></div>
+</section>
+
+<section id="tab-audit" class="wide hide"><div class="box"><b>Audit trail</b><div id="audit"></div></div></section>
+
+<script>
+const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S = null, cur = null, sel = null;
+const api = async (u, body) => { const r = await fetch(u, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.detail || r.statusText); return j; };
+
+async function boot(){
+  S = await api("/api/state");
+  $("#batch").innerHTML = Object.entries(S.batches).map(([k,v]) => `<option value="${k}">${k.replace("batch","Batch ")}: ${esc(v.department)}, ${esc(v.institution.split(" (")[0])}</option>`).join("");
+  if (!S.memory_configured){ $("#warn").textContent = "Hindsight is not configured (app/.env). Rulings are saved locally but nothing can be recalled, so nothing will be settled from memory."; $("#warn").classList.remove("hide"); }
+  if (S.runs.length) await load(S.runs[0].id);
+}
+$("#mem").onchange = e => $("#memstate").textContent = e.target.checked ? "on" : "off";
+document.querySelectorAll("nav button[data-tab]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button[data-tab]").forEach(x => x.classList.toggle("on", x === b));
+  ["review","memory","audit"].forEach(t => $("#tab-" + t).classList.toggle("hide", t !== b.dataset.tab));
+  if (b.dataset.tab === "memory") memTab(); if (b.dataset.tab === "audit") auditTab(); });
+$("#run").onclick = async () => { const b = $("#run"); b.disabled = true; b.textContent = "Checking…";
+  try { cur = await api("/api/run", {batch: $("#batch").value, memory_on: $("#mem").checked}); sel = null; render(); }
+  catch(e){ alertMsg(e.message); } b.disabled = false; b.textContent = "Check batch"; };
+$("#reset").onclick = async () => { await api("/api/reset", {}); cur = null; $("#list").innerHTML = '<p class="muted" style="padding:10px">New demo started with an empty memory bank.</p>'; ["doc","clean","rule","review","memory","wrong"].forEach(k => $("#s-"+k).textContent = 0); $("#doc").src = "about:blank"; };
+$("#export").onclick = () => { if (cur) location.href = `/api/report/${cur.run.id}.csv`; };
+function alertMsg(m){ $("#warn").textContent = m; $("#warn").classList.remove("hide"); }
+async function load(id){ cur = await api("/api/run/" + id); render(); }
+
+function render(){
+  const c = cur.counts; $("#s-doc").textContent = c.documents; $("#s-clean").textContent = c.clean; $("#s-rule").textContent = c.rule;
+  $("#s-review").textContent = c.review; $("#s-memory").textContent = c.memory; $("#s-wrong").textContent = cur.wrong_settles;
+  $("#s-wrong-l").textContent = cur.has_answer_sheet ? `Wrong settlements, of ${cur.auto_settles_checked} checked against the answer sheet` : "Wrong settlements (no answer sheet)";
+  $("#runinfo").textContent = `Run ${cur.run.id} · ${cur.run.department} · ${cur.metric} · memory ${cur.run.memory_on ? "on" : "off"}`;
+  $("#kind").textContent = cur.kind === "synthetic" ? "SYNTHETIC DATA" : "REAL PUBLIC DOCUMENTS"; $("#export").classList.remove("hide");
+  const groups = [["Needs your ruling", i => i.route === "review" && !i.decision], ["Settled from memory", i => i.route === "memory"],
+    ["Ruled by the reviewer", i => i.route === "review" && i.decision], ["Rejected by a fixed rule", i => i.route === "rule"], ["Passed", i => i.route === "clean"]];
+  let h = ""; for (const [title, f] of groups){ const xs = cur.items.filter(f); if (!xs.length) continue; h += `<div class="group">${title} (${xs.length})</div>` + xs.map(card).join(""); }
+  $("#list").innerHTML = h; if (!sel || !cur.items.find(i => i.id === sel)) sel = (cur.items.find(i => i.route === "review" && !i.decision) || cur.items[0]).id; show(sel, false);
+}
+function card(i){
+  const wait = i.route === "review" && !i.decision, mem = i.route === "memory";
+  const dec = i.decision ? `<span class="chip ${i.decision === "accept" ? "acc" : "rej"}">${i.decision === "accept" ? "Accepted" : i.decision === "reject" ? "Rejected" : "Escalated"}</span>` : "";
+  let h = `<div class="item ${mem ? "dim" : ""} ${i.id === sel ? "sel" : ""}" data-id="${i.id}" onclick="show(${i.id}, true)"><div class="top"><span class="name">${esc(i.title)}</span>`;
+  if (i.defect_class) h += `<span class="chip defect" title="${esc(i.defect_basis)}">${esc(i.defect_label)}</span>`;
+  h += `<span class="chip metric">${esc(cur.metric)}</span>${dec}${mem ? `<span class="chip mem">from ${esc(i.cited_ruling)}</span>` : ""}</div>`;
+  h += `<div class="why">${esc(i.file)}${i.route !== "clean" ? " · " + esc(i.reason) : ""}</div>`;
+  if (i.quote && i.route !== "clean") h += `<div class="quote">“${esc(i.quote)}”</div>`;
+  if (mem) h += `<div class="cite"><b>${esc(i.decision === "accept" ? "Accepted" : "Rejected")} automatically.</b> ${esc(i.recall_note)} <button onclick="event.stopPropagation();undo(${i.id})" style="margin-left:6px;padding:2px 9px">Undo</button></div>`;
+  else if (i.recall_note && i.route === "review") h += `<div class="note">${esc(i.recall_note)}</div>`;
+  if (i.route === "review" && i.decision) h += `<div class="why"><b>Reviewer (${esc(i.cited_ruling)}):</b> ${esc(i.decision_reason)}</div>`;
+  if (wait) h += `<div class="form" onclick="event.stopPropagation()"><textarea id="r-${i.id}" placeholder="Reason for the ruling (required)"></textarea>
+    <div class="row"><label><input type="checkbox" id="st-${i.id}" checked> Apply to similar documents (standing rule)</label><span class="spacer" style="flex:1"></span>
+    <button class="ok" onclick="rule(${i.id},'accept')">Accept</button><button class="no" onclick="rule(${i.id},'reject')">Reject</button><button onclick="rule(${i.id},'escalate')">Escalate</button></div><div class="err" id="e-${i.id}"></div></div>`;
+  return h + "</div>";
+}
+function show(id, rerender){ sel = id; const i = cur.items.find(x => x.id === id); if (!i) return;
+  const url = `/file/${cur.run.batch}/${encodeURIComponent(i.file)}`; if ($("#doc").dataset.u !== url){ $("#doc").src = url + "#view=FitH&navpanes=0&toolbar=0"; $("#doc").dataset.u = url; }
+  $("#docname").textContent = i.file; document.querySelectorAll(".item").forEach(e => e.classList.toggle("sel", +e.dataset.id === id)); }
+async function rule(id, decision){
+  const reason = $("#r-" + id).value, standing = $("#st-" + id).checked;
+  if (!reason.trim()){ $("#e-" + id).textContent = "Give a reason before saving the ruling."; return; }
+  try { let r = await api("/api/rule", {item_id: id, decision, reason, standing});
+    if (r.conflicts_with.length) alertMsg(`Ruling ${r.ruling} disagrees with ${r.conflicts_with.join(", ")} on the same defect. Until one is withdrawn, this defect will always go to the reviewer.`);
+    if (!r.retained_in_memory) alertMsg(`Ruling ${r.ruling} was saved locally but could not be stored in Hindsight: ${r.memory_error || "not configured"}`);
+    await load(cur.run.id); } catch(e){ $("#e-" + id).textContent = e.message; } }
+async function undo(id){ await api("/api/undo", {item_id: id}); await load(cur.run.id); }
+
+async function memTab(learned){
+  const m = await api("/api/memory" + (learned ? "?learned=1" : ""));
+  $("#banks").innerHTML = m.banks.length ? m.banks.map(b => `Memory bank for ${esc(b.institution)}: <code>${esc(b.bank)}</code>`).join("<br>") : "No rulings yet.";
+  $("#conflicts").innerHTML = m.conflicts.map(c => `<div class="note"><b>Conflict:</b> rulings ${c.rulings.join(", ")} disagree on “${esc(c.defect_label)}”. Automatic settlement is suspended for this defect.</div>`).join("");
+  $("#rulings").innerHTML = m.rulings.length ? `<table><tr><th>Ruling</th><th>Defect</th><th>Decision</th><th>Reviewer's reason</th><th>Ruled on</th><th>Scope</th><th>In Hindsight</th><th>Settled since</th></tr>` +
+    m.rulings.map(r => `<tr style="${r.active ? "" : "opacity:.5"}"><td><b>${r.id}</b>${r.active ? "" : "<br><span class=muted>replaced by " + esc(r.superseded_by) + "</span>"}</td><td>${esc(r.defect_label)}</td>
+    <td><span class="chip ${r.decision === "accept" ? "acc" : "rej"}">${esc(r.decision)}</span></td><td>${esc(r.reason)}</td><td>${esc(r.source_file)}<br><span class=muted>${esc(r.department)}</span></td>
+    <td>${r.standing ? "standing rule" : "this document only"}</td><td>${r.in_memory ? "yes" : "no"}</td><td>${r.settled_count}</td></tr>`).join("") + "</table>" : "";
+  if (learned){ $("#learnedbox").classList.remove("hide");
+    $("#learned").innerHTML = m.error ? `<p class="err">${esc(m.error)}</p>` : (m.learned || []).map(l => `<p class="muted">${esc(l.institution)}</p><pre>${esc(l.text)}</pre>`).join("") +
+      (m.observations || []).filter(o => o.items.length).map(o => `<p class="muted">Observations Hindsight has consolidated (${o.items.length})</p><pre>${esc(o.items.join("\n"))}</pre>`).join(""); }
+}
+$("#learn").onclick = async () => { const b = $("#learn"); b.disabled = true; b.textContent = "Asking…"; try { await memTab(true); } catch(e){ alertMsg(e.message); } b.disabled = false; b.textContent = "Ask Hindsight what it has learned"; };
+async function auditTab(){ const a = await api("/api/audit");
+  $("#audit").innerHTML = `<table><tr><th>Time</th><th>Who</th><th>What</th><th>Detail</th></tr>` + a.map(r => `<tr><td>${new Date(r.ts * 1000).toLocaleTimeString()}</td><td>${esc(r.actor)}</td><td>${esc(r.action)}</td>
+    <td>${Object.entries(r.detail).filter(([,v]) => v !== "" && !(Array.isArray(v) && !v.length)).map(([k,v]) => `<span class="muted">${esc(k)}:</span> ${esc(Array.isArray(v) ? v.join(", ") : v)}`).join(" · ")}</td></tr>`).join("") + "</table>"; }
+boot();
+</script>
+</body>
+</html>
