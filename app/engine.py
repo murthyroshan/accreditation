@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-import fitz  # PyMuPDF
+import pymupdf as fitz
 import yaml
 from google import genai
 from google.genai import types

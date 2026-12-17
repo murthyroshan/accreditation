@@ -26,7 +26,9 @@ def index():
 @app.get("/api/state")
 def state():
     runs = store.q("SELECT * FROM runs ORDER BY id DESC LIMIT 20")
-    return {"batches": review.BATCHES, "memory_configured": memory.configured(), "epoch": review.epoch(),
+    present = {k: {x: y for x, y in v.items() if x != "period"} for k, v in review.BATCHES.items()
+               if (review.DATA / k).exists()}   # private batches appear only where their files are present
+    return {"batches": present, "memory_configured": memory.configured(), "epoch": review.epoch(),
             "runs": runs, "defects": {k: {"label": v[0], "basis": v[1]} for k, v in review.DEFECTS.items()}}
 
 
@@ -66,6 +68,24 @@ def undo(payload: dict = Body(...)):
     return {"ok": True}
 
 
+@app.post("/api/withdraw")
+def withdraw(payload: dict = Body(...)):
+    try:
+        review.withdraw(str(payload["ruling_id"]))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    return {"ok": True}
+
+
+@app.post("/api/reconfirm")
+def reconfirm(payload: dict = Body(...)):
+    try:
+        review.reconfirm(str(payload["ruling_id"]))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    return {"ok": True}
+
+
 @app.get("/api/memory")
 def memory_view(learned: int = 0):
     rulings = store.q("SELECT * FROM rulings ORDER BY created")
@@ -79,7 +99,8 @@ def memory_view(learned: int = 0):
         if r["active"] and r["standing"]:
             by_class.setdefault(r["defect_class"], []).append(r)
     conflicts = [{"defect_class": c, "defect_label": review.defect_label(c), "rulings": [r["id"] for r in rs]}
-                 for c, rs in by_class.items() if len({r["decision"] for r in rs}) > 1]
+                 for c, rs in ((c, [r for r in rs if not r["source_explanation"]]) for c, rs in by_class.items())
+                 if len({r["decision"] for r in rs}) > 1]
     out = {"rulings": rulings, "conflicts": conflicts, "configured": memory.configured(), "banks": [],
            "learned": None, "observations": [], "error": ""}
     insts = sorted({r["institution"] for r in rulings})

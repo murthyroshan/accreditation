@@ -30,39 +30,58 @@ A flagged document is settled from memory only when all of these hold:
 - Hindsight recalls a ruling for it.
 - That ruling is a standing rule for the same defect class. This is checked in code, not left to the model.
 - No other standing ruling on that defect disagrees.
-- The document does not carry its own explanation. A report that says it is digitally signed is not treated
-  like a report that is simply unsigned.
+- No reviewer has undone one of that ruling's settlements since it was last confirmed.
+- If the document explains its own defect, only a ruling made on a document that also explained itself can
+  cover it, and Hindsight has to judge that the explanation is the same kind and meets every condition the
+  reviewer stated.
 
-The screen shows the document on the left and its flags on the right. Other tabs show every ruling and how
-often it has been applied, Hindsight's own statement of the rules it has learned, and an audit trail. A
-rejection report can be exported as CSV.
+That last rule is how an exception is learned without being over-applied. A report with no seal is rejected.
+A report with no seal that says it is digitally signed goes to the reviewer, who accepts it and says why.
+After that, another digitally signed report with a verification code is accepted from memory, while a report
+that says "the office was closed, the seal will be added later" still goes to a person.
+
+The screen shows the document on the left and its flags on the right, with a line comparing what is claimed
+with what the evidence proves so far. The Memory tab lists every ruling, how often it has been applied and
+how often undone, lets the reviewer withdraw or reconfirm a ruling, and shows Hindsight's own statement of
+the rules it has learned. There is an audit trail, and a rejection report can be exported as CSV.
 
 ## Measured results
 
 Produced by `python eval/run_before_after.py` and saved in `eval/results.json`. Every automatic settlement is
 compared with a hand-written answer sheet (`truth.csv` in each batch folder).
 
-| Set | Reviewer rulings made | Second batch, memory off | Second batch, memory on | Wrong settlements |
-|---|---|---|---|---|
-| Synthetic reports, 20 documents | 3 | 6 sent to reviewer | 2 sent to reviewer, 4 settled | 0 of 4 |
-| Real public photographs, 24 documents | 1 | 5 sent to reviewer | 1 sent to reviewer, 4 settled | 0 of 4 |
+| Set | Batch | Sent to reviewer, memory off | Sent to reviewer, memory on | Settled from memory | Wrong settlements |
+|---|---|---|---|---|---|
+| Synthetic reports, 3 departments, 29 documents | Second department | 6 | 2 | 4 | 0 of 4 |
+| | Third department | 6 | 1 | 5 | 0 of 5 |
+| Real public photographs, 24 documents | Second set | 5 | 1 | 4 | 0 of 4 |
+| Real evidence files published by colleges, 12 documents | Second set | 2 | 0 | 2 | 0 of 2 |
 
-In the synthetic set, the two documents still sent to the reviewer with memory on are the ones that should be:
-a report with no seal that states it is digitally signed, and a proposal for an activity that never took
-place, which no ruling covers.
+Rulings made by the reviewer: three after the first department, two more after the second, one for the
+photographs and one for the college files.
+
+In the synthetic set, the one document still sent to the reviewer in the third department is the one that
+should be: the report whose missing seal is excused, not explained by a digital signature.
+
+The college files are real supporting documents that eight colleges have published on their own websites.
+They are not in this repository because they carry real names and signatures. Their source links are in
+`data/real_public_sources.csv`, and the script includes them only when the files are present locally. One
+ruling on an unsigned report from one college settled unsigned files from two other colleges.
 
 ### What these numbers do not show
 
-- **They are small.** Eight automatic settlements in total were checked.
+- **They are small.** Fifteen automatic settlements in total were checked.
 - **The synthetic documents were written for this test**, with the defects planted. They show the mechanism,
   not real-world accuracy.
-- **The checker is much weaker on real photographs.** Its defect class matched the hand label on 20 of 20
-  synthetic documents and on 14 of 24 real photographs. Six undated outreach photos were rejected outright
-  instead of being sent to a reviewer.
+- **The checker is weaker on real material.** Its defect class matched the hand label on 29 of 29 synthetic
+  documents, on 14 of 24 real photographs, and on 8 of the 9 college files that were checked by eye. Six
+  undated outreach photos were rejected outright instead of being sent to a reviewer. Three college files
+  were not checked by eye and are left out of that count.
 - **The rulings were made by the authors**, not by someone who reviews accreditation evidence for a living.
 - **For an exact repeat, a lookup table would reach the same answer.** Recall by meaning matters when the
-  repeat is worded differently or needs the reviewer's reason to be applied, and this test is too small to
-  measure how much.
+  repeat is worded differently, and the judgement on a document's own explanation is something a table
+  cannot do. This test is too small to measure how often that matters in practice.
+- **The exception test is one case each way**: one explanation that should be covered and one that should not.
 - Only one metric is covered: extension and outreach programmes.
 
 ## Defect classes
@@ -99,17 +118,34 @@ Open `http://localhost:8000`. To reproduce the table above:
 python eval/run_before_after.py
 ```
 
-`app/.env` needs a Gemini API key for the checker and a Hindsight Cloud API key for memory.
+`app/.env` needs a Gemini API key for the checker and a Hindsight Cloud API key for memory. Without the
+Hindsight key the app still runs: rulings are kept locally, a notice says memory is not configured, and
+every flagged document goes to the reviewer.
+
+## Tests
+
+```
+python -m pytest tests -q
+```
+
+26 tests cover the checks that decide whether a document may be settled from memory: defect class, standing
+rules, conflicts, exceptions and excuses, undo and reconfirm, withdrawal, another institution's rulings, and
+what happens when memory cannot be reached. Hindsight is replaced by a stand-in, so they need no key.
 
 ## Using the screen
 
-1. Choose **Batch 1** and press **Check batch**. Three documents need a ruling.
+1. Press **New demo**, choose **Batch 1** and press **Check batch**. Three documents need a ruling.
 2. Give each a decision and a reason, leaving **Apply to similar documents** ticked.
 3. Choose **Batch 2**, switch **Memory** off, and check it: six documents need a ruling.
-4. Switch **Memory** on and check it again: four are settled, each citing the ruling it came from.
-5. Open the **Memory** tab and press **Ask Hindsight what it has learned**.
+4. Switch **Memory** on and check it again: four are settled, each citing the ruling it came from. Rule on
+   the two that remain, the digitally signed report and the proposal.
+5. Choose **Batch 3** with memory on. Five are settled, including a digitally signed report accepted from the
+   exception just made. The report with an excuse for its missing seal is left for the reviewer.
+6. Open the **Memory** tab and press **Ask Hindsight what it has learned**.
 
-**New demo** starts again with an empty memory bank. Earlier banks are left as they are.
+**Undo** on a settled flag sends it back to the reviewer and stops that ruling from being applied again
+until it is reconfirmed in the Memory tab. **New demo** starts again with an empty memory bank; earlier banks
+are left as they are.
 
 ## Layout
 
@@ -117,17 +153,21 @@ python eval/run_before_after.py
 |---|---|
 | `app/engine.py` | Document checker: model verdict, quote verification, date and duplicate checks |
 | `app/review.py` | Routing, reviewer rulings, the memory consult and its guards |
-| `app/memory.py` | Hindsight: retain a ruling, recall rulings, state the learned rules |
+| `app/memory.py` | Hindsight: retain a ruling, recall rulings, judge an explanation, state the learned rules |
 | `app/store.py` | SQLite system of record and audit trail |
 | `app/main.py`, `app/index.html` | Server and reviewer screen |
 | `data/` | Batches, answer sheets, reviewer rulings used in the evaluation |
 | `eval/` | The before/after script and its results |
+| `tests/` | Tests for the guards on automatic settlement |
 
 ## Data
 
-- `data/batch1`, `batch2`, `batch3`: synthetic documents for fictional institutions. Every page says so.
+- `data/batch1`, `batch2`, `batch3`: synthetic documents for one fictional institution, three departments.
+  Every page says so.
 - `data/real_photos_a`, `real_photos_b`: real photographs from Wikimedia Commons, unmodified, split
   alphabetically by original file name. Authors and licences are listed in `data/PHOTO_ATTRIBUTION.md`.
+- `data/real_public_sources.csv`: where the twelve published college files came from. The files themselves
+  are kept out of the repository.
 
 ## Origin
 

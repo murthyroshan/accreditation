@@ -1,6 +1,6 @@
 {
-  "started": "2026-12-17 17:01:17",
-  "bank_epoch": "1217170117",
+  "started": "2026-12-17 17:44:59",
+  "bank_epoch": "1217174459",
   "runs": [
     {
       "run": "batch1, memory on (empty)",
@@ -33,6 +33,26 @@
       "wrong_files": []
     },
     {
+      "run": "batch3, memory OFF",
+      "documents": 9,
+      "passed": 2,
+      "rejected_by_rule": 1,
+      "sent_to_reviewer": 6,
+      "settled_from_memory": 0,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    },
+    {
+      "run": "batch3, memory ON",
+      "documents": 9,
+      "passed": 2,
+      "rejected_by_rule": 1,
+      "sent_to_reviewer": 1,
+      "settled_from_memory": 5,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    },
+    {
       "run": "real_photos_a, memory on (empty)",
       "documents": 8,
       "passed": 0,
@@ -61,6 +81,36 @@
       "settled_from_memory": 4,
       "wrong_settlements": 0,
       "wrong_files": []
+    },
+    {
+      "run": "real_public_a, memory on (empty)",
+      "documents": 4,
+      "passed": 0,
+      "rejected_by_rule": 0,
+      "sent_to_reviewer": 4,
+      "settled_from_memory": 0,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    },
+    {
+      "run": "real_public_b, memory OFF",
+      "documents": 8,
+      "passed": 6,
+      "rejected_by_rule": 0,
+      "sent_to_reviewer": 2,
+      "settled_from_memory": 0,
+      "wrong_settlements": 0,
+      "wrong_files": []
+    },
+    {
+      "run": "real_public_b, memory ON",
+      "documents": 8,
+      "passed": 6,
+      "rejected_by_rule": 0,
+      "sent_to_reviewer": 0,
+      "settled_from_memory": 2,
+      "wrong_settlements": 0,
+      "wrong_files": []
     }
   ],
   "rulings": [
@@ -87,7 +137,28 @@
     },
     {
       "ruling": "R-004",
+      "file": "b08_e_office_digitally_signed.pdf",
+      "decision": "accept",
+      "retained_in_memory": true,
+      "error": ""
+    },
+    {
+      "ruling": "R-005",
+      "file": "b09_planned_village_wifi.pdf",
+      "decision": "reject",
+      "retained_in_memory": true,
+      "error": ""
+    },
+    {
+      "ruling": "R-006",
       "file": "a02_auxilium_college_autonomous_nss_sp.jpg",
+      "decision": "reject",
+      "retained_in_memory": true,
+      "error": ""
+    },
+    {
+      "ruling": "R-007",
+      "file": "r01_providence_blood_donation.pdf",
       "decision": "reject",
       "retained_in_memory": true,
       "error": ""
@@ -95,30 +166,74 @@
   ],
   "sequences": [
     {
-      "title": "Synthetic reports (fictional institution A)",
-      "first": "batch1",
-      "second": "batch2",
-      "review_load_memory_off": 6,
-      "review_load_memory_on": 2,
-      "settled_from_memory": 4,
-      "wrong_settlements": 0,
-      "wrong_files": [],
-      "auto_settlements_checked": 4,
-      "checker_class_matches_hand_label": 20,
-      "documents": 20
+      "title": "Synthetic reports (one fictional institution, three departments)",
+      "batches": [
+        "batch1",
+        "batch2",
+        "batch3"
+      ],
+      "steps": [
+        {
+          "batch": "batch2",
+          "review_load_memory_off": 6,
+          "review_load_memory_on": 2,
+          "settled_from_memory": 4,
+          "wrong_settlements": 0,
+          "wrong_files": [],
+          "auto_settlements_checked": 4
+        },
+        {
+          "batch": "batch3",
+          "review_load_memory_off": 6,
+          "review_load_memory_on": 1,
+          "settled_from_memory": 5,
+          "wrong_settlements": 0,
+          "wrong_files": [],
+          "auto_settlements_checked": 5
+        }
+      ],
+      "checker_class_matches_hand_label": 29,
+      "documents_hand_labelled": 29
     },
     {
       "title": "Real public photographs (Wikimedia Commons)",
-      "first": "real_photos_a",
-      "second": "real_photos_b",
-      "review_load_memory_off": 5,
-      "review_load_memory_on": 1,
-      "settled_from_memory": 4,
-      "wrong_settlements": 0,
-      "wrong_files": [],
-      "auto_settlements_checked": 4,
+      "batches": [
+        "real_photos_a",
+        "real_photos_b"
+      ],
+      "steps": [
+        {
+          "batch": "real_photos_b",
+          "review_load_memory_off": 5,
+          "review_load_memory_on": 1,
+          "settled_from_memory": 4,
+          "wrong_settlements": 0,
+          "wrong_files": [],
+          "auto_settlements_checked": 4
+        }
+      ],
       "checker_class_matches_hand_label": 14,
-      "documents": 24
+      "documents_hand_labelled": 24
+    },
+    {
+      "title": "Real evidence files published by colleges (private; sources in data/real_public_sources.csv)",
+      "batches": [
+        "real_public_a",
+        "real_public_b"
+      ],
+      "steps": [
+        {
+          "batch": "real_public_b",
+          "review_load_memory_off": 2,
+          "review_load_memory_on": 0,
+          "settled_from_memory": 2,
+          "wrong_settlements": 0,
+          "wrong_files": [],
+          "auto_settlements_checked": 2
+        }
+      ],
+      "checker_class_matches_hand_label": 8,
+      "documents_hand_labelled": 9
     }
   ]
 }

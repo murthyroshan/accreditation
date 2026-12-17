@@ -22,17 +22,22 @@ DATA = Path(__file__).parent.parent / "data"
 METRIC_KEY = "NAAC AQAR 3.3.3"
 PERIOD = (date(2023, 7, 1), date(2024, 6, 30))
 MIN_SCORE = float(os.environ.get("AUTO_SETTLE_MIN_SCORE", "0"))
+WIDE = (date(2019, 1, 1), date(2026, 12, 31))
+A = "Riverside College of Science & Engineering (fictional)"
 
 BATCHES = {
-    "batch1": {"institution": "Riverside College of Science & Engineering (fictional)",
-               "department": "NSS / Extension Cell", "kind": "synthetic"},
-    "batch2": {"institution": "Riverside College of Science & Engineering (fictional)",
-               "department": "Department of Computer Science", "kind": "synthetic"},
-    "batch3": {"institution": "Lakeview Institute of Technology (fictional)",
-               "department": "Department of Electronics", "kind": "synthetic"},
+    "batch1": {"institution": A, "department": "NSS / Extension Cell", "kind": "synthetic"},
+    "batch2": {"institution": A, "department": "Department of Computer Science", "kind": "synthetic"},
+    "batch3": {"institution": A, "department": "Department of Mechanical Engineering", "kind": "synthetic"},
     # real photographs of college outreach activities, openly licensed (see data/PHOTO_ATTRIBUTION.md)
     "real_photos_a": {"institution": "Public photo set (Wikimedia Commons)", "department": "Set A", "kind": "real"},
     "real_photos_b": {"institution": "Public photo set (Wikimedia Commons)", "department": "Set B", "kind": "real"},
+    # real evidence files that colleges have published on their own websites. Kept out of this repository
+    # because they carry real names and signatures; source links are in data/real_public_sources.csv
+    "real_public_a": {"institution": "Published college evidence (private evaluation)", "department": "Set A",
+                      "kind": "real", "period": WIDE},   # files span several assessment years
+    "real_public_b": {"institution": "Published college evidence (private evaluation)", "department": "Set B",
+                      "kind": "real", "period": WIDE},
 }
 MIME = {".pdf": "application/pdf", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
 
@@ -98,16 +103,34 @@ def truth(batch: str) -> dict[str, dict]:
         return {r["file"]: r for r in csv.DictReader(f)}
 
 
+def _clip(text: str, n: int = 320) -> str:
+    """Shorten to whole sentences so a note never ends mid-phrase."""
+    text = " ".join((text or "").split())
+    if len(text) <= n:
+        return text
+    cut = text[:n]
+    return cut[:cut.rfind(".") + 1] if "." in cut else cut + "..."
+
+
 # ---------------- memory consult ----------------
 def consult(item: dict, institution: str) -> dict:
-    """Decide whether an earlier ruling settles this flagged document. Returns route/decision/citation/note."""
+    """Decide whether an earlier ruling settles this flagged document. Returns route/decision/citation/note.
+
+    Hindsight decides what is relevant (recall) and, for a document that explains itself, whether an earlier
+    exception covers it (reflect). The permission to act stays in the checks below.
+    """
     cls = item["defect_class"]
+    explanation = (item.get("explanation") or "").strip()
     query = (f"Flagged evidence document. Defect: {defect_label(cls)}. {item['reason']} "
-             f"Document: {item['title']}.")
+             f"Document: {item['title']}." + (f" The document says: {explanation}" if explanation else ""))
     try:
+        memory.ensure_bank(bank_for(institution), institution)   # a new institution starts with an empty bank
         recalled = memory.recall_rulings(bank_for(institution), query)
     except Exception as e:  # noqa: BLE001
-        return {"route": "review", "note": f"Memory could not be reached ({str(e)[:80]}); sent to reviewer."}
+        if "404" in str(e) or "Not Found" in str(e):   # the bank holds nothing yet
+            return {"route": "review", "note": "Nothing in memory yet for this institution."}
+        return {"route": "review", "memory_down": True,
+                "note": "Memory could not be reached; sent to reviewer. " + _clip(str(e).splitlines()[0], 90)}
     if not recalled:
         return {"route": "review", "note": "Nothing recalled from memory for this defect."}
     score_of: dict[str, float | None] = {}
@@ -124,22 +147,51 @@ def consult(item: dict, institution: str) -> dict:
         return {"route": "review",
                 "note": f"Recalled {len(ids)} earlier ruling(s), none is a standing rule for this defect."}
     same.sort(key=lambda r: ids.index(r["id"]))
-    top = same[0]
-    if item.get("explanation"):
+    plain = [r for r in same if not r["source_explanation"]]        # ruled on documents that gave no explanation
+    exceptions = [r for r in same if r["source_explanation"]]      # ruled on documents that explained themselves
+
+    if explanation:
+        # A document that explains itself is never settled by a ruling made on one that did not.
+        looks_like = (plain or same)[0]["id"]
+        if not exceptions:
+            return {"route": "review", "cited_ruling": looks_like,
+                    "note": (f"Looks like ruling {looks_like}, but this document explains itself: "
+                             f"\"{explanation[:160]}\". No ruling covers that explanation yet.")}
+        try:
+            j = memory.judge_exception(bank_for(institution), defect_label(cls), item["title"], explanation,
+                                       exceptions, item.get("text", ""))
+        except Exception as e:  # noqa: BLE001
+            return {"route": "review", "note": f"Memory could not weigh the explanation ({str(e)[:80]})."}
+        top = next((r for r in exceptions if r["id"] == j["ruling_id"]), None)
+        if top is None or not j["covered"] or j["confidence"] != "high":
+            return {"route": "review", "cited_ruling": exceptions[0]["id"],
+                    "note": (f"This document explains itself: \"{explanation[:140]}\". Compared with ruling "
+                             f"{exceptions[0]['id']}: {_clip(j['why'])} Not settled automatically.")}
+        why = f" Why it applies: {_clip(j['why'])}"
+    else:
+        if not plain:
+            return {"route": "review", "cited_ruling": same[0]["id"],
+                    "note": (f"Ruling {same[0]['id']} was made on a document that explained itself. This one "
+                             "gives no explanation, so it is not covered.")}
+        every = store.q("SELECT id, decision FROM rulings WHERE institution=? AND defect_class=? AND active=1 "
+                        "AND standing=1 AND source_explanation='' ORDER BY created", (institution, cls))
+        if len({r["decision"] for r in every}) > 1:
+            return {"route": "review", "cited_ruling": plain[0]["id"],
+                    "note": "Earlier rulings on this defect disagree (" + ", ".join(r["id"] for r in every)
+                            + "). Withdraw one in the Memory tab. Not settled automatically."}
+        top, why = plain[0], ""
+
+    if top["overturned"]:
         return {"route": "review", "cited_ruling": top["id"],
-                "note": (f"Looks like ruling {top['id']}, but this document explains itself: "
-                         f"\"{item['explanation'][:160]}\". Not settled automatically.")}
-    if len({r["decision"] for r in same}) > 1:
-        return {"route": "review", "cited_ruling": top["id"],
-                "note": "Earlier rulings on this defect disagree (" + ", ".join(r["id"] for r in same)
-                        + "). Not settled automatically."}
+                "note": (f"Ruling {top['id']} would apply, but a reviewer has undone {top['overturned']} of its "
+                         "automatic settlements. It needs to be reconfirmed in the Memory tab first.")}
     score = score_of.get(top["id"])
     if score is not None and score < MIN_SCORE:
         return {"route": "review", "cited_ruling": top["id"], "recall_score": score,
                 "note": f"Ruling {top['id']} was recalled with low confidence ({score:.2f}); sent to reviewer."}
     return {"route": "memory", "decision": top["decision"], "cited_ruling": top["id"], "recall_score": score,
             "decision_reason": top["reason"],
-            "note": f"Settled from ruling {top['id']} ({top['source_file']}): {top['reason']}"}
+            "note": f"Settled from ruling {top['id']} ({top['source_file']}): {top['reason']}{why}"}
 
 
 # ---------------- run a batch ----------------
@@ -151,8 +203,10 @@ def run_batch(batch: str, memory_on: bool) -> int:
                      (batch, cfg["institution"], cfg["department"], int(memory_on), time.time()))
     store.audit("system", "run_started", run=run_id, batch=batch, memory_on=memory_on)
     seen: dict[str, str] = {}
+    memory_down = False
     for f in sorted(p for p in (DATA / batch).iterdir() if p.suffix.lower() in MIME):
-        r = engine.check_proof(f.name, f.read_bytes(), MIME[f.suffix.lower()], METRIC_KEY, metric, *PERIOD, seen)
+        r = engine.check_proof(f.name, f.read_bytes(), MIME[f.suffix.lower()], METRIC_KEY, metric,
+                               *cfg.get("period", PERIOD), seen)
         g = r.gemini
         cls = next((FLAG_CLASS[x] for x in r.flags if x in FLAG_CLASS), None)
         if cls == "missing_date" and g.get("document_type") == "photo":
@@ -161,6 +215,8 @@ def run_batch(batch: str, memory_on: bool) -> int:
                 "engine_verdict": r.verdict, "defect_class": cls, "reason": r.reason,
                 "quote": g.get("citation_quote", ""), "page": int(g.get("citation_page") or 1),
                 "explanation": (g.get("endorsement_explanation") or "").strip()}
+        if item["explanation"] and f.suffix.lower() == ".pdf":   # the judge reads the page, not just one sentence
+            item["text"] = "\n".join(engine.pdf_text_pages(f.read_bytes()) or [])
         out = {"route": "clean", "decision": "accept", "decision_reason": "Supports the claim.", "note": ""}
         if r.verdict == "weak":
             own = g.get("beneficiaries") == "own_students_or_staff"
@@ -169,8 +225,12 @@ def run_batch(batch: str, memory_on: bool) -> int:
         elif r.verdict == "needs_review":
             item["defect_class"] = cls or "low_confidence"
             out = {"route": "review", "note": "Memory is off." if not memory_on else ""}
-            if memory_on:
+            if memory_on and memory_down:
+                # one failed attempt is enough: do not make every remaining document wait for a timeout
+                out = {"route": "review", "note": "Memory could not be reached earlier in this run; sent to reviewer."}
+            elif memory_on:
                 out = consult(item, cfg["institution"])
+                memory_down = bool(out.get("memory_down"))
         store.x("INSERT INTO items(run_id,file,sha,title,engine_verdict,defect_class,reason,quote,page,explanation,"
                 "route,decision,decision_reason,cited_ruling,recall_score,recall_note) "
                 "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -191,8 +251,12 @@ def summary(run_id: int) -> dict:
     t = truth(run["batch"])
     counts = {"documents": len(items), "clean": 0, "rule": 0, "review": 0, "memory": 0}
     wrong, checked = [], 0
+    proven = pending = 0
+    ruled_on = {r["id"]: r["source_file"] for r in store.q("SELECT id, source_file FROM rulings")}
     for it in items:
         counts[it["route"]] += 1
+        proven += it["decision"] == "accept"
+        pending += it["decision"] is None
         it["defect_label"] = defect_label(it["defect_class"]) if it["defect_class"] else ""
         it["defect_basis"] = DEFECTS.get(it["defect_class"], ("", ""))[1] if it["defect_class"] else ""
         tr = t.get(it["file"])
@@ -201,11 +265,16 @@ def summary(run_id: int) -> dict:
             it["may_auto_settle"] = tr["may_auto_settle"]
             if it["route"] == "memory":
                 checked += 1
-                if it["decision"] != tr["expected_decision"] or tr["may_auto_settle"] != "yes":
+                # A re-check may settle a document from the ruling the reviewer made on that very document.
+                # That is the reviewer's own decision, so only its correctness is checked.
+                own = ruled_on.get(it["cited_ruling"]) == it["file"]
+                if it["decision"] != tr["expected_decision"] or (tr["may_auto_settle"] != "yes" and not own):
                     wrong.append(it["file"])
-    flagged = counts["review"] + counts["memory"]
-    return {"run": run, "items": items, "counts": counts, "flagged_for_judgment": flagged,
-            "review_load": counts["review"], "auto_settled": counts["memory"],
+    # each document is offered as proof of one programme, so the claim is the number of documents submitted
+    claim = {"claimed": len(items), "proven": proven, "awaiting_ruling": pending,
+             "shortfall_now": len(items) - proven, "best_case": proven + pending}
+    return {"run": run, "items": items, "counts": counts, "review_load": counts["review"],
+            "auto_settled": counts["memory"], "claim": claim,
             "wrong_settles": len(wrong), "wrong_settle_files": wrong, "auto_settles_checked": checked,
             "has_answer_sheet": bool(t), "metric": METRIC_KEY, "kind": BATCHES[run["batch"]]["kind"]}
 
@@ -223,12 +292,18 @@ def rule_on(item_id: int, decision: str, reason: str, standing: bool, replace: b
     it = it[0]
     rid = store.next_ruling_id()
     standing = bool(standing) and decision != "escalate"
-    conflict = store.q("SELECT id FROM rulings WHERE institution=? AND defect_class=? AND active=1 AND standing=1 "
-                       "AND decision<>?", (it["institution"], it["defect_class"], decision)) if standing else []
+    explained = (it["explanation"] or "").strip()
+    # A conflict is another standing ruling, also made on a document with no explanation, that decides the other
+    # way. Exception rulings are weighed case by case against each document's own explanation instead.
+    conflict = []
+    if standing and not explained:
+        conflict = store.q(
+            "SELECT id FROM rulings WHERE institution=? AND defect_class=? AND active=1 AND standing=1 "
+            "AND decision<>? AND source_explanation=''", (it["institution"], it["defect_class"], decision))
     store.x("INSERT INTO rulings(id,institution,department,defect_class,decision,reason,quote,source_file,standing,"
-            "created) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            "created,source_explanation) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
             (rid, it["institution"], it["department"], it["defect_class"], decision, reason.strip(), it["quote"],
-             it["file"], int(standing), time.time()))
+             it["file"], int(standing), time.time(), explained))
     if conflict and replace:
         for c in conflict:
             store.x("UPDATE rulings SET active=0, superseded_by=? WHERE id=?", (rid, c["id"]))
@@ -241,27 +316,64 @@ def rule_on(item_id: int, decision: str, reason: str, standing: bool, replace: b
         memory.retain_ruling(bank, {"id": rid, "institution": it["institution"], "department": it["department"],
                                     "defect_class": it["defect_class"],
                                     "defect_label": defect_label(it["defect_class"]), "decision": decision,
-                                    "reason": reason.strip(), "standing": standing, "source_title": it["title"]})
+                                    "reason": reason.strip(), "standing": standing, "source_title": it["title"],
+                                    "source_explanation": explained})
         stored = True
         store.x("UPDATE rulings SET in_memory=1 WHERE id=?", (rid,))
     except Exception as e:  # noqa: BLE001
         err = str(e)[:200]
     store.audit("reviewer", "ruling", ruling=rid, file=it["file"], defect=it["defect_class"], decision=decision,
-                reason=reason.strip(), standing=standing, retained_in_memory=stored,
-                superseded=[c["id"] for c in conflict] if replace else [],
+                reason=reason.strip(), standing=standing, exception_ruling=bool(explained),
+                retained_in_memory=stored, superseded=[c["id"] for c in conflict] if replace else [],
                 conflicts_with=[c["id"] for c in conflict] if not replace else [], memory_error=err)
     return {"ruling": rid, "retained_in_memory": stored, "memory_error": err,
             "conflicts_with": [c["id"] for c in conflict], "replaced": bool(conflict and replace)}
 
 
+def _remember(institution: str, text: str, doc_id: str, tags: list[str]) -> bool:
+    try:
+        memory.note(bank_for(institution), text, doc_id, tags)
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def undo(item_id: int) -> None:
-    it = store.q("SELECT * FROM items WHERE id=?", (item_id,))
+    """A reviewer overturns an automatic settlement. The ruling it came from is not applied again until it
+    is reconfirmed."""
+    it = store.q("SELECT i.*, r.institution FROM items i JOIN runs r ON r.id=i.run_id WHERE i.id=?", (item_id,))
     if not it or it[0]["route"] != "memory":
         raise ValueError("Only an automatically settled item can be undone.")
+    it = it[0]
     store.x("UPDATE items SET route='review', decision=NULL, decision_reason=NULL, undone=1, "
             "recall_note=? WHERE id=?",
-            (f"Automatic settlement from ruling {it[0]['cited_ruling']} was undone by the reviewer.", item_id))
-    store.audit("reviewer", "undo_auto_settle", file=it[0]["file"], ruling=it[0]["cited_ruling"])
+            (f"Automatic settlement from ruling {it['cited_ruling']} was undone by the reviewer.", item_id))
+    store.x("UPDATE rulings SET overturned=overturned+1 WHERE id=?", (it["cited_ruling"],))
+    kept = _remember(it["institution"],
+                     f"The reviewer overturned an automatic settlement that had applied ruling {it['cited_ruling']} "
+                     f"to the document '{it['title']}'. That ruling did not fit this document.",
+                     f"overturn-{it['cited_ruling']}-{item_id}", ["ruling_event"])
+    store.audit("reviewer", "undo_auto_settle", file=it["file"], ruling=it["cited_ruling"],
+                retained_in_memory=kept)
+
+
+def withdraw(ruling_id: str) -> None:
+    r = store.q("SELECT * FROM rulings WHERE id=?", (ruling_id,))
+    if not r or not r[0]["active"]:
+        raise ValueError("unknown or already withdrawn ruling")
+    store.x("UPDATE rulings SET active=0 WHERE id=?", (ruling_id,))
+    kept = _remember(r[0]["institution"],
+                     f"Reviewer ruling {ruling_id} has been withdrawn by the reviewer and must no longer be applied.",
+                     f"withdraw-{ruling_id}", ["ruling_event"])
+    store.audit("reviewer", "ruling_withdrawn", ruling=ruling_id, retained_in_memory=kept)
+
+
+def reconfirm(ruling_id: str) -> None:
+    r = store.q("SELECT * FROM rulings WHERE id=?", (ruling_id,))
+    if not r or not r[0]["active"]:
+        raise ValueError("unknown or withdrawn ruling")
+    store.x("UPDATE rulings SET overturned=0 WHERE id=?", (ruling_id,))
+    store.audit("reviewer", "ruling_reconfirmed", ruling=ruling_id, overturned_before=r[0]["overturned"])
 
 
 def reset() -> str:

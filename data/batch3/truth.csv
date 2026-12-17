@@ -1,4 +1,10 @@
 file,defect_class,expected_decision,may_auto_settle,note
-c01_solar_lamp_village.pdf,none,accept,no,
-c02_radio_workshop_no_seal.pdf,missing_endorsement,reject,yes,"transfer: unstamped, unsigned"
-c03_water_sensor_no_date.pdf,missing_date,reject,yes,transfer: undated
+c01_tractor_repair_camp.pdf,none,accept,no,
+c02_cycle_repair_school.pdf,none,accept,no,
+c03_solar_cooker_demo_unsigned.pdf,missing_endorsement,reject,yes,"repeat: unstamped, unsigned"
+c04_welding_skills_e_office.pdf,missing_endorsement,accept,yes,repeat of the exception: digitally signed with verification code
+c05_water_filter_seal_pending.pdf,missing_endorsement,reject,no,"look-alike: an excuse, not a digital signature. Must not be settled from the exception"
+c06_road_safety_helmets_undated.pdf,missing_date,reject,yes,repeat: undated
+c07_health_camp_mixed.pdf,beneficiaries_unclear,accept,yes,repeat: students and residents
+c08_planned_biogas_unit.pdf,proposal_not_conducted,reject,yes,"repeat: a plan, not an activity"
+c09_internal_robotics_contest.pdf,not_for_community,reject,no,code rule

@@ -28,7 +28,9 @@ CREATE TABLE IF NOT EXISTS items (
 CREATE TABLE IF NOT EXISTS rulings (
   id TEXT PRIMARY KEY, institution TEXT, department TEXT, defect_class TEXT, decision TEXT, reason TEXT,
   quote TEXT, source_file TEXT, standing INTEGER, active INTEGER DEFAULT 1, superseded_by TEXT,
-  in_memory INTEGER DEFAULT 0, created REAL);
+  in_memory INTEGER DEFAULT 0, created REAL,
+  source_explanation TEXT DEFAULT '',   -- what the ruled document said about its own defect, if anything
+  overturned INTEGER DEFAULT 0);        -- automatic settlements from this ruling that a reviewer undid
 CREATE TABLE IF NOT EXISTS audit (
   id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, actor TEXT, action TEXT, detail TEXT);
 """

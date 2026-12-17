@@ -63,8 +63,10 @@ def ruling_text(r: dict) -> str:
     verb = {"accept": "ACCEPTED", "reject": "REJECTED", "escalate": "ESCALATED"}[r["decision"]]
     scope = ("The reviewer marked this as a standing rule for similar documents."
              if r.get("standing") else "The reviewer ruled on this one document only.")
+    said = (f" The document explained its own defect: \"{r['source_explanation']}\"."
+            if r.get("source_explanation") else " The document gave no explanation for the defect.")
     return (f"Reviewer ruling {r['id']} at {r['institution']} ({r['department']}). "
-            f"Defect: {r['defect_label']}. The document '{r['source_title']}' was {verb}. "
+            f"Defect: {r['defect_label']}. The document '{r['source_title']}' was {verb}.{said} "
             f"Reviewer's reason: {r['reason']} {scope}")
 
 
@@ -120,3 +122,40 @@ def observations(bank: str) -> list[str]:
         return [getattr(i, "text", None) or (i.get("text") if isinstance(i, dict) else str(i)) for i in items]
     except Exception:  # noqa: BLE001
         return []
+
+
+JUDGE_SCHEMA = {"type": "object",
+                "properties": {"covered": {"type": "boolean"},
+                               "ruling_id": {"type": "string"},
+                               "confidence": {"type": "string", "enum": ["high", "medium", "low"]},
+                               "why": {"type": "string"}},
+                "required": ["covered", "ruling_id", "confidence", "why"]}
+
+
+def judge_exception(bank: str, defect_label: str, title: str, explanation: str, candidates: list[dict],
+                    document_text: str = "") -> dict:
+    """A document explains its own defect. Ask Hindsight whether an earlier ruling, made on a document that gave
+    the same kind of explanation, covers it. Returns {covered, ruling_id ('' if none), confidence, why}."""
+    body = f"\nFull text of the new document:\n<<<\n{document_text[:1800]}\n>>>\n" if document_text else "\n"
+    lines = "\n".join(f"- {c['id']}: {c['decision'].upper()}. Reason: {c['reason']} "
+                      f"That document had said: \"{c['source_explanation']}\"" for c in candidates)
+    resp = client().reflect(
+        bank_id=bank, budget="low", response_schema=JUDGE_SCHEMA,
+        query=(f"A new evidence document, '{title}', has this defect: {defect_label}. "
+               f"The document explains the defect itself: \"{explanation}\"{body}"
+               f"Earlier standing rulings made on documents that also explained themselves:\n{lines}\n"
+               "Does ONE of these rulings cover the new document? A ruling covers it only if the new document's "
+               "explanation is the same kind of situation the reviewer ruled on AND the document meets every "
+               "condition the reviewer stated. Set covered=true and give that ruling_id only if both hold. "
+               "Otherwise set covered=false and return an empty ruling_id. 'why' must be consistent with 'covered'."))
+    out = getattr(resp, "structured_output", None) or {}
+    return {"covered": out.get("covered") is True, "ruling_id": (out.get("ruling_id") or "").strip(),
+            "confidence": out.get("confidence", "low"),
+            "why": out.get("why") or (getattr(resp, "text", "") or "")[:300]}
+
+
+def note(bank: str, text: str, doc_id: str, tags: list[str]) -> None:
+    """Retain an event about a ruling (withdrawn, overturned) so the bank's own account stays true."""
+    client().retain(bank_id=bank, content=text, context="change to a reviewer ruling",
+                    timestamp=datetime.now(timezone.utc), document_id=doc_id,
+                    metadata={"kind": "ruling_event"}, tags=tags)
