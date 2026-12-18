@@ -138,10 +138,12 @@ documents sent to the reviewer.
 | | Scanned copies of the third department | 8 | 6 | 2 | 0 of 2 |
 | Hindi and Telugu documents, same institution | Second set | 3 | 1 | 2 | 0 of 2 |
 | A different field: supplier onboarding | Second set | 3 | 1 | 2 | 0 of 2 |
-| Real public photographs | Second set | 5 | 1 | 4 | 0 of 4 |
+| Real public photographs | Second set | 8 | 0 | 8 | 1 of 8 |
 | Real evidence files published by colleges | Second set | 2 | 0 | 2 | 0 of 2 |
 
-Twenty-four automatic settlements were checked. None was wrong in this run.
+Twenty-eight automatic settlements were checked. One was wrong: a logo image among the photographs was
+returned under the ruling on photographs without captions and dates. Rejecting it is the right outcome, but
+the ruling cited is not the reason, and the answer sheet counts that as wrong.
 
 What each row tests:
 
@@ -164,6 +166,51 @@ What each row tests:
   are in `data/real_public_sources.csv`, and the script includes them only when the files are present
   locally. One ruling on an unsigned report from one college settled unsigned files from two other colleges.
 
+### The same documents, in order, four ways
+
+`python eval/replay.py` sends all 98 documents through the system in order, starting from an empty memory:
+13 submission cycles from four organisations, each with its own memory. Every document the system sends to
+the reviewer gets a ruling, and the next cycle is checked with what has been ruled so far. The same run is
+made four ways:
+
+- **Memory off.** Everything the checker flags goes to the reviewer.
+- **Lookup table, no checks.** The latest ruling on the same defect is applied to the next document with that
+  defect.
+- **Lookup table, same checks.** The same table behind every check this system makes (scope, metric, scanned
+  pages, rulings that disagree), but it cannot weigh what a document says about its own defect.
+- **Hindsight.** The product: rulings recalled from Hindsight, the same checks, and a judgement on a
+  document's own explanation against earlier exception rulings.
+
+![Documents sent to the reviewer so far, four ways](eval/replay_curve.svg)
+
+| | Sent to the reviewer | Settled automatically | Wrong settlements |
+|---|---|---|---|
+| Memory off | 57 of 98 | 0 | 0 |
+| Lookup table, no checks | 19 | 38 | 11 of 38 |
+| Lookup table, same checks | 31 | 26 | 1 of 26 |
+| Hindsight | 29 | 28 | 1 of 28 |
+
+What this shows, plainly:
+
+- **Memory halves the reviewer's work.** 57 documents to read with memory off, 29 with it on.
+- **Reusing rulings without checks is dangerous.** The plain lookup table looks best on workload and is wrong
+  on 11 of its 38 settlements: digitally signed reports, a report that excuses its missing seal, a proposal,
+  a Hindi report that already carries its translation, three scanned pages, a supplier's e-signed form and
+  the logo. Most of the safety comes from the checks, not from memory.
+- **Hindsight adds two documents over the checked table on this data.** Both are reports that explain a
+  missing seal (digitally signed through e-office) and were settled under an earlier exception ruling,
+  which a table cannot weigh. On these documents the defects are named consistently, so finding the right
+  ruling by meaning rarely beats finding it by defect class. Wording that varies more, and more exceptions,
+  would test that properly; this set does not.
+- **The one wrong settlement in both is the logo** among the photographs, described above.
+- **No settlement cited a ruling made after its cycle was checked**, and every ruling reached Hindsight.
+
+How the reviewer is simulated, because it shapes these numbers: each document sent to the reviewer is decided
+as the answer sheet says. Where a batch has a hand-written ruling (`rulings.csv`), its reason and reach are
+used. Otherwise the reason is a fixed sentence for the defect and the ruling stands for the whole
+organisation, except where the checker itself was unsure; those are ruled for that one document only. Results
+are in `eval/replay_results.json`.
+
 ### What went wrong, and what these numbers do not show
 
 - **Rulings were silently not stored.** Run through the web server, the memory client failed when called from
@@ -175,13 +222,15 @@ What each row tests:
   confidence, and the "no seal" ruling was applied. Two of six settlements were wrong. The guard on scanned
   pages was added because of that, and it has a cost: on scans, memory now settles almost nothing about seals
   or dates, so review load only fell from 8 to 6.
-- **The numbers are small.** Twenty-four settlements, and one case each way for each kind of exception.
+- **The numbers are small.** Twenty-eight settlements, and one case each way for each kind of exception.
 - **The synthetic documents were written for this test**, with the defects planted. They show the mechanism,
   not real-world accuracy.
 - **The checker is weaker on real material.** Its defect class matched the hand label on 59 of 62 synthetic
-  documents (the three misses are scanned pages), on 14 of 24 real photographs, and on 8 of the 9 college
-  files that were checked by eye. Six undated outreach photos were rejected outright instead of being sent to
-  a reviewer. Three college files were not checked by eye and are left out of that count.
+  documents (the three misses are scanned pages), on 20 of 24 real photographs, and on 8 of the 9 college
+  files that were checked by eye. An earlier version matched only 14 of the 24 photographs, because it
+  rejected undated outreach photos outright. Sending photographs it cannot place to a reviewer fixed that, and
+  the first attempt at that fix was itself wrong: it swept six photos of an internal event under the photo
+  ruling, seven wrong settlements of fifteen, before it was narrowed. Three college files were not checked by eye and are left out of that count.
 - **The rulings were made by the authors**, not by someone who reviews accreditation evidence for a living.
 - **For an exact repeat, a lookup table would reach the same answer.** Recall by meaning matters when the
   repeat is worded differently, and the judgement on a document's own explanation is something a table cannot
@@ -240,7 +289,7 @@ content. `make_regional.py` needs a Chromium-based browser to print the Hindi an
 python -m pytest tests -q
 ```
 
-66 tests cover the checks that decide whether a document may be settled from memory: defect class, scope by
+72 tests cover the checks that decide whether a document may be settled from memory: defect class, scope by
 department, carry-over between metrics, conflicts, exceptions and excuses, scanned pages, undo and reconfirm,
 withdrawal, another institution's rulings, the language check, and what happens when memory cannot be
 reached. They also cover the ruling preview, the handbook, the department pre-check including uploads that

@@ -5,135 +5,213 @@
 <title>Accreditation</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-:root{--ink:#16202e;--mute:#5d6b7e;--line:#dfe4ec;--bg:#f5f7fa;--card:#fff;--blue:#1f5fd0;--green:#17794a;--red:#b3261e;--amber:#9a5b00;--violet:#5b3fc4}
+:root{
+  --paper:#f3efe6;--card:#fffdf8;--card2:#faf6ec;--ink:#131926;--ink2:#2a3345;--mute:#6d7180;--line:#e0d9c8;--line2:#cfc6b0;
+  --rail:#0f141e;--rail2:#1a2230;--seal:#c23f28;--seal2:#e2573d;--ok:#1b7a52;--mem:#4b3fc4;--mem2:#7a6ff0;--amber:#a86408;
+  --blue:#131926;--green:#1b7a52;--red:#c23f28;--violet:#4b3fc4;--bg:#f3efe6;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"Cascadia Code","Cascadia Mono",Consolas,ui-monospace,monospace;
+  --shadow:0 1px 0 rgba(19,25,38,.04),0 10px 30px -18px rgba(19,25,38,.35);
+}
 *{box-sizing:border-box}
-body{margin:0;font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-header{display:flex;align-items:center;gap:18px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line)}
-h1{font-size:19px;margin:0;letter-spacing:.2px}
-.tag{color:var(--mute);font-size:13px}
+html{scroll-behavior:smooth}
+body{margin:0;font:14px/1.5 var(--sans);color:var(--ink);background:var(--paper);
+  background-image:radial-gradient(rgba(19,25,38,.045) 1px,transparent 1px);background-size:22px 22px}
+::selection{background:#f6d9c9}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+/* ---------- the rail ---------- */
+.rail{background:var(--rail);color:#cfd5e2;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 16px 18px;
+  background-image:linear-gradient(180deg,rgba(194,63,40,.16),transparent 34%),repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 28px)}
+.brand{display:flex;align-items:center;gap:11px;margin-bottom:6px}
+.mark{width:38px;height:38px;border-radius:50%;border:2px solid var(--seal2);display:grid;place-items:center;color:var(--seal2);
+  font:700 17px/1 var(--serif);box-shadow:inset 0 0 0 3px var(--rail),inset 0 0 0 4px rgba(226,87,61,.55);transform:rotate(-9deg)}
+h1{font:600 20px/1.1 var(--serif);margin:0;color:#fff;letter-spacing:.2px}
+.tag{display:block;color:#8b93a6;font-size:11.5px;letter-spacing:.3px;margin:0 0 22px 49px}
+nav{display:grid;gap:3px}
+nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;color:#aeb6c7;font-size:13.5px;
+  transition:background .18s,color .18s,transform .18s}
+nav button::before{content:attr(data-n);font:600 10.5px/1 var(--mono);color:#5f6880;width:16px}
+nav button:hover{background:rgba(255,255,255,.055);color:#fff;transform:translateX(2px)}
+nav button.on{background:linear-gradient(90deg,rgba(226,87,61,.22),rgba(226,87,61,.04));color:#fff;box-shadow:inset 3px 0 0 var(--seal2)}
+nav button.on::before{color:var(--seal2)}
+.railfoot{margin-top:auto;font-size:11.5px;color:#7b8498;line-height:1.55;border-top:1px solid rgba(255,255,255,.08);padding-top:13px}
+.railfoot b{color:#d7dcea;font-weight:600}
+.pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mem2);margin-right:7px;box-shadow:0 0 0 0 rgba(122,111,240,.6);animation:pulse 2.2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(122,111,240,0)}100%{box-shadow:0 0 0 0 rgba(122,111,240,0)}}
+/* ---------- the stage ---------- */
+.stage{min-width:0}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:11px 26px;
+  background:rgba(243,239,230,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .spacer{flex:1}
-select,button,textarea{font:inherit}
-select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
-button{padding:7px 13px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
-button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
-button.ok{border-color:var(--green);color:var(--green)}
-button.no{border-color:var(--red);color:var(--red)}
-button:disabled{opacity:.5;cursor:default}
-.switch{display:flex;align-items:center;gap:8px;font-weight:600}
-.switch input{width:38px;height:20px;accent-color:var(--violet)}
-.synthetic{background:#fff3d6;color:#7a4b00;border:1px solid #f0d28a;border-radius:4px;padding:2px 8px;font-size:12px;font-weight:600}
-nav{display:flex;gap:4px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line)}
-nav button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:9px 12px;color:var(--mute)}
-nav button.on{color:var(--ink);border-bottom-color:var(--blue);font-weight:600}
-.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:14px 20px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-.stat b{display:block;font-size:24px;line-height:1.1}
-.stat span{color:var(--mute);font-size:12px}
-.stat.review b{color:var(--amber)}.stat.memory b{color:var(--violet)}.stat.wrong b{color:var(--red)}
-main{display:grid;grid-template-columns:minmax(360px,46%) 1fr;gap:14px;padding:0 20px 24px}
-.pane{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.pane h2{font-size:13px;margin:0;padding:9px 12px;border-bottom:1px solid var(--line);color:var(--mute);font-weight:600}
-iframe,#docimg{width:100%;height:calc(100vh - 250px);min-height:480px;border:0;background:#eef1f5;display:block}
-#docimg{object-fit:contain}
-iframe.hide,#docimg.hide{display:none}
-.drop{margin:10px 0;padding:22px;border:2px dashed var(--line);border-radius:8px;text-align:center;background:#fafbfd}
-.drop.over{border-color:var(--blue);background:#eef4ff}
-.link{color:var(--blue);cursor:pointer;text-decoration:underline}
-.verdict{border-radius:8px;padding:14px 16px;margin-bottom:10px;border:1px solid var(--line);background:#fff}
-.verdict h3{margin:0 0 6px;font-size:17px}
-.verdict.ready{border-color:#b6dfc8;background:#f1faf5}.verdict.ready h3{color:var(--green)}
-.verdict.will_be_accepted{border-color:#b6dfc8;background:#f1faf5}.verdict.will_be_accepted h3{color:var(--green)}
-.verdict.will_be_returned,.verdict.will_be_rejected{border-color:#efc1bd;background:#fdf3f2}
-.verdict.will_be_returned h3,.verdict.will_be_rejected h3{color:var(--red)}
-.verdict.reviewer_will_look{border-color:#f0d28a;background:#fffaf0}.verdict.reviewer_will_look h3{color:var(--amber)}
-.pv{margin-top:8px;padding:9px 11px;border-radius:6px;background:#eef4ff;border:1px solid #c9d8f5}
-.pv ul{margin:4px 0 6px 18px;padding:0}
-.hide{display:none}
-#list{max-height:calc(100vh - 212px);overflow:auto;padding:10px}
-.group{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;margin:12px 4px 6px}
-.item{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:#fff}
-.item.sel{outline:2px solid var(--blue)}
-.item.dim{background:#f7f5fd;border-color:#ddd5f5}
-.item .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.item .name{font-weight:600}
-.chip{font-size:11.5px;border-radius:10px;padding:1px 8px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
-.chip.defect{border-color:#f0c4a0;background:#fff4ea;color:#8a4500}
-.chip.metric{border-color:#c9d8f5;background:#eef4ff;color:#1b4ba8}
-.chip.acc{border-color:#b6dfc8;background:#ecf8f1;color:var(--green)}
-.chip.rej{border-color:#efc1bd;background:#fdeeed;color:var(--red)}
-.chip.mem{border-color:#cfc4f1;background:#f1edfd;color:var(--violet)}
-.why{color:var(--mute);margin:5px 0 0}
-.quote{margin:6px 0 0;padding:4px 8px;border-left:3px solid var(--line);color:#334;font-style:italic}
-.cite{margin:7px 0 0;padding:7px 9px;border-radius:6px;background:#efeafd;color:#3c2a8c}
-.note{margin:7px 0 0;padding:7px 9px;border-radius:6px;background:#fff6e3;color:#6d4500}
-.form{margin-top:9px;display:grid;gap:7px}
-textarea{width:100%;min-height:52px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;resize:vertical}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.err{color:var(--red);font-size:12.5px}
-table{border-collapse:collapse;width:100%}
-th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:12px;color:var(--mute)}
-.wide{padding:0 20px 24px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
-pre{white-space:pre-wrap;font:13px/1.5 Consolas,monospace;margin:0}
+select,button,textarea,input{font:inherit;color:inherit}
+select{padding:7px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--card);max-width:340px;text-overflow:ellipsis}
+header button,header .switch,.synthetic{white-space:nowrap;flex:none}
+button{padding:7px 14px;border:1px solid var(--line2);border-radius:8px;background:var(--card);cursor:pointer;
+  transition:transform .12s,box-shadow .18s,background .18s,border-color .18s}
+button:hover{border-color:var(--ink2);box-shadow:0 3px 0 -1px rgba(19,25,38,.12)}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--ink);border-color:var(--ink);color:#fdf9f0;font-weight:600}
+button.primary:hover{background:var(--seal);border-color:var(--seal)}
+button.ok{border-color:var(--ok);color:var(--ok)}button.ok:hover{background:var(--ok);color:#fff}
+button.no{border-color:var(--seal);color:var(--seal)}button.no:hover{background:var(--seal);color:#fff}
+button:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
+.ghost{background:transparent;border-color:transparent;color:var(--mute)}.ghost:hover{border-color:var(--line2);color:var(--ink)}
+.switch{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;padding:5px 11px 5px 7px;border:1px solid var(--line2);border-radius:999px;background:var(--card);cursor:pointer}
+.switch input{appearance:none;width:36px;height:20px;border-radius:999px;background:#cfc6b0;position:relative;cursor:pointer;transition:background .2s;margin:0}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch input:checked{background:var(--mem)}.switch input:checked::after{transform:translateX(16px)}
+.synthetic{font:600 10.5px/1 var(--mono);letter-spacing:.9px;color:var(--amber);border:1.5px solid var(--amber);border-radius:4px;padding:5px 8px;transform:rotate(-1.2deg)}
+.banner{margin:14px 26px 0;padding:10px 14px;border-radius:9px;background:#fbe9e4;color:#7d2416;border:1px solid #efc3b8}
+section{animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wide{padding:20px 26px 40px}
+#tab-review{padding-top:20px}
+.hide{display:none!important}
 .muted{color:var(--mute)}
-.banner{margin:12px 20px 0;padding:9px 12px;border-radius:6px;background:#fdeeed;color:#8c1d18;border:1px solid #efc1bd}
-.claim{margin:0 20px 12px;padding:9px 12px;border-radius:8px;background:#fff;border:1px solid var(--line);color:var(--mute)}
-.claim b{color:var(--ink)}
-.mini{padding:2px 9px;font-size:12.5px}
-.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;margin:16px 0 4px;padding:22px 24px;background:#fff;border:1px solid var(--line);border-radius:10px}
-.hero h2{margin:0 0 8px;font-size:25px;line-height:1.25}.hero h2 span{color:var(--violet)}.hero p{color:var(--mute);margin:0 0 14px;max-width:560px}
-.steps{display:grid;gap:6px;align-content:start}.step{padding:7px 10px;border-radius:6px;border:1px solid var(--line);color:var(--mute);background:#fafbfd}
-.step.now{border-color:var(--blue);background:#eef4ff;color:var(--ink)}.step.done{border-color:#b6dfc8;background:#f1faf5;color:var(--ink)}
-.ov{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}.ov .box{margin-bottom:12px}
-.rec{padding:8px 0;border-bottom:1px solid var(--line)}.rec:last-child{border:0}
-.wide .stats{padding:12px 0;grid-template-columns:repeat(4,1fr)}
-.md h4{margin:12px 0 4px;font-size:14px}.md .li{margin:2px 0 2px 16px}.md .li2{margin:2px 0 2px 34px;color:#33415a}.md p{margin:4px 0}
-.ver{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-top:8px;background:#fafbfd}
-.add{background:#e8f6ee;display:block;padding:1px 6px;border-left:3px solid var(--green)}
-.del{background:#fdeeed;display:block;padding:1px 6px;border-left:3px solid var(--red);text-decoration:line-through;color:#7a3b37}
-.belief{margin:7px 0 0;padding:7px 9px;border-radius:6px;background:#f4f1fe;border:1px dashed #cfc4f1;color:#3c2a8c;font-size:13px}
-input.txt{padding:6px 8px;border:1px solid var(--line);border-radius:6px}
-.drop{margin:10px 0;padding:22px;border:2px dashed var(--line);border-radius:8px;text-align:center;background:#fafbfd}
-.drop.over{border-color:var(--blue);background:#eef4ff}
-.link{color:var(--blue);cursor:pointer;text-decoration:underline}
-.verdict{border-radius:8px;padding:14px 16px;margin-bottom:10px;border:1px solid var(--line);background:#fff}
-.verdict h3{margin:0 0 6px;font-size:17px}
-.verdict.ready{border-color:#b6dfc8;background:#f1faf5}.verdict.ready h3{color:var(--green)}
-.verdict.will_be_accepted{border-color:#b6dfc8;background:#f1faf5}.verdict.will_be_accepted h3{color:var(--green)}
-.verdict.will_be_returned,.verdict.will_be_rejected{border-color:#efc1bd;background:#fdf3f2}
-.verdict.will_be_returned h3,.verdict.will_be_rejected h3{color:var(--red)}
-.verdict.reviewer_will_look{border-color:#f0d28a;background:#fffaf0}.verdict.reviewer_will_look h3{color:var(--amber)}
-.pv{margin-top:8px;padding:9px 11px;border-radius:6px;background:#eef4ff;border:1px solid #c9d8f5}
-.pv ul{margin:4px 0 6px 18px;padding:0}
-.hide{display:none}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+/* ---------- hero ---------- */
+.hero{position:relative;display:grid;grid-template-columns:1.15fr 1fr;gap:34px;padding:34px 36px 30px;margin-bottom:18px;border-radius:16px;overflow:hidden;
+  background:var(--rail);color:#e8e3d6;box-shadow:var(--shadow);
+  background-image:radial-gradient(900px 380px at 12% -10%,rgba(194,63,40,.42),transparent 60%),radial-gradient(700px 420px at 105% 120%,rgba(75,63,196,.5),transparent 62%)}
+.eyebrow{font:600 10.5px/1 var(--mono);letter-spacing:2.2px;color:#f0a892;margin-bottom:16px}
+.hero h2{font:500 39px/1.12 var(--serif);margin:0 0 14px;letter-spacing:-.4px;color:#fff}
+.hero h2 span{display:block;font-style:italic;color:#ffb39c}
+.hero p{color:#b8bfd0;margin:0 0 22px;max-width:520px;font-size:14.5px}
+.hero .primary{background:#fdf9f0;border-color:#fdf9f0;color:var(--ink);padding:10px 18px;font-size:14.5px;border-radius:10px}
+.hero .primary:hover{background:var(--seal2);border-color:var(--seal2);color:#fff}
+.hero .muted{color:#8f97aa}
+.sealart{position:absolute;right:-46px;top:-46px;width:210px;height:210px;opacity:.17;animation:spin 60s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.steps{position:relative;display:grid;gap:0;align-content:start;padding-left:4px}
+.step{position:relative;padding:0 0 13px 34px;color:#8f97aa;font-size:13px;line-height:1.45;border:0;background:none;border-radius:0}
+.step::before{content:"";position:absolute;left:9px;top:20px;bottom:-2px;width:1.5px;background:rgba(255,255,255,.13)}
+.step:last-child::before{display:none}
+.step b{position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:600 10px/1 var(--mono);
+  background:var(--rail2);color:#8f97aa;border:1.5px solid rgba(255,255,255,.18);text-indent:0;overflow:hidden;white-space:nowrap}
+.step div{color:#f3efe6;margin-top:3px;font-size:12.5px;padding:6px 9px;border-radius:7px;background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.08);animation:rise .3s ease both}
+.step.now{color:#fff}.step.now b{background:var(--seal2);border-color:var(--seal2);color:#fff;animation:pulse2 1.3s infinite}
+@keyframes pulse2{50%{box-shadow:0 0 0 7px rgba(226,87,61,.22)}}
+.step.done{color:#d9dde8}.step.done b{background:var(--ok);border-color:var(--ok);color:#fff}.step.done::before{background:var(--ok)}
+/* ---------- numbers ---------- */
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin:0 26px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+.wide .stats{margin:0 0 18px;grid-template-columns:repeat(4,1fr)}
+.stat{padding:16px 18px 15px;border-right:1px solid var(--line);position:relative}
+.stat:last-child{border-right:0}
+.stat b{display:block;font:500 34px/1 var(--serif);letter-spacing:-.6px;font-variant-numeric:tabular-nums;margin-bottom:7px}
+.stat span{color:var(--mute);font-size:11.5px;line-height:1.35;display:block}
+.stat::after{content:"";position:absolute;left:18px;top:0;width:26px;height:3px;background:var(--line2);border-radius:0 0 3px 3px}
+.stat.review b{color:var(--amber)}.stat.review::after{background:var(--amber)}
+.stat.memory b{color:var(--mem)}.stat.memory::after{background:var(--mem)}
+.stat.wrong b{color:var(--seal)}.stat.wrong::after{background:var(--seal)}
+.claim{margin:0 26px 14px;padding:10px 14px;border-radius:10px;background:var(--card2);border:1px dashed var(--line2);color:var(--mute);font-size:13px}
+.claim b{color:var(--ink);font:600 14px var(--mono)}
+/* ---------- cards ---------- */
+.box,.pane{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.box{padding:18px 20px;margin-bottom:16px}
+.box>b:first-child,.box>.row>b:first-child{font:600 17px/1.2 var(--serif);letter-spacing:-.1px}
+.ov{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+.ov>*,main>*,.hero>*{min-width:0}
+main{display:grid;grid-template-columns:minmax(360px,46%) 1fr;gap:16px;padding:0 26px 30px}
+.pane{overflow:hidden}
+.pane h2{font:600 11px/1 var(--mono);letter-spacing:.8px;text-transform:uppercase;margin:0;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--mute);background:var(--card2)}
+iframe,#docimg{width:100%;height:calc(100vh - 262px);min-height:480px;border:0;background:#e9e4d6;display:block}
+#docimg{object-fit:contain}
+#list{max-height:calc(100vh - 222px);overflow:auto;padding:12px}
+.group{font:600 10.5px/1 var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:1.3px;margin:16px 4px 8px;display:flex;align-items:center;gap:10px}
+.group::after{content:"";flex:1;height:1px;background:var(--line)}
+.item{border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin-bottom:9px;cursor:pointer;background:var(--card);
+  transition:transform .15s,box-shadow .18s,border-color .18s;animation:rise .3s ease both}
+.item:hover{transform:translateY(-1px);box-shadow:0 8px 20px -14px rgba(19,25,38,.5);border-color:var(--line2)}
+.item.sel{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--seal),0 8px 20px -14px rgba(19,25,38,.5);outline:0}
+.item.dim{background:linear-gradient(180deg,#f7f5ff,#fbfaff);border-color:#dcd7f7}
+.item .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.item .name{font:600 15px/1.25 var(--serif)}
+.chip{font-size:11px;border-radius:999px;padding:2px 9px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap;background:var(--card2)}
+.chip.defect{border-color:#e9c08f;background:#fdf3e3;color:#8a4b00}
+.chip.metric{border-color:var(--line2);background:transparent;color:var(--mute);font-family:var(--mono);font-size:10.5px}
+.chip.acc,.chip.rej{font:700 10px/1 var(--mono);letter-spacing:1.1px;text-transform:uppercase;border-width:1.5px;border-radius:4px;padding:4px 7px;background:transparent;transform:rotate(-1.6deg)}
+.chip.acc{border-color:var(--ok);color:var(--ok)}.chip.rej{border-color:var(--seal);color:var(--seal)}
+.chip.mem{border-color:#cdc6f6;background:#efecff;color:var(--mem);font-family:var(--mono);font-size:10.5px}
+.why{color:var(--mute);margin:6px 0 0;font-size:13px}
+.quote{margin:8px 0 0;padding:5px 11px;border-left:3px solid var(--line2);color:var(--ink2);font:italic 13.5px/1.45 var(--serif)}
+.cite{margin:9px 0 0;padding:9px 12px;border-radius:9px;background:#efecff;color:#2f2787;border:1px solid #dcd7f7}
+.note{margin:9px 0 0;padding:9px 12px;border-radius:9px;background:#fdf3df;color:#6a4300;border:1px solid #f0dcae}
+.belief{margin:8px 0 0;padding:9px 12px;border-radius:9px;background:transparent;border:1px dashed #bdb5ef;color:#2f2787;font-size:13px}
+.form{margin-top:11px;display:grid;gap:8px}
+textarea{width:100%;min-height:56px;padding:9px 11px;border:1px solid var(--line2);border-radius:9px;resize:vertical;background:#fff}
+textarea:focus,input.txt:focus,select:focus{outline:2px solid rgba(75,63,196,.35);outline-offset:1px;border-color:var(--mem)}
+input.txt{padding:7px 10px;border:1px solid var(--line2);border-radius:8px;background:#fff}
+.err{color:var(--seal);font-size:12.5px}
+.mini{padding:3px 10px;font-size:12.5px;border-radius:7px}
+.pv{margin-top:9px;padding:11px 13px;border-radius:10px;background:var(--card2);border:1.5px solid var(--ink)}
+.pv ul{margin:5px 0 7px 18px;padding:0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 10.5px/1.2 var(--mono);letter-spacing:.7px;text-transform:uppercase;color:var(--mute)}
+tr:hover td{background:var(--card2)}
+td b{font-family:var(--mono)}
+code,pre{font-family:var(--mono)}
+pre{white-space:pre-wrap;font-size:12.5px;line-height:1.55;margin:0}
+code{font-size:11.5px;background:var(--card2);padding:1px 6px;border-radius:4px;border:1px solid var(--line)}
+.rec{padding:11px 0;border-bottom:1px solid var(--line)}.rec:last-child{border:0}.rec>b{font:600 14.5px var(--serif)}
+.md h4{margin:14px 0 4px;font:600 15px var(--serif)}.md .li{margin:3px 0 3px 16px}.md .li2{margin:2px 0 2px 34px;color:var(--ink2)}.md p{margin:5px 0}
+.ver{border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin-top:9px;background:var(--card2)}
+.add{background:#e6f4ec;display:block;padding:2px 8px;border-left:3px solid var(--ok);margin:2px 0;border-radius:0 4px 4px 0}
+.del{background:#fbe9e4;display:block;padding:2px 8px;border-left:3px solid var(--seal);text-decoration:line-through;color:#7d2416;margin:2px 0;border-radius:0 4px 4px 0}
+.link{color:var(--mem);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.drop{margin:14px 0;padding:34px 20px;border:2px dashed var(--line2);border-radius:14px;text-align:center;background:var(--card2);transition:all .2s;font-size:14.5px}
+.drop.over{border-color:var(--mem);background:#efecff;transform:scale(1.01)}
+.verdict{border-radius:14px;padding:20px 22px;margin-bottom:14px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);border-left-width:6px;animation:rise .35s ease both}
+.verdict h3{margin:0 0 7px;font:600 24px/1.2 var(--serif);letter-spacing:-.2px}
+.verdict.ready,.verdict.will_be_accepted{border-left-color:var(--ok)}.verdict.ready h3,.verdict.will_be_accepted h3{color:var(--ok)}
+.verdict.will_be_returned,.verdict.will_be_rejected{border-left-color:var(--seal)}.verdict.will_be_returned h3,.verdict.will_be_rejected h3{color:var(--seal)}
+.verdict.reviewer_will_look{border-left-color:var(--amber)}.verdict.reviewer_will_look h3{color:var(--amber)}
+details summary{cursor:pointer}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#d3cab4;border-radius:8px;border:2px solid var(--paper)}::-webkit-scrollbar-thumb:hover{background:#b9af96}
+@media (max-width:1080px){.app{grid-template-columns:1fr}.rail{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px}
+  .tag,.railfoot{display:none}header{flex-wrap:wrap;padding:10px 16px}header .spacer{display:none}header select{max-width:100%;flex:1 1 260px}.wide{padding:16px}main{padding:0 16px 24px}.stats{margin:0 16px 14px}nav{display:flex;flex-wrap:wrap}.hero,.ov,main{grid-template-columns:1fr}.stats,.wide .stats{grid-template-columns:repeat(2,1fr)}.hero h2{font-size:30px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="app">
+<aside class="rail">
+  <div class="brand"><div class="mark">A</div><h1>Accreditation</h1></div>
+  <span class="tag">Rule once, never again.</span>
+  <nav>
+    <button data-tab="overview" data-n="01" class="on">Overview</button>
+    <button data-tab="review" data-n="02">Review desk</button>
+    <button data-tab="memory" data-n="03">Memory</button>
+    <button data-tab="precheck" data-n="04">Department pre-check</button>
+    <button data-tab="audit" data-n="05">Audit trail</button>
+  </nav>
+  <div class="railfoot"><span class="pulse"></span><b>Memory by Hindsight</b><br>One bank per institution. Every ruling kept with its reason. The record, not the model, decides.</div>
+</aside>
+<div class="stage">
 <header>
-  <h1>Accreditation</h1><span class="tag">Evidence pre-audit. Rule once, never again.</span>
   <span class="synthetic" id="kind">SYNTHETIC DATA</span>
   <span class="spacer"></span>
   <select id="batch"></select>
   <label class="switch"><input type="checkbox" id="mem" checked> Memory <span id="memstate">on</span></label>
   <button class="primary" id="run">Check batch</button>
+  <button id="export" class="ghost hide">Export report</button>
+  <button id="reset" class="ghost" title="Clears local records and starts a new, empty memory bank. Old banks are not deleted.">New demo</button>
 </header>
-<nav>
-  <button data-tab="overview" class="on">Overview</button>
-  <button data-tab="review">Review</button>
-  <button data-tab="memory">Memory</button>
-  <button data-tab="audit">Audit trail</button>
-  <button data-tab="precheck">Department pre-check</button>
-  <span class="spacer" style="flex:1"></span>
-  <button id="export" class="hide">Export rejection report</button>
-  <button id="reset" title="Clears local records and starts a new, empty memory bank. Old banks are not deleted.">New demo</button>
-</nav>
+<div id="keybar" class="banner hide" style="background:#efecff;color:#2f2787;border-color:#dcd7f7">This hosted copy is read-only without its demo key.
+  <input class="txt" id="keyin" type="password" placeholder="Demo key" style="margin:0 6px"><button class="mini primary" id="keyok">Use key</button></div>
 <div id="warn" class="banner hide"></div>
 
 <section id="tab-overview" class="wide">
-  <div class="hero"><div><h2>A reviewer answers the same question once per department.<br><span>This one learns the answer.</span></h2>
+  <div class="hero">
+    <svg class="sealart" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="ring" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+      <circle cx="100" cy="100" r="94" fill="none" stroke="#fff" stroke-width="3"/><circle cx="100" cy="100" r="62" fill="none" stroke="#fff" stroke-width="1.5"/>
+      <text fill="#fff" font-family="Consolas,monospace" font-size="15.5" letter-spacing="5"><textPath href="#ring">RULE ONCE · NEVER AGAIN · RULE ONCE · NEVER AGAIN ·</textPath></text>
+      <text x="100" y="116" text-anchor="middle" fill="#fff" font-family="Georgia,serif" font-size="52" font-weight="700">A</text></svg>
+    <div><div class="eyebrow">EVIDENCE PRE-AUDIT · REVIEWER MEMORY</div>
+      <h2>A reviewer answers the same question once per department.<span>This one learns the answer.</span></h2>
       <p>Every ruling a reviewer makes is kept in Hindsight with its reason. The next time the same defect turns up, it is settled with the ruling cited. Anything new, excused or unreadable still goes to a person.</p>
-      <div class="row"><button class="primary" id="story">Run the story</button><span class="muted" id="story-note">Three departments, about two minutes. Starts a new, empty memory.</span></div></div>
+      <div class="row"><button class="primary" id="story">Run the story</button><span class="muted" id="story-note">Three departments, about a minute. Starts a new, empty memory.</span></div></div>
     <div class="steps" id="steps"></div></div>
   <div class="stats" id="ov-stats"></div>
   <div class="ov"><div class="box"><b>Review load, run by run</b><p class="muted" style="margin:4px 0 8px">Amber went to the reviewer. Violet was settled from memory.</p><div id="ov-curve"></div></div>
@@ -190,10 +268,14 @@ input.txt{padding:6px 8px;border:1px solid var(--line);border-radius:6px}
 
 <section id="tab-audit" class="wide hide"><div class="box"><b>Audit trail</b><div id="audit"></div></div></section>
 
+</div>
+</div>
 <script>
 const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let S = null, cur = null, sel = null;
-const api = async (u, body) => { const r = await fetch(u, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+const key = () => sessionStorage.getItem("demoKey") || "";
+const api = async (u, body) => { const r = await fetch(u, body ? {method:"POST", headers:{"Content-Type":"application/json", "X-Demo-Key": key()}, body:JSON.stringify(body)} : {});
+  if (r.status === 401) $("#keybar").classList.remove("hide");
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.detail || r.statusText); return j; };
 
 async function boot(){
@@ -201,6 +283,8 @@ async function boot(){
   $("#batch").innerHTML = Object.entries(S.batches).map(([k,v]) => `<option value="${k}">${v.kind === "real" ? "Real" : k.replace("batch","Batch ")}: ${esc(v.department)}, ${esc(v.institution.split(" (")[0])}</option>`).join("");
   if (!S.memory_configured){ $("#warn").textContent = "Hindsight is not configured (app/.env). Rulings are saved locally but nothing can be recalled, so nothing will be settled from memory."; $("#warn").classList.remove("hide"); }
   $("#dir-defect").innerHTML += Object.entries(S.defects).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join("");
+  if (S.locked && !key()) $("#keybar").classList.remove("hide");
+  $("#keyok").onclick = () => { sessionStorage.setItem("demoKey", $("#keyin").value); $("#keybar").classList.add("hide"); $("#warn").classList.add("hide"); };
   if (S.runs.length) await load(S.runs[0].id);
   steps(0, -1, []); overview();
 }
@@ -228,7 +312,9 @@ function render(){
   const groups = [["Needs your ruling", i => i.route === "review" && !i.decision], ["Settled from memory", i => i.route === "memory"],
     ["Ruled by the reviewer", i => i.route === "review" && i.decision], ["Rejected by a fixed rule", i => i.route === "rule"], ["Passed", i => i.route === "clean"]];
   let h = ""; for (const [title, f] of groups){ const xs = cur.items.filter(f); if (!xs.length) continue; h += `<div class="group">${title} (${xs.length})</div>` + xs.map(card).join(""); }
-  $("#list").innerHTML = h; if (!sel || !cur.items.find(i => i.id === sel)) sel = (cur.items.find(i => i.route === "review" && !i.decision) || cur.items[0]).id; show(sel, false);
+  $("#list").innerHTML = h;
+  if (!cur.items.length) { $("#list").innerHTML = '<p class="muted" style="padding:10px">This batch is still being checked. Open it again in a moment.</p>'; return; }
+  if (!sel || !cur.items.find(i => i.id === sel)) sel = (cur.items.find(i => i.route === "review" && !i.decision) || cur.items[0]).id; show(sel, false);
 }
 function card(i){
   const wait = i.route === "review" && !i.decision, mem = i.route === "memory";
@@ -278,20 +364,22 @@ async function curveBox(target){ target = target || "#curve";
   const c = await api("/api/curve"); if (!c.length){ $(target).innerHTML = '<span class="muted">No runs yet. Press Run the story.</span>'; return; }
   const max = Math.max(1, ...c.map(r => r.flagged)), W = 92, H = 120, w = Math.max(360, c.length * W + 20);
   let g = ""; c.forEach((r, n) => { const x = 14 + n * W, hr = Math.round(r.to_reviewer / max * H), hm = Math.round(r.from_memory / max * H);
-    g += `<rect x="${x}" y="${20 + H - hr}" width="46" height="${hr}" fill="#d98a00" rx="2"><title>${r.to_reviewer} sent to the reviewer</title></rect>`;
-    g += `<rect x="${x}" y="${20 + H - hr - hm}" width="46" height="${hm}" fill="#6a4fd6" rx="2"><title>${r.from_memory} settled from memory</title></rect>`;
-    g += `<text x="${x + 23}" y="${14 + H - hr - hm}" text-anchor="middle" font-size="11" fill="#16202e">${r.to_reviewer}${r.from_memory ? " + " + r.from_memory : ""}</text>`;
-    g += `<text x="${x + 23}" y="${36 + H}" text-anchor="middle" font-size="10.5" fill="#16202e">${esc(r.department.replace("Department of ", "").slice(0, 14))}</text>`;
-    g += `<text x="${x + 23}" y="${50 + H}" text-anchor="middle" font-size="10.5" fill="${r.memory_on ? "#5b3fc4" : "#9a5b00"}">memory ${r.memory_on ? "on" : "off"}</text>`;
-    g += `<text x="${x + 23}" y="${64 + H}" text-anchor="middle" font-size="10.5" fill="#5d6b7e">${r.standing_rulings_before} rulings</text>`; });
-  $(target).innerHTML = `<div style="overflow-x:auto"><svg width="${w}" height="${H + 72}" role="img" aria-label="Review load per run">${g}<line x1="8" x2="${w - 8}" y1="${20 + H}" y2="${20 + H}" stroke="#dfe4ec"/></svg></div>`;
+    g += `<rect x="${x}" y="${20 + H - hr}" width="46" height="${hr}" fill="#c8862a" rx="2"><title>${r.to_reviewer} sent to the reviewer</title></rect>`;
+    g += `<rect x="${x}" y="${20 + H - hr - hm}" width="46" height="${hm}" fill="#4b3fc4" rx="2"><title>${r.from_memory} settled from memory</title></rect>`;
+    g += `<text x="${x + 23}" y="${14 + H - hr - hm}" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="#131926">${r.to_reviewer}${r.from_memory ? " + " + r.from_memory : ""}</text>`;
+    g += `<text x="${x + 23}" y="${36 + H}" text-anchor="middle" font-size="10.5" fill="#131926">${esc(r.department.replace("Department of ", "").slice(0, 14))}</text>`;
+    g += `<text x="${x + 23}" y="${50 + H}" text-anchor="middle" font-size="10.5" fill="${r.memory_on ? "#4b3fc4" : "#a86408"}">memory ${r.memory_on ? "on" : "off"}</text>`;
+    g += `<text x="${x + 23}" y="${64 + H}" text-anchor="middle" font-size="10.5" fill="#6d7180">${r.standing_rulings_before} rulings</text>`; });
+  $(target).innerHTML = `<div style="overflow-x:auto"><svg width="${w}" height="${H + 72}" role="img" aria-label="Review load per run">${g}<line x1="8" x2="${w - 8}" y1="${20 + H}" y2="${20 + H}" stroke="#e0d9c8"/></svg></div>`;
 }
+async function retryStore(){ try { const x = await api("/api/memory/retry", {}); alertMsg(x.failed.length ? `Still not stored: ${x.failed[0].ruling}. ${x.failed[0].error}` : `Stored ${x.stored.length} ruling(s) in Hindsight.`); } catch(e) { alertMsg(e.message); } memTab(); }
 async function memTab(learned){ curveBox(); dirsBox();
   const m = await api("/api/memory" + (learned ? "?learned=1" : ""));
   $("#banks").innerHTML = m.banks.length ? m.banks.map(b => `Memory bank for ${esc(b.institution)}: <code>${esc(b.bank)}</code> · <a class="link" href="/api/handbook.md?learned=1&institution=${encodeURIComponent(b.institution)}">Export the reviewer's handbook</a>`).join("<br>") : "No rulings yet.";
   const pick = $("#rb-inst"), keep = pick.value, insts = [...new Set([...m.banks.map(b => b.institution), ...S.institutions])];
   pick.innerHTML = insts.map(i => `<option>${esc(i)}</option>`).join(""); if (insts.includes(keep)) pick.value = keep; rulebook();
-  $("#conflicts").innerHTML = m.conflicts.map(c => `<div class="note"><b>Conflict:</b> rulings ${c.rulings.join(", ")} disagree on “${esc(c.defect_label)}”. Automatic settlement is suspended for this defect.</div>`).join("");
+  const lost = m.rulings.filter(r => r.active && !r.in_memory).length;
+  $("#conflicts").innerHTML = (lost ? `<div class="note"><b>${lost} ruling${lost > 1 ? "s are" : " is"} saved here but not in Hindsight</b>, so memory cannot use ${lost > 1 ? "them" : "it"} yet. Each check of a batch tries again first. <button class="mini" onclick="retryStore()">Store again now</button></div>` : "") + m.conflicts.map(c => `<div class="note"><b>Conflict:</b> rulings ${c.rulings.join(", ")} disagree on “${esc(c.defect_label)}”. Automatic settlement is suspended for this defect.</div>`).join("");
   $("#rulings").innerHTML = m.rulings.length ? `<table><tr><th>Ruling</th><th>Defect</th><th>Decision</th><th>Reviewer's reason</th><th>Ruled on</th><th>Scope</th><th>In Hindsight</th><th>Settled since</th><th></th></tr>` +
     m.rulings.map(r => `<tr style="${r.active ? "" : "opacity:.5"}"><td><b>${r.id}</b>${r.active ? "" : "<br><span class=muted>" + (r.superseded_by ? "replaced by " + esc(r.superseded_by) : "withdrawn") + "</span>"}</td><td>${esc(r.defect_label)}</td>
     <td><span class="chip ${r.decision === "accept" ? "acc" : "rej"}">${esc(r.decision)}</span></td><td>${esc(r.reason)}</td><td>${esc(r.source_file)}<br><span class=muted>${esc(r.department)}</span></td>
@@ -354,7 +442,7 @@ const STORY = [
   ["Batch 3, a third department, memory on.", async c => { c.r = await api("/api/run", {batch: "batch3", memory_on: true}); const w = c.r.items.filter(i => i.route === "review"); return `${c.r.counts.memory} settled, including a digitally signed report accepted under the new exception. Left for the reviewer: ${w.map(i => i.title).join("; ")}. Its seal is excused, not explained.`; }],
 ];
 function stored(x){ const bad = x.filter(r => !r.retained_in_memory); if (bad.length) throw new Error(`Ruling ${bad[0].ruling} could not be stored in Hindsight: ${bad[0].memory_error || "unknown error"}. The story stops here.`); }
-function steps(done, now, notes){ $("#steps").innerHTML = STORY.map((st, k) => `<div class="step ${k < done ? "done" : k === now ? "now" : ""}"><b>${k + 1}.</b> ${esc(st[0])}${notes[k] ? `<div>${esc(notes[k])}</div>` : ""}</div>`).join(""); }
+function steps(done, now, notes){ $("#steps").innerHTML = STORY.map((st, k) => `<div class="step ${k < done ? "done" : k === now ? "now" : ""}"><b>${k + 1}</b> ${esc(st[0])}${notes[k] ? `<div>${esc(notes[k])}</div>` : ""}</div>`).join(""); }
 $("#story").onclick = async () => { const b = $("#story"), ctx = {}, notes = []; b.disabled = true;
   try { for (let k = 0; k < STORY.length; k++){ steps(k, k, notes); b.textContent = `Step ${k + 1} of ${STORY.length}…`; notes[k] = await STORY[k][1](ctx); steps(k + 1, -1, notes); await overview(); }
     cur = ctx.r; sel = null; render(); $("#story-note").textContent = "Done. Hindsight is now rewriting its rulebook; reopen this tab in a minute. Open Review to see the last batch."; }
@@ -385,7 +473,7 @@ function pcSetup(){
   d.ondrop = e => { e.preventDefault(); d.classList.remove("over"); pick(e.dataTransfer.files[0]); };
   $("#pc-run").onclick = async () => { const b = $("#pc-run"); b.disabled = true; b.textContent = "Checking…"; $("#pc-err").textContent = "";
     try { const fd = new FormData(); fd.append("file", pcFile); fd.append("institution", $("#pc-inst").value); fd.append("department", $("#pc-dept").value); fd.append("metric", $("#pc-metric").value);
-      const r = await fetch("/api/precheck", {method: "POST", body: fd}); const j = await r.json(); if (!r.ok) throw new Error(j.detail || r.statusText); pcShow(j); }
+      const r = await fetch("/api/precheck", {method: "POST", body: fd, headers: {"X-Demo-Key": key()}}); if (r.status === 401) $("#keybar").classList.remove("hide"); const j = await r.json(); if (!r.ok) throw new Error(j.detail || r.statusText); pcShow(j); }
     catch(e){ $("#pc-err").textContent = e.message; } b.disabled = false; b.textContent = "Check before submitting"; };
 }
 function pcShow(j){
@@ -398,7 +486,7 @@ function pcShow(j){
   if (j.outcome === "will_be_returned") h += `<div class="why"><b>Fix it before you submit</b>, and it will not come back.</div>`;
   $("#pc-result").innerHTML = h + `</div><div class="pane">${view}</div>`; $("#pc-result").classList.remove("hide");
 }
-boot().then(pcSetup);
+boot().catch(e => alertMsg(e.message)).finally(() => { if (S) pcSetup(); });
 </script>
 </body>
 </html>

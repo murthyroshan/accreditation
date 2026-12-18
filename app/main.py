@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import csv
+import hmac
 import io
 import json
+import os
+import time
 from pathlib import Path
 
 from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 
 import memory
 import review
@@ -16,6 +19,29 @@ import store
 HERE = Path(__file__).parent
 app = FastAPI(title="Accreditation")
 store.init()
+
+# When hosted, every action that changes anything or calls a paid service needs the demo key, and there is a
+# daily cap on such actions. Reading is open. On a laptop with no APP_PASSWORD set, nothing is locked.
+PASSWORD = os.environ.get("APP_PASSWORD", "")
+DAILY_LIMIT = int(os.environ.get("DAILY_ACTION_LIMIT", "400"))
+
+
+@app.middleware("http")
+async def gate(request, call_next):
+    if request.method == "POST" and PASSWORD:
+        if not hmac.compare_digest(request.headers.get("x-demo-key", ""), PASSWORD):
+            return JSONResponse({"detail": "Enter the demo key to run or change anything. Reading is open."}, 401)
+        day = time.strftime("%Y%m%d")
+        used = int(store.meta_get(f"actions_{day}", "0"))
+        if used >= DAILY_LIMIT:
+            return JSONResponse({"detail": "Today's limit for this hosted demo has been reached."}, 429)
+        store.meta_set(f"actions_{day}", str(used + 1))
+    return await call_next(request)
+
+
+@app.get("/api/health")
+def health():
+    return {"ok": True}
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -30,7 +56,7 @@ def state():
                if (review.DATA / k).exists()}   # private batches appear only where their files are present
     import engine
     return {"batches": present, "memory_configured": memory.configured(), "epoch": review.epoch(),
-            "institutions": review.institutions(), "metrics": sorted(engine.load_packs()),
+            "institutions": review.institutions(), "metrics": sorted(engine.load_packs()), "locked": bool(PASSWORD),
             "runs": runs, "defects": {k: {"label": v[0], "basis": v[1]} for k, v in review.DEFECTS.items()}}
 
 
@@ -119,6 +145,11 @@ def withdraw(payload: dict = Body(...)):
         return {"ok": True, **review.withdraw(str(payload["ruling_id"]), str(payload.get("reason") or ""))}
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
+
+
+@app.post("/api/memory/retry")
+def memory_retry(payload: dict = Body(default={})):
+    return review.retry_unstored(payload.get("institution") or None)
 
 
 @app.post("/api/reconfirm")

@@ -27,6 +27,7 @@ from google.genai import types
 
 HERE = Path(__file__).parent
 CACHE_DIR = HERE / ".cache"
+SEED_DIR = HERE / "verdict_cache"   # verdicts already obtained for the documents shipped in data/ (read-only)
 PROMPT_VERSION = "v5"  # bump when the prompt/schema changes so cached answers are not reused
 
 
@@ -114,8 +115,9 @@ def _cache_path(digest: str, model: str, metric_key: str) -> Path:
 
 def gemini_check(data: bytes, mime: str, metric: dict, model: str, digest: str, metric_key: str) -> dict:
     cp = _cache_path(digest, model, metric_key)
-    if cp.exists():
-        return json.loads(cp.read_text(encoding="utf-8")) | {"cached": True}
+    for known in (cp, SEED_DIR / cp.name):
+        if known.exists():
+            return json.loads(known.read_text(encoding="utf-8")) | {"cached": True}
     system = metric.get("system") or SYSTEM          # a metric pack for another field brings its own framing
     prompt = (f"METRIC: {metric['framework']} {metric['id']} - {metric['name']}\n"
               f"RUBRIC: {metric['rubric']}\nReturn the JSON verdict for this single document.")

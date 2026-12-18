@@ -1,0 +1,20 @@
+# Blueprint for hosting on Render. The three secrets are entered in Render's dashboard, never in this file.
+services:
+  - type: web
+    name: accreditation
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: cd app && python -m uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: HINDSIGHT_API_KEY
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
+      - key: DAILY_ACTION_LIMIT
+        value: "400"

@@ -1,6 +1,6 @@
 {
-  "started": "2026-12-17 18:37:39",
-  "bank_epoch": "1217183739",
+  "started": "2026-12-17 19:12:39",
+  "bank_epoch": "1217191239",
   "runs": [
     {
       "run": "batch1, memory on (empty)",
@@ -156,8 +156,8 @@
       "run": "real_photos_a, memory on (empty)",
       "documents": 8,
       "passed": 0,
-      "rejected_by_rule": 3,
-      "sent_to_reviewer": 5,
+      "rejected_by_rule": 1,
+      "sent_to_reviewer": 7,
       "settled_from_memory": 0,
       "wrong_settlements": 0,
       "wrong_files": []
@@ -166,8 +166,8 @@
       "run": "real_photos_b, memory OFF",
       "documents": 16,
       "passed": 0,
-      "rejected_by_rule": 11,
-      "sent_to_reviewer": 5,
+      "rejected_by_rule": 8,
+      "sent_to_reviewer": 8,
       "settled_from_memory": 0,
       "wrong_settlements": 0,
       "wrong_files": []
@@ -176,11 +176,13 @@
       "run": "real_photos_b, memory ON",
       "documents": 16,
       "passed": 0,
-      "rejected_by_rule": 11,
-      "sent_to_reviewer": 1,
-      "settled_from_memory": 4,
-      "wrong_settlements": 0,
-      "wrong_files": []
+      "rejected_by_rule": 8,
+      "sent_to_reviewer": 0,
+      "settled_from_memory": 8,
+      "wrong_settlements": 1,
+      "wrong_files": [
+        "b04_n_s_s_symbol.png"
+      ]
     },
     {
       "run": "real_public_a, memory on (empty)",
@@ -385,15 +387,17 @@
       "steps": [
         {
           "batch": "real_photos_b",
-          "review_load_memory_off": 5,
-          "review_load_memory_on": 1,
-          "settled_from_memory": 4,
-          "wrong_settlements": 0,
-          "wrong_files": [],
-          "auto_settlements_checked": 4
+          "review_load_memory_off": 8,
+          "review_load_memory_on": 0,
+          "settled_from_memory": 8,
+          "wrong_settlements": 1,
+          "wrong_files": [
+            "b04_n_s_s_symbol.png"
+          ],
+          "auto_settlements_checked": 8
         }
       ],
-      "checker_class_matches_hand_label": 14,
+      "checker_class_matches_hand_label": 20,
       "documents_hand_labelled": 24
     },
     {

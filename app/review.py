@@ -25,6 +25,12 @@ METRIC_KEY = "NAAC AQAR 3.3.3"
 PERIOD = (date(2023, 7, 1), date(2024, 6, 30))
 MIN_SCORE = float(os.environ.get("AUTO_SETTLE_MIN_SCORE", "0"))
 WIDE = (date(2019, 1, 1), date(2026, 12, 31))
+# Where earlier rulings come from when a flagged document is consulted. Only "hindsight" is the product; the
+# other two exist so the replay (eval/replay.py) can measure what Hindsight adds over a plain lookup table.
+#   hindsight  recall by meaning from Hindsight, then the checks in consult()
+#   table      every stored ruling for the same defect class, then the same checks; an explanation cannot be weighed
+#   naive      the latest standing ruling for the same defect class, applied with no checks at all
+BACKEND = "hindsight"
 A = "Riverside College of Science & Engineering (fictional)"
 
 BATCHES = {
@@ -163,11 +169,18 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
     """
     cls = item["defect_class"]
     explanation = (item.get("explanation") or "").strip()
+    if BACKEND == "naive":
+        return _naive_lookup(cls, institution)
     query = (f"Flagged evidence document. Defect: {defect_label(cls)}. {item['reason']} "
              f"Document: {item['title']}." + (f" The document says: {explanation}" if explanation else ""))
     try:
-        memory.ensure_bank(bank_for(institution), institution)   # a new institution starts with an empty bank
-        recalled = memory.recall_rulings(bank_for(institution), query)
+        if BACKEND == "table":   # no recall: every ruling on this defect class, newest first
+            recalled = [{"ruling_id": r["id"], "score": None} for r in store.q(
+                "SELECT id FROM rulings WHERE institution=? AND defect_class=? AND active=1 ORDER BY created DESC",
+                (institution, cls))]
+        else:
+            memory.ensure_bank(bank_for(institution), institution)   # a new institution starts with an empty bank
+            recalled = memory.recall_rulings(bank_for(institution), query)
     except Exception as e:  # noqa: BLE001
         if "404" in str(e) or "Not Found" in str(e):   # the bank holds nothing yet
             return {"route": "review", "note": "Nothing in memory yet for this institution."}
@@ -206,6 +219,9 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
             return {"route": "review", "cited_ruling": looks_like,
                     "note": (f"Looks like ruling {looks_like}, but this document explains itself: "
                              f"\"{explanation[:160]}\". No ruling covers that explanation yet.")}
+        if BACKEND == "table":
+            return {"route": "review", "cited_ruling": exceptions[0]["id"],
+                    "note": "A lookup table cannot weigh what this document says about its own defect."}
         try:
             j = memory.judge_exception(bank_for(institution), defect_label(cls), item["title"], explanation,
                                        exceptions, item.get("text", ""))
@@ -252,12 +268,24 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
                              f"this must go to a person: {_clip(d['content'], 200)}")}
     belief = None
     try:
-        belief = memory.belief_behind(bank, query, top["id"])
+        if BACKEND == "hindsight":
+            belief = memory.belief_behind(bank, query, top["id"])
     except Exception:  # noqa: BLE001  the evidence trail is extra; the settlement does not depend on it
         belief = None
     return {"route": "memory", "decision": top["decision"], "cited_ruling": top["id"], "recall_score": score,
             "decision_reason": top["reason"], "belief": belief,
             "note": f"Settled from ruling {top['id']} ({top['source_file']}): {top['reason']}{why}"}
+
+
+def _naive_lookup(cls: str, institution: str) -> dict:
+    """Baseline only: reuse the latest standing ruling on the same defect class, whatever the document says."""
+    rows = store.q("SELECT * FROM rulings WHERE institution=? AND defect_class=? AND standing=1 AND active=1 "
+                   "ORDER BY created DESC LIMIT 1", (institution, cls))
+    if not rows:
+        return {"route": "review", "note": "No earlier ruling on this defect."}
+    r = rows[0]
+    return {"route": "memory", "decision": r["decision"], "cited_ruling": r["id"], "recall_score": None,
+            "decision_reason": r["reason"], "note": f"Lookup: latest ruling on this defect is {r['id']}."}
 
 
 def read_document(name: str, data: bytes, suffix: str, metric_key: str, metric: dict, period: tuple,
@@ -284,6 +312,16 @@ def read_document(name: str, data: bytes, suffix: str, metric_key: str, metric: 
         item["text"] = page_text
     # a text document that arrived as an image or an image-only PDF; photographs are a different case
     item["scanned"] = len(page_text.strip()) < 40 and g.get("document_type") != "photo"
+    # A photograph the checker cannot place is not rejected on the model's say-so. Unless a fixed rule decided it
+    # (own students, outside the period, a duplicate), it goes to a person as a photo with no date or caption,
+    # which is what accreditor queries ask about. Before this, six real outreach photos were rejected outright.
+    decided_by_rule = (any(x in r.flags for x in ("internal_beneficiaries", "out_of_period", "duplicate"))
+                       or (bool(metric.get("beneficiary_rule")) and g.get("beneficiaries") == "own_students_or_staff"))
+    if g.get("document_type") == "photo" and not decided_by_rule and not regional:
+        if r.verdict == "weak" or (r.verdict == "needs_review" and cls in (None, "low_confidence")):
+            r.verdict, cls = "needs_review", "photo_no_date"
+            item.update(defect_class=cls, reason="A photograph with no date, caption or context that places it. "
+                                                 + (r.reason or ""))
     out = {"route": "clean", "decision": "accept", "decision_reason": "Supports the claim.", "note": ""}
     if r.verdict == "weak":
         own = bool(metric.get("beneficiary_rule")) and g.get("beneficiaries") == "own_students_or_staff"
@@ -306,6 +344,8 @@ def run_batch(batch: str, memory_on: bool) -> int:
     store.audit("system", "run_started", run=run_id, batch=batch, memory_on=memory_on)
     seen: dict[str, str] = {}
     memory_down = False
+    if memory_on and BACKEND == "hindsight" and memory.configured() and unstored(cfg["institution"]):
+        retry_unstored(cfg["institution"])   # rulings that missed Hindsight earlier get another chance first
     for f in sorted(p for p in (DATA / batch).iterdir() if p.suffix.lower() in MIME):
         item, out = read_document(f.name, f.read_bytes(), f.suffix.lower(), metric_key, metric,
                                   cfg.get("period", PERIOD), seen)
@@ -328,6 +368,8 @@ def run_batch(batch: str, memory_on: bool) -> int:
         if out["route"] == "memory":
             store.audit("agent", "auto_settled", run=run_id, file=item["file"], decision=out["decision"],
                         ruling=out["cited_ruling"], score=out.get("recall_score"))
+            if BACKEND != "hindsight":
+                continue
             try:   # memory also learns that the ruling was used, and on whose document
                 memory.retain_application(bank_for(cfg["institution"]), out["cited_ruling"], item["title"],
                                           cfg["department"], out["decision"], defect_label(item["defect_class"]),
@@ -421,6 +463,8 @@ def rule_on(item_id: int, decision: str, reason: str, standing: bool, replace: b
             (decision, reason.strip(), rid, item_id))
     stored, err = False, ""
     try:
+        if BACKEND != "hindsight":
+            raise RuntimeError("baseline run: rulings are kept locally only")
         bank = bank_for(it["institution"])
         memory.ensure_bank(bank, it["institution"])
         memory.retain_ruling(bank, {"id": rid, "institution": it["institution"], "department": it["department"],
@@ -438,6 +482,33 @@ def rule_on(item_id: int, decision: str, reason: str, standing: bool, replace: b
                 conflicts_with=[c["id"] for c in conflict] if not replace else [], memory_error=err)
     return {"ruling": rid, "retained_in_memory": stored, "memory_error": err,
             "conflicts_with": [c["id"] for c in conflict], "replaced": bool(conflict and replace)}
+
+
+def unstored(institution: str | None = None) -> list[dict]:
+    """Rulings saved locally that never reached Hindsight (network error, credits, a bad key)."""
+    sql = "SELECT * FROM rulings WHERE active=1 AND in_memory=0"
+    return store.q(sql + (" AND institution=?" if institution else "") + " ORDER BY created",
+                   (institution,) if institution else ())
+
+
+def retry_unstored(institution: str | None = None) -> dict:
+    """Try again to store every ruling that is not in Hindsight. Returns what was stored and what still failed."""
+    done, failed = [], []
+    for r in unstored(institution):
+        it = store.q("SELECT title FROM items WHERE cited_ruling=? ORDER BY id LIMIT 1", (r["id"],))
+        try:
+            bank = bank_for(r["institution"])
+            memory.ensure_bank(bank, r["institution"])
+            memory.retain_ruling(bank, {**r, "defect_label": defect_label(r["defect_class"]),
+                                        "standing": bool(r["standing"]),
+                                        "source_title": it[0]["title"] if it else r["source_file"]})
+            store.x("UPDATE rulings SET in_memory=1 WHERE id=?", (r["id"],))
+            done.append(r["id"])
+        except Exception as e:  # noqa: BLE001
+            failed.append({"ruling": r["id"], "error": str(e)[:160]})
+            break   # one failure is enough to know memory is still out of reach
+    store.audit("system", "retry_unstored", stored=done, failed=[f["ruling"] for f in failed])
+    return {"stored": done, "failed": failed, "remaining": len(unstored(institution))}
 
 
 def _remember(institution: str, text: str, doc_id: str, tags: list[str]) -> bool:

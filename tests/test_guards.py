@@ -625,3 +625,73 @@ def test_memory_calls_from_any_worker_thread_run_on_one_thread():
         w.join(timeout=10)
     assert len(seen) == 4 and len(set(seen)) == 1 and seen[0].startswith("hindsight")
     assert where().startswith("hindsight")
+
+
+def test_a_photo_the_checker_cannot_place_goes_to_a_person_not_to_rejection(monkeypatch, tmp_path):
+    """On real photographs the model rejected six outreach photos outright because it could not place them.
+    A photo is now only rejected by a fixed rule; otherwise a person looks."""
+    use_checker(monkeypatch, tmp_path, "weak", [], {"document_type": "photo", "matches_metric": False})
+    monkeypatch.setattr(review.engine, "pdf_text_pages", lambda data: None)
+    item, out = review.read_document("camp.jpg", b"jpg", ".jpg", review.METRIC_KEY, {}, review.PERIOD, {})
+    assert out["route"] == "review" and item["defect_class"] == "photo_no_date"
+    use_checker(monkeypatch, tmp_path, "weak", ["internal_beneficiaries"], {"document_type": "photo"})
+    monkeypatch.setattr(review.engine, "pdf_text_pages", lambda data: None)
+    item, out = review.read_document("fest.jpg", b"jpg", ".jpg", review.METRIC_KEY, {}, review.PERIOD, {})
+    assert out["route"] == "rule"                      # a fixed rule still rejects
+    use_checker(monkeypatch, tmp_path, "weak", [], {"document_type": "report"})
+    item, out = review.read_document("report.pdf", b"%PDF", ".pdf", review.METRIC_KEY, {}, review.PERIOD, {})
+    assert out["route"] == "rule"                      # and a text document is unaffected
+    # The first version of this rule missed a case and sent six photos of an internal event to the photo rule:
+    # the model had already said they were for the institution's own students, without the engine's flag.
+    use_checker(monkeypatch, tmp_path, "weak", [], {"document_type": "photo", "beneficiaries": "own_students_or_staff"})
+    monkeypatch.setattr(review.engine, "pdf_text_pages", lambda data: None)
+    item, out = review.read_document("contest.jpg", b"jpg", ".jpg", review.METRIC_KEY, {"beneficiary_rule": "community"},
+                                     review.PERIOD, {})
+    assert out["route"] == "rule" and item["defect_class"] == "not_for_community"
+
+
+# ---- the lookup-table baselines used by eval/replay.py, and rulings that never reached Hindsight ----
+def test_naive_table_applies_the_latest_ruling_whatever_the_document_says(monkeypatch):
+    rid = rule()
+    monkeypatch.setattr(review, "BACKEND", "naive")
+    out = review.consult(doc(explanation=DIGITAL), INST)
+    assert out["route"] == "memory" and out["cited_ruling"] == rid    # this is the mistake the checks prevent
+
+
+def test_guarded_table_cannot_weigh_an_explanation(monkeypatch, fresh):
+    rule(explanation=DIGITAL, decision="accept")
+    monkeypatch.setattr(review, "BACKEND", "table")
+    monkeypatch.setattr(memory, "recall_rulings", lambda *a: pytest.fail("the table must not call Hindsight"))
+    out = review.consult(doc(explanation=DIGITAL), INST)
+    assert out["route"] == "review" and "cannot weigh" in out["note"]
+
+
+def test_guarded_table_still_settles_a_plain_repeat_and_keeps_rulings_local(monkeypatch, fresh):
+    monkeypatch.setattr(review, "BACKEND", "table")
+    res = review.rule_on(add_item(), "reject", "Unsigned.", True)
+    assert not res["retained_in_memory"] and fresh["retained"] == []
+    out = review.consult(doc(), INST)
+    assert out["route"] == "memory" and out["decision"] == "reject"
+
+
+def test_a_ruling_that_missed_hindsight_is_stored_on_retry(monkeypatch, fresh):
+    def down(bank, r):
+        raise RuntimeError("credits exhausted")
+    monkeypatch.setattr(memory, "retain_ruling", down)
+    rid = rule()
+    assert [r["id"] for r in review.unstored()] == [rid]
+    assert review.retry_unstored()["failed"][0]["ruling"] == rid      # still down: reported, not hidden
+    monkeypatch.setattr(memory, "retain_ruling", lambda bank, r: fresh["retained"].append(r))
+    out = review.retry_unstored()
+    assert out["stored"] == [rid] and out["remaining"] == 0 and fresh["retained"][-1]["id"] == rid
+
+
+def test_replay_reviewer_follows_the_sheet_and_rules_narrowly_when_the_checker_was_unsure():
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "eval"))
+    import replay
+    decide = replay.ruler("batch1")
+    hand = decide({"file": "a05_eye_camp_unsigned.pdf", "defect_class": "missing_endorsement", "explanation": ""})
+    assert hand[0] == "reject" and hand[2] == "institution" and "duly signed" in hand[1]   # the hand-written ruling
+    unsure = decide({"file": "a01_anaemia_camp.pdf", "defect_class": "low_confidence", "explanation": ""})
+    assert unsure == ("accept", "Accept: on reading it, the document supports the claim.", "document")
+    assert decide({"file": "not_on_the_sheet.pdf", "defect_class": "missing_date", "explanation": ""}) is None
