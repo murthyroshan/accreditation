@@ -102,9 +102,10 @@ def ruling_text(r: dict) -> str:
         scope += f" The document was filed under {r['metric']}."
     said = (f" The document explained its own defect: \"{r['source_explanation']}\"."
             if r.get("source_explanation") else " The document gave no explanation for the defect.")
+    facts = f" What that document said: \"{r['source_text'][:500]}\"" if r.get("source_text") else ""
     return (f"Reviewer ruling {r['id']} at {r['institution']} ({r['department']}). "
             f"Defect: {r['defect_label']}. The document '{r['source_title']}' was {verb}.{said} "
-            f"Reviewer's reason: {r['reason']} {scope}")
+            f"Reviewer's reason: {r['reason']} {scope}{facts}")
 
 
 @on_memory_thread
@@ -123,7 +124,8 @@ RULING_ID = re.compile(r"\bR-\d{3}\b")
 @on_memory_thread
 def recall_rulings(bank: str, query: str) -> list[dict]:
     """Returns [{ruling_id, text, score, type}] for memories that point back to a reviewer ruling."""
-    resp = client().recall(bank_id=bank, query=query, budget="low", max_tokens=2048)
+    resp = client().recall(bank_id=bank, query=query, budget="low", max_tokens=2048,
+                           tags=["ruling"], tags_match="any_strict")   # rulings only, not notes about them
     out = []
     for res in getattr(resp, "results", None) or []:
         md = getattr(res, "metadata", None) or {}
@@ -196,6 +198,60 @@ def judge_exception(bank: str, defect_label: str, title: str, explanation: str, 
             "why": out.get("why") or (getattr(resp, "text", "") or "")[:300]}
 
 
+APPLY_SCHEMA = {"type": "object",
+                "properties": {"applies": {"type": "boolean"},
+                               "ruling_id": {"type": "string"},
+                               "confidence": {"type": "string", "enum": ["high", "medium", "low"]},
+                               "why": {"type": "string"},
+                               "differences": {"type": "string"}},
+                "required": ["applies", "ruling_id", "confidence", "why", "differences"]}
+
+
+@on_memory_thread
+def judge_applicability(bank: str, defect_label: str, title: str, document_text: str,
+                        candidates: list[dict]) -> dict:
+    """A document has a defect the reviewer has ruled on before, and gives no explanation of its own. Ask
+    Hindsight which earlier ruling, if any, fits this document's actual circumstances. Rulings on the same defect
+    can disagree because the circumstances differed; reflect also reads the bank, including mistakes the system
+    made earlier. Returns {applies, ruling_id ('' if none), confidence, why, differences}."""
+    lines = "\n".join(f"- {c['id']}: {c['decision'].upper()}. Reviewer's reason: {c['reason']} "
+                      f"(ruled on {c['source_file']}"
+                      + (f", which said: \"{c['source_text'][:500]}\")" if c.get("source_text") else ")")
+                      for c in candidates)
+    resp = client().reflect(
+        bank_id=bank, budget="low", response_schema=APPLY_SCHEMA, include_tool_calls=True,
+        include_tool_call_output=False,
+        query=(f"A new evidence document, '{title}', was flagged for this defect: {defect_label}. "
+               f"What the document says:\n<<<\n{document_text[:1800]}\n>>>\n"
+               f"Earlier standing rulings by the reviewer on this defect:\n{lines}\n"
+               "Which ONE of these rulings fits this document? A ruling fits only if the reviewer's reason holds "
+               "for this document's actual circumstances, not just its defect: compare the facts of the document "
+               "ruled on with the facts of this one, as a precedent is compared with a new case. Rulings may "
+               "disagree because the "
+               "circumstances differed: pick the one whose reason matches this document. Check the memory bank "
+               "for earlier mistakes, where a ruling was applied to a document it did not fit, and do not repeat "
+               "them. If no ruling clearly fits, set applies=false and ruling_id ''. 'why' says in one or two "
+               "sentences why the chosen ruling fits, or why none does. 'differences' names what is different "
+               "about this document from the documents ruled on, or ''."))
+    out = getattr(resp, "structured_output", None) or {}
+    return {"applies": out.get("applies") is True, "ruling_id": (out.get("ruling_id") or "").strip(),
+            "confidence": out.get("confidence", "low"),
+            "why": out.get("why") or (getattr(resp, "text", "") or "")[:300],
+            "differences": out.get("differences") or "", "trace": trace_of(resp)}
+
+
+def trace_of(resp) -> list[dict]:
+    """The steps reflect took to reach its answer: which memory tool it used, and with what query."""
+    steps = []
+    for t in _d(_d(resp).get("trace") or getattr(resp, "trace", None)).get("tool_calls") or []:
+        t = _d(t)
+        inp = t.get("input")
+        inp = inp.get("query") or inp if isinstance(inp, dict) else inp
+        steps.append({"tool": str(t.get("tool") or "?"), "input": str(inp or "")[:200],
+                      "ms": t.get("duration_ms")})
+    return steps[:12]
+
+
 @on_memory_thread
 def note(bank: str, text: str, doc_id: str, tags: list[str]) -> None:
     """Retain an event about a ruling (withdrawn, overturned) so the bank's own account stays true."""
@@ -205,6 +261,42 @@ def note(bank: str, text: str, doc_id: str, tags: list[str]) -> None:
 
 
 # ---------------- what Hindsight itself has made of the rulings ----------------
+# Pages by topic, beside the whole rulebook. They are rewritten on request, not after every consolidation, so a
+# busy bank does not pay for five rewrites each time.
+TOPICS = {
+    "rulebook-endorsement": ("Seals and signatures",
+                             "What has the reviewer ruled about documents with no seal or signature: plain unsigned "
+                             "reports, digital signatures, and excuses for a missing seal? One line per rule, with "
+                             "its ruling ids, conditions and exceptions. Do not invent rules no ruling supports."),
+    "rulebook-dates": ("Dates and the assessment period",
+                       "What has the reviewer ruled about undated documents, photographs without a date or caption, "
+                       "and documents dated outside the assessment period? One line per rule, with ruling ids. "
+                       "Do not invent rules no ruling supports."),
+    "rulebook-audience": ("Who an activity was for",
+                          "What has the reviewer ruled about who an activity served: the institution's own students, "
+                          "the community, mixed audiences, token participation by outsiders? One line per rule, with "
+                          "ruling ids and the facts that decided it. Do not invent rules no ruling supports."),
+    "rulebook-other": ("Language, proposals and other defects",
+                       "What has the reviewer ruled about documents not in English, translations, proposals for "
+                       "activities that did not take place, duplicates, and documents that do not fit the metric? "
+                       "One line per rule, with ruling ids. Do not invent rules no ruling supports."),
+}
+
+
+@on_memory_thread
+def topic_page(bank: str, model_id: str, refresh: bool = False) -> dict:
+    """One page by topic. Created the first time it is asked for; Hindsight writes it in the background."""
+    c = client()
+    try:
+        d = _d(c.get_mental_model(bank_id=bank, mental_model_id=model_id, detail="full"))
+    except Exception:  # noqa: BLE001  not created yet in this bank
+        name, query = TOPICS[model_id]
+        c.create_mental_model(bank_id=bank, name=name, source_query=query, id=model_id)
+        return {"id": model_id, "name": name, "content": "", "refreshed_at": "", "writing": True}
+    if refresh:
+        c.refresh_mental_model(bank_id=bank, mental_model_id=model_id)
+    return {"id": model_id, "name": d.get("name") or TOPICS[model_id][0], "content": d.get("content") or "",
+            "refreshed_at": str(d.get("last_refreshed_at") or ""), "writing": refresh or not d.get("content")}
 def _d(x) -> dict:
     return x if isinstance(x, dict) else getattr(x, "__dict__", {}) or {}
 

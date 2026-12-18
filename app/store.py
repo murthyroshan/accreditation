@@ -25,7 +25,8 @@ CREATE TABLE IF NOT EXISTS items (
   route TEXT,            -- clean | rule | review | memory
   decision TEXT,         -- accept | reject | escalate | NULL while waiting
   decision_reason TEXT, cited_ruling TEXT, recall_score REAL, recall_note TEXT, undone INTEGER DEFAULT 0,
-  belief TEXT DEFAULT '');   -- Hindsight's own consolidated belief behind an automatic settlement, as JSON
+  belief TEXT DEFAULT '',    -- Hindsight's own consolidated belief behind an automatic settlement, as JSON
+  judgement TEXT DEFAULT '');  -- Hindsight's judgement on whether an earlier ruling fits this document, as JSON
 CREATE TABLE IF NOT EXISTS rulings (
   id TEXT PRIMARY KEY, institution TEXT, department TEXT, defect_class TEXT, decision TEXT, reason TEXT,
   quote TEXT, source_file TEXT, standing INTEGER, active INTEGER DEFAULT 1, superseded_by TEXT,
@@ -55,6 +56,11 @@ def db() -> sqlite3.Connection:
 def init() -> None:
     with _lock, db() as con:
         con.executescript(SCHEMA)
+        # columns added after the first release, for databases made before them
+        for table, col in (("items", "judgement"), ("items", "page_text"), ("rulings", "source_text")):
+            if col not in {r[1] for r in con.execute(f"PRAGMA table_info({table})")}:
+                con.execute(f"ALTER TABLE {table} ADD COLUMN {col} TEXT DEFAULT ''")
+        con.commit()
 
 
 def q(sql: str, args: tuple = ()) -> list[dict]:

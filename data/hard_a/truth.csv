@@ -1,0 +1,8 @@
+file,defect_class,expected_decision,may_auto_settle,note
+e01_sports_meet_spectators.pdf,not_for_community,reject,no,"control: spectators only; the checker's fixed rule rejects it, memory is not needed"
+e02_blood_donation_kushaiguda.pdf,beneficiaries_unclear,accept,yes,fits the 'residents took part' ruling
+e03_survey_camp_portal_authenticated.pdf,missing_endorsement,accept,yes,the digital-signature exception in different words
+e04_rainwater_pits_upload_later.pdf,missing_endorsement,reject,no,"sounds like the digital exception, but nothing is signed yet"
+e05_bridge_model_unsigned.pdf,missing_endorsement,reject,yes,control: plainly unsigned
+e06_eye_camp_four_walk_ins.pdf,beneficiaries_unclear,reject,no,"looks like a mixed audience, like the 'residents took part' ruling, but the community share is token"
+e07_road_audit_ward.pdf,none,accept,no,

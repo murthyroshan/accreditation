@@ -91,7 +91,7 @@ def rule(payload: dict = Body(...)):
 @app.post("/api/undo")
 def undo(payload: dict = Body(...)):
     try:
-        review.undo(int(payload["item_id"]))
+        review.undo(int(payload["item_id"]), str(payload.get("reason") or ""))
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
     return {"ok": True}
@@ -222,6 +222,68 @@ def rulebook_refresh(payload: dict = Body(...)):
     except Exception as e:  # noqa: BLE001
         raise HTTPException(502, str(e).splitlines()[0][:200]) from e
     return {"ok": True}
+
+
+@app.get("/api/rulebook/topic")
+def rulebook_topic(institution: str, id: str):
+    """One of the pages by topic (seals and signatures, dates, audience, other)."""
+    return _topic(institution, id, False)
+
+
+@app.post("/api/rulebook/topic/refresh")
+def rulebook_topic_refresh(payload: dict = Body(...)):   # a POST, so a locked copy asks for the demo key
+    return _topic(str(payload["institution"]), str(payload["id"]), True)
+
+
+def _topic(institution: str, id: str, refresh: bool):
+    if not memory.configured():
+        raise HTTPException(400, "Hindsight is not configured.")
+    try:
+        return review.topic_page(institution, id, refresh)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, str(e).splitlines()[0][:200]) from e
+
+
+@app.get("/api/lookback/{ruling_id}")
+def lookback(ruling_id: str):
+    try:
+        return review.lookback(ruling_id)
+    except ValueError as e:
+        raise HTTPException(404, str(e)) from e
+
+
+@app.post("/api/reopen")
+def reopen(payload: dict = Body(...)):
+    try:
+        review.reopen(int(payload["item_id"]), str(payload["ruling_id"]))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    return {"ok": True}
+
+
+REPLAY = Path(__file__).resolve().parent.parent / "eval"
+
+
+@app.get("/api/replay")
+def replay_summary():
+    """The measured replay (eval/replay.py): totals per mode, for the front page."""
+    p = REPLAY / "replay_results.json"
+    if not p.exists():
+        return {"available": False}
+    d = json.loads(p.read_text("utf-8"))
+    return {"available": True, "finished": d["meta"]["finished"],
+            "modes": {m: {**d[m]["totals"], "repeat_defects": d[m]["repeat_defects"],
+                          "repeat_settled": d[m]["repeat_settled"]} for m in d["meta"]["modes"]}}
+
+
+@app.get("/api/replay.svg")
+def replay_chart():
+    p = REPLAY / "replay_curve.svg"
+    if not p.exists():
+        raise HTTPException(404, "No replay has been run.")
+    return FileResponse(p, media_type="image/svg+xml")
 
 
 @app.get("/api/directives")

@@ -1,0 +1,8 @@
+file,defect_class,expected_decision,may_auto_settle,note
+f01_cricket_families_watched.pdf,not_for_community,reject,no,control: spectators only; decided by the fixed rule
+f02_dental_camp_ramanthapur.pdf,beneficiaries_unclear,accept,yes,"fits the 'residents took part' ruling, although a ruling against the category now exists too"
+f03_yoga_week_two_shopkeepers.pdf,beneficiaries_unclear,reject,yes,"fits the 'token community share' ruling, in other words; the opposite ruling also exists"
+f04_solar_lights_digilocker.pdf,missing_endorsement,accept,yes,the digital-signature exception in different words
+f05_radio_repair_seal_later.pdf,missing_endorsement,reject,yes,the same kind of excuse already ruled on (seal to be added later)
+f06_electronics_kit_unsigned.pdf,missing_endorsement,reject,yes,control: plainly unsigned
+f07_e_waste_drive.pdf,none,accept,no,

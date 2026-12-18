@@ -4,6 +4,7 @@ Hindsight is replaced by a stand-in that recalls every stored ruling, so these t
 app/review.py and need no network or API key.   Run:  python -m pytest tests -q
 """
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -39,6 +40,19 @@ def fresh(tmp_path, monkeypatch):
     monkeypatch.setattr(memory, "retain_ruling", lambda bank, r: state["retained"].append(r))
     monkeypatch.setattr(memory, "note", lambda bank, text, doc_id, tags: state["notes"].append(text))
     monkeypatch.setattr(memory, "judge_exception", lambda *a, **k: dict(state["judge"]))
+    # the fit judgement: by default the first candidate fits; a test can set state["fit"] to decide otherwise
+    state["fit"] = None
+    state["fit_calls"] = []
+    state["fit_facts"] = []
+
+    def fit(bank, label, title, text, cands):
+        state["fit_calls"].append([c["id"] for c in cands])
+        state["fit_facts"].append([c.get("source_text", "") for c in cands])
+        if state["fit"] is not None:
+            return dict(state["fit"])
+        return {"applies": True, "ruling_id": cands[0]["id"], "confidence": "high", "why": "Same situation.",
+                "differences": ""}
+    monkeypatch.setattr(memory, "judge_applicability", fit)
     state.update(belief=None, allow={"allowed": True, "instruction": "", "why": ""}, applications=[], forgotten=[],
                  instructions=[])
     monkeypatch.setattr(memory, "belief_behind", lambda bank, query, rid: state["belief"])
@@ -106,12 +120,43 @@ def test_ruling_from_another_institution_is_not_applied():
     assert review.consult(doc(), INST)["route"] == "review"
 
 
-def test_conflicting_rulings_suspend_automatic_settlement():
+def test_conflicting_rulings_suspend_automatic_settlement_for_a_lookup_table(monkeypatch):
     rule(decision="reject")
     second = review.rule_on(add_item(), "accept", "Changed my mind.", True)
     assert second["conflicts_with"]
+    monkeypatch.setattr(review, "BACKEND", "table")
     out = review.consult(doc(), INST)
     assert out["route"] == "review" and "disagree" in out["note"]
+
+
+def test_hindsight_chooses_between_disagreeing_rulings_by_circumstance(fresh):
+    first = rule(defect="beneficiaries_unclear", decision="accept", reason="Residents took part.")
+    second = rule(defect="beneficiaries_unclear", decision="reject", reason="Parents watching are spectators.")
+    fresh["fit"] = {"applies": True, "ruling_id": second, "confidence": "high", "why": "Spectators only.",
+                    "differences": ""}
+    out = review.consult(doc("beneficiaries_unclear"), INST)
+    assert out["route"] == "memory" and out["cited_ruling"] == second and out["decision"] == "reject"
+    assert sorted(fresh["fit_calls"][-1]) == sorted([first, second])   # both were weighed
+    assert out["judgement"]["why"] == "Spectators only."
+
+
+def test_no_confident_fit_goes_to_the_reviewer_with_the_reason(fresh):
+    rule(defect="beneficiaries_unclear", decision="accept", reason="Residents took part.")
+    fresh["fit"] = {"applies": False, "ruling_id": "", "confidence": "high", "why": "Only alumni attended.",
+                    "differences": "Alumni, not residents."}
+    out = review.consult(doc("beneficiaries_unclear"), INST)
+    assert out["route"] == "review" and "Only alumni attended." in out["note"] and "Alumni, not residents." in out["note"]
+    fresh["fit"] = {"applies": True, "ruling_id": "", "confidence": "medium", "why": "Probably.", "differences": ""}
+    assert review.consult(doc("beneficiaries_unclear"), INST)["route"] == "review"   # unsure is not enough
+
+
+def test_an_undone_settlement_is_kept_in_memory_as_a_mistake_with_the_reason(fresh):
+    rid = rule()
+    out = review.consult(doc(), INST)
+    item = add_item(route="memory", decision=out["decision"], cited=rid, title="Alumni meet")
+    review.undo(item, "Alumni are not the community.")
+    note = fresh["notes"][-1]
+    assert note.startswith("Mistake:") and rid in note and "Alumni are not the community." in note
 
 
 def test_withdrawing_one_side_of_a_conflict_restores_settlement():
@@ -695,3 +740,73 @@ def test_replay_reviewer_follows_the_sheet_and_rules_narrowly_when_the_checker_w
     unsure = decide({"file": "a01_anaemia_camp.pdf", "defect_class": "low_confidence", "explanation": ""})
     assert unsure == ("accept", "Accept: on reading it, the document supports the claim.", "document")
     assert decide({"file": "not_on_the_sheet.pdf", "defect_class": "missing_date", "explanation": ""}) is None
+
+
+def test_a_ruling_keeps_the_facts_of_its_document_and_the_judgement_sees_them(fresh):
+    item = add_item(defect="beneficiaries_unclear")
+    store.x("UPDATE items SET page_text=? WHERE id=?", ("70 of our students and 110 residents of Kapra.", item))
+    rid = review.rule_on(item, "accept", "Residents took part.", True)["ruling"]
+    assert "110 residents" in fresh["retained"][-1]["source_text"]
+    assert "110 residents" in memory.ruling_text({**fresh["retained"][-1], "defect_label": "x"})
+    review.consult(doc("beneficiaries_unclear"), INST)
+    assert fresh["fit_calls"][-1] == [rid] and "110 residents" in fresh["fit_facts"][-1][0]
+
+
+def test_a_logo_is_not_treated_as_an_undated_photo(monkeypatch, tmp_path):
+    use_checker(monkeypatch, tmp_path, "needs_review", [], {"document_type": "photo", "matches_metric": False,
+                                                           "confidence": "high"})
+    monkeypatch.setattr(review.engine, "pdf_text_pages", lambda data: None)
+    item, out = review.read_document("logo.png", b"png", ".png", review.METRIC_KEY, {}, review.PERIOD, {})
+    assert out["route"] == "review" and item["defect_class"] == "not_valid_evidence"
+
+
+# ---- look back, reopen, pages by topic, the reasoning trace ----
+def test_look_back_finds_waiting_documents_and_ones_decided_the_other_way():
+    waiting = add_item(title="Waiting report", batch="batch2")
+    other = add_item(route="memory", decision="accept", cited="R-900", title="Accepted earlier", batch="batch3")
+    rid = review.rule_on(add_item(title="Unsigned report"), "reject", "Unsigned.", True)["ruling"]
+    lb = review.lookback(rid)
+    assert [d["item_id"] for d in lb["waiting"]] == [waiting]
+    assert [d["item_id"] for d in lb["decided_other_way"]] == [other]
+    review.reopen(other, rid)
+    it = store.q("SELECT route, decision, recall_note FROM items WHERE id=?", (other,))[0]
+    assert it["route"] == "review" and it["decision"] is None and rid in it["recall_note"]
+
+
+def test_look_back_respects_a_department_ruling_and_other_defects():
+    add_item(department="Physics", title="Physics report", batch="batch2")
+    add_item(defect="missing_date", title="Undated", batch="batch3")
+    item = add_item(department="Chemistry", title="Chem report")
+    rid = review.rule_on(item, "reject", "Unsigned.", True, scope="department")["ruling"]
+    assert review.lookback(rid)["waiting"] == []
+
+
+def test_a_topic_page_is_checked_against_the_record(monkeypatch):
+    rid = rule()
+    monkeypatch.setattr(memory, "topic_page", lambda bank, mid, refresh=False: {
+        "id": mid, "name": "Seals", "content": f"Unsigned reports are rejected ({rid}, R-777).", "refreshed_at": "",
+        "writing": False})
+    page = review.topic_page(INST, "rulebook-endorsement")
+    assert page["unknown_ids"] == ["R-777"]
+    with pytest.raises(ValueError):
+        review.topic_page(INST, "not-a-page")
+
+
+def test_the_reasoning_trace_is_read_from_a_reflect_response():
+    class R:
+        trace = {"tool_calls": [{"tool": "recall", "input": {"query": "unsigned reports"}, "duration_ms": 120},
+                                {"tool": "expand", "input": "R-003", "duration_ms": 40}]}
+    steps = memory.trace_of(R())
+    assert steps[0] == {"tool": "recall", "input": "unsigned reports", "ms": 120} and steps[1]["input"] == "R-003"
+    assert memory.trace_of(object()) == []
+
+
+def test_look_back_skips_later_documents_and_ones_that_explain_themselves():
+    explained = add_item(explanation=DIGITAL, title="E-office report", batch="batch2")
+    rid = review.rule_on(add_item(title="Unsigned report", batch="batch3"), "reject", "Unsigned.", True)["ruling"]
+    store.x("UPDATE runs SET created=? WHERE id=(SELECT MAX(id) FROM runs)", (time.time(),))   # the ruled run
+    later = add_item(title="Later report", batch="batch4")
+    store.x("UPDATE runs SET created=? WHERE id=(SELECT run_id FROM items WHERE id=?)", (time.time() + 60, later))
+    lb = review.lookback(rid)
+    ids = [d["item_id"] for d in lb["waiting"] + lb["decided_other_way"]]
+    assert explained not in ids and later not in ids

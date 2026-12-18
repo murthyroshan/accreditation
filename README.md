@@ -65,7 +65,10 @@ All of these have to hold. They are checked in code, in `app/review.py`, and eac
 - The ruling is a standing rule for the same defect class, and its scope covers this department.
 - A ruling about a document's form (seal, date, language) carries over to other metrics. A ruling about what
   an activity was, or who it was for, applies only within the metric it was made under.
-- No other standing ruling on that defect disagrees.
+- Hindsight judges that the reviewer's reason fits this document's circumstances, not only its defect, and
+  says why with high confidence. Where standing rulings on the same defect disagree because the
+  circumstances differed, it picks the one whose reason and facts match. Anything less goes to the reviewer
+  with the reason no ruling was applied.
 - No reviewer has undone one of that ruling's settlements since it was last confirmed.
 - If the document is a scanned page with no text layer, a ruling that something is missing (a seal, a date) is
   never applied to it. The checker may simply not have seen it.
@@ -84,10 +87,12 @@ that says "the office was closed, the seal will be added later" still goes to a 
 |---|---|
 | Bank missions | Each institution's bank is told to keep rules, reasons and exceptions and to ignore one-off details (`app/bank-template.json`, in the template format Hindsight's own example agents use) |
 | Retain | Every ruling, with its reason, scope and metric. Also each time a ruling is applied to a later document, overturned or withdrawn |
-| Recall | Before every verdict on a flagged document |
-| Reflect with a schema | Judges whether a document's own explanation is the kind an earlier exception covers |
+| Recall | Before every verdict on a flagged document, limited to memories tagged as rulings (`tags_match="any_strict"`), so notes about rulings do not crowd out the rulings themselves |
+| Reflect with a schema | Before every automatic settlement: does the reviewer's reason, and the facts of the document it was made on, fit this document? Which of two disagreeing rulings applies? Is a document's own explanation the kind an earlier exception covers? |
+| Reflect tool trace | The steps reflect took to reach that judgement (which memories it searched, what it opened) are kept with the decision and shown on its card |
+| Mistakes | When the reviewer undoes an automatic settlement, the mistake is retained with the reviewer's reason, and the next judgement reads it |
 | Observations | The belief behind each settlement is shown with how many facts support it and which rulings they came from |
-| Mental model | The reviewer's rulebook, refreshed after each consolidation |
+| Mental models | The reviewer's rulebook, refreshed after each consolidation, and four pages by topic (seals and signatures, dates, who an activity was for, language and other defects), rewritten on request. Every page is checked against the record for ruling numbers it should not cite |
 | Memory invalidation | Withdrawing a ruling invalidates its facts, with the reason |
 | Directives | Standing instructions the reviewer sets are stored as directives |
 
@@ -98,6 +103,10 @@ Two of these are not trusted on their own, because they were wrong in testing:
 - **Applying an instruction.** When Hindsight was asked whether a standing instruction covered a document, an
   instruction about one department also blocked a different department. Instructions are now matched on the
   department and the defect in code, and stored in Hindsight as well.
+
+One thing tried and not built: Hindsight can preview how a refresh would change a rulebook page
+(`dry_run_refresh_mental_model`), but only for what is already stored, so it cannot preview a ruling before it
+is saved. The preview of which waiting documents a ruling would settle covers that moment instead.
 
 ### The screen
 
@@ -120,11 +129,19 @@ Three more things use the same memory:
   reviewer has already ruled for documents like it: ready, will be returned and why, or a reviewer will need
   to look. Nothing is decided and nothing is added to memory. This is where a ruling stops a defect from
   being submitted at all.
+- **Look back.** For any standing ruling, the earlier documents with the same defect that it bears on: those
+  still waiting for a person, and those already decided the other way, each of which can be reopened.
+- **The decision card.** Every automatic decision shows the reviewer's ruling, why Hindsight judged it fits,
+  what is different about this document, the steps Hindsight took, and an undo that asks why.
 - **The reviewer's handbook.** Every standing rule, its reason, its exceptions, where it came from and how
   often it has been applied, exported as a Markdown document, followed by Hindsight's own restatement of the
   same rules for comparison.
 
 ## Measured results
+
+Two evaluations. The first, below, checks each set batch by batch with memory off and on. It was measured
+before the judgement on every settlement was added, so it shows the earlier version; the replay that follows
+it is the current one and supersedes it where they differ.
 
 Produced by `python eval/run_before_after.py` and saved in `eval/results.json`. Every automatic settlement is
 compared with a hand-written answer sheet (`truth.csv` in each batch folder). "Reviewer" is the number of
@@ -143,7 +160,8 @@ documents sent to the reviewer.
 
 Twenty-eight automatic settlements were checked. One was wrong: a logo image among the photographs was
 returned under the ruling on photographs without captions and dates. Rejecting it is the right outcome, but
-the ruling cited is not the reason, and the answer sheet counts that as wrong.
+the ruling cited is not the reason, and the answer sheet counts that as wrong. (Since fixed: a picture the
+checker says shows no activity is now classed as not supporting the metric. See the replay below.)
 
 What each row tests:
 
@@ -168,48 +186,62 @@ What each row tests:
 
 ### The same documents, in order, four ways
 
-`python eval/replay.py` sends all 98 documents through the system in order, starting from an empty memory:
-13 submission cycles from four organisations, each with its own memory. Every document the system sends to
-the reviewer gets a ruling, and the next cycle is checked with what has been ruled so far. The same run is
-made four ways:
+`python eval/replay.py` sends all 112 documents through the system in order, starting from an empty memory:
+15 submission cycles from four organisations, each with its own memory. Every document sent to the reviewer
+gets a ruling, and the next cycle is checked with what has been ruled so far. When an automatic settlement is
+wrong, the reviewer undoes it with a reason and keeps the original ruling for the cases it does fit. The same
+run is made four ways:
 
 - **Memory off.** Everything the checker flags goes to the reviewer.
 - **Lookup table, no checks.** The latest ruling on the same defect is applied to the next document with that
   defect.
 - **Lookup table, same checks.** The same table behind every check this system makes (scope, metric, scanned
-  pages, rulings that disagree), but it cannot weigh what a document says about its own defect.
-- **Hindsight.** The product: rulings recalled from Hindsight, the same checks, and a judgement on a
-  document's own explanation against earlier exception rulings.
+  pages, rulings that disagree, undone rulings), but it cannot weigh a ruling against a document.
+- **Hindsight.** The product: rulings recalled from Hindsight, the same checks, and a judgement before every
+  settlement on whether the reviewer's reason, and the facts of the case it was made on, fit this document.
 
 ![Documents sent to the reviewer so far, four ways](eval/replay_curve.svg)
 
 | | Sent to the reviewer | Settled automatically | Wrong settlements |
 |---|---|---|---|
-| Memory off | 57 of 98 | 0 | 0 |
-| Lookup table, no checks | 19 | 38 | 11 of 38 |
-| Lookup table, same checks | 31 | 26 | 1 of 26 |
-| Hindsight | 29 | 28 | 1 of 28 |
+| Memory off | 63 of 112 | 0 | 0 |
+| Lookup table, no checks | 17 | 46 | 16 of 46 |
+| Lookup table, same checks | 36 | 27 | 2 of 27 |
+| Hindsight | 30 | 33 | 2 of 33 |
 
 What this shows, plainly:
 
-- **Memory halves the reviewer's work.** 57 documents to read with memory off, 29 with it on.
-- **Reusing rulings without checks is dangerous.** The plain lookup table looks best on workload and is wrong
-  on 11 of its 38 settlements: digitally signed reports, a report that excuses its missing seal, a proposal,
-  a Hindi report that already carries its translation, three scanned pages, a supplier's e-signed form and
-  the logo. Most of the safety comes from the checks, not from memory.
-- **Hindsight adds two documents over the checked table on this data.** Both are reports that explain a
-  missing seal (digitally signed through e-office) and were settled under an earlier exception ruling,
-  which a table cannot weigh. On these documents the defects are named consistently, so finding the right
-  ruling by meaning rarely beats finding it by defect class. Wording that varies more, and more exceptions,
-  would test that properly; this set does not.
-- **The one wrong settlement in both is the logo** among the photographs, described above.
+- **Memory halves the reviewer's work.** 63 documents to read with memory off, 30 with it on.
+- **Reusing rulings without checks is dangerous.** The plain lookup table is wrong on 16 of its 46
+  settlements: digitally signed reports, excuses for a missing seal, a proposal, a translated Hindi report,
+  scanned pages, token audiences. Most of the safety comes from the checks.
+- **Hindsight settles 6 more than the checked table, with the same number of errors.** The difference is
+  documents a table cannot weigh: a digital signature described in other words (a university portal), an
+  excuse for a missing seal that matches an earlier excuse, and rulings on the same defect that disagree.
+- **It learned from a mistake.** It accepted a camp for 210 of our students with four walk-ins under the
+  ruling "residents took part", because that ruling states no proportion; the checked table did the same.
+  After the reviewer undid it and ruled that a token share is not enough, the two rulings disagreed. The table
+  then sent every mixed-audience document to the reviewer. Hindsight told them apart: a dental camp with 90
+  residents was accepted under the first ruling, and a yoga week with two shopkeepers was rejected under the
+  second, each with its reason.
+- **Neither system can infer a rule the reviewer never stated.** The first token-audience case was settled
+  wrongly by both. Giving the judgement the facts of the original case (110 residents then, 4 now) did not
+  change that in our runs.
+- **The other wrong settlement is the logo.** It is now classed correctly as not supporting the metric and
+  rejected under a ruling of that kind, which is the right decision for the right reason; the answer sheet
+  says a person should see it, and the sheet was not changed after the result.
+- **The judgement varies a little from run to run.** In one run it accepted a DigiLocker-signed report under
+  the e-office exception; in the next it judged that the exception names the college e-office and sent the
+  report to the reviewer. Either way nothing wrong was settled; the counts above are from the latest run.
 - **No settlement cited a ruling made after its cycle was checked**, and every ruling reached Hindsight.
 
 How the reviewer is simulated, because it shapes these numbers: each document sent to the reviewer is decided
 as the answer sheet says. Where a batch has a hand-written ruling (`rulings.csv`), its reason and reach are
 used. Otherwise the reason is a fixed sentence for the defect and the ruling stands for the whole
-organisation, except where the checker itself was unsure; those are ruled for that one document only. Results
-are in `eval/replay_results.json`.
+organisation, except where the checker itself was unsure; those are ruled for that one document only. The
+reviewer is assumed to catch every wrong settlement, which is optimistic. Results are in
+`eval/replay_results.json`. Each run costs about $3 of Hindsight credit, mostly the judgement before each
+settlement.
 
 ### What went wrong, and what these numbers do not show
 
@@ -289,7 +321,7 @@ content. `make_regional.py` needs a Chromium-based browser to print the Hindi an
 python -m pytest tests -q
 ```
 
-72 tests cover the checks that decide whether a document may be settled from memory: defect class, scope by
+81 tests cover the checks that decide whether a document may be settled from memory: defect class, scope by
 department, carry-over between metrics, conflicts, exceptions and excuses, scanned pages, undo and reconfirm,
 withdrawal, another institution's rulings, the language check, and what happens when memory cannot be
 reached. They also cover the ruling preview, the handbook, the department pre-check including uploads that

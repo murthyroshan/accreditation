@@ -288,7 +288,113 @@ def batch4():
     b.close()
 
 
+def hard_a():
+    """Harder set, part one (Civil Engineering). The defect category is the same as in earlier rulings, but the
+    right answer depends on the circumstances: how much of the audience was the community, and what kind of
+    signature is offered. A lookup by category gets these wrong; a ruling has to be weighed against the document.
+    Two spectator events are controls: the checker's fixed rule should reject them without memory."""
+    b = Batch("hard_a", "A", "Department of Civil Engineering")
+    b.make("e01_sports_meet_spectators", "CE/EVENTS/2023-24/05      Date: 18 January 2024",
+           ["Subject: Annual sports meet of the Civil Engineering department.",
+            "Our second- and third-year students competed in athletics and team events. Parents of the students "
+            "and residents of the nearby colony came to watch from the stands."],
+           defect="not_for_community", decision="reject",
+           note="control: spectators only; the checker's fixed rule rejects it, memory is not needed",
+           footer="Sd/- Head of Department")
+    b.make("e02_blood_donation_kushaiguda", "CE/EXT/2023-24/08      Date: 2 February 2024",
+           ["Subject: Blood donation camp with the district blood bank.",
+            "Forty of our students and sixty-five residents of Kushaiguda donated blood at the camp."],
+           defect="beneficiaries_unclear", decision="accept", auto=True,
+           note="fits the 'residents took part' ruling", footer="Sd/- Head of Department")
+    b.make("e03_survey_camp_portal_authenticated", "CE/EXT/2023-24/11      Date: 21 February 2024",
+           ["Subject: Free land-survey help for small farmers of Ghanpur.",
+            "Students surveyed and marked 46 plots for farmers who could not afford a surveyor. This report is "
+            "authenticated on the university's online document portal and has no physical seal. Its authenticity "
+            "can be checked with document ID UDP-88213."],
+           defect="missing_endorsement", decision="accept", auto=True,
+           note="the digital-signature exception in different words", footer="", stamp=False)
+    b.make("e04_rainwater_pits_upload_later", "CE/EXT/2023-24/14      Date: 6 March 2024",
+           ["Subject: Rainwater harvesting pits dug at the Peerzadiguda government school.",
+            "Students dug and lined six recharge pits with the school's staff. The signed copy of this report "
+            "will be uploaded to the e-office portal next week."],
+           defect="missing_endorsement", decision="reject",
+           note="sounds like the digital exception, but nothing is signed yet", footer="", stamp=False)
+    b.make("e05_bridge_model_unsigned", "CE/EXT/2023-24/17      Date: 12 March 2024",
+           ["Subject: Bridge-model workshop for pupils of the Uppal government high school.",
+            "Thirty pupils built and load-tested paper bridge models with our students."],
+           defect="missing_endorsement", decision="reject", auto=True, note="control: plainly unsigned",
+           footer="Notes by the student volunteers", stamp=False)
+    b.make("e06_eye_camp_four_walk_ins", "CE/EXT/2023-24/20      Date: 4 April 2024",
+           ["Subject: Free eye check-up camp in the college auditorium.",
+            "Doctors from the district hospital examined 210 of our students. Four people from the neighbourhood "
+            "also walked in and were examined."],
+           defect="beneficiaries_unclear", decision="reject",
+           note="looks like a mixed audience, like the 'residents took part' ruling, but the community share is token",
+           footer="Sd/- Head of Department")
+    b.make("e07_road_audit_ward", "CE/EXT/2023-24/23      Date: 19 April 2024",
+           ["Subject: Pedestrian safety audit of Ward 6 roads with the municipal corporation.",
+            "Students mapped 14 unsafe crossings and handed the report to the ward office and residents' welfare "
+            "association."], footer="Sd/- Head of Department")
+    b.close()
+    with open(b.out / "rulings.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["file", "decision", "standing", "reason"])
+        w.writerow(["e04_rainwater_pits_upload_later.pdf", "reject", "yes",
+                    "A signature promised for later is not a signature. Return it until the signed or digitally "
+                    "signed copy is attached."])
+        w.writerow(["e06_eye_camp_four_walk_ins.pdf", "reject", "yes",
+                    "Not counted as extension. It was a camp for our own students; a handful of walk-ins does not "
+                    "make it a community activity. The community must be a real share of the people served."])
+
+
+def hard_b():
+    """Harder set, part two (Electronics). Rulings that disagree on the same category now exist; each document
+    has to be matched to the ruling whose reason fits it. Several repeats are worded differently."""
+    b = Batch("hard_b", "A", "Department of Electronics and Communication")
+    b.make("f01_cricket_families_watched", "ECE/EVENTS/2023-24/03      Date: 9 January 2024",
+           ["Subject: Inter-college cricket tournament hosted by the department.",
+            "Teams of students from six colleges played. Families of the players watched the final."],
+           defect="not_for_community", decision="reject", note="control: spectators only; decided by the fixed rule",
+           footer="Sd/- Head of Department")
+    b.make("f02_dental_camp_ramanthapur", "ECE/EXT/2023-24/07      Date: 30 January 2024",
+           ["Subject: Free dental check-up camp.",
+            "Thirty of our students and ninety residents of Ramanthapur were examined by dentists from the "
+            "government dental college."],
+           defect="beneficiaries_unclear", decision="accept", auto=True,
+           note="fits the 'residents took part' ruling, although a ruling against the category now exists too",
+           footer="Sd/- Head of Department")
+    b.make("f03_yoga_week_two_shopkeepers", "ECE/EXT/2023-24/12      Date: 15 February 2024",
+           ["Subject: Yoga and fitness week.",
+            "One hundred and eighty of our hostel students took part over five mornings. Two shopkeepers from the "
+            "lane outside the college joined one of the sessions."],
+           defect="beneficiaries_unclear", decision="reject", auto=True,
+           note="fits the 'token community share' ruling, in other words; the opposite ruling also exists",
+           footer="Sd/- Head of Department")
+    b.make("f04_solar_lights_digilocker", "ECE/EXT/2023-24/16      Date: 1 March 2024",
+           ["Subject: Solar street lights repaired in Boduppal colony lanes.",
+            "Students repaired 18 solar street lights. This report carries a digital signature issued through "
+            "DigiLocker instead of a physical seal; verify it with ID DL-5521-ECE."],
+           defect="missing_endorsement", decision="accept", auto=True,
+           note="the digital-signature exception in different words", footer="", stamp=False)
+    b.make("f05_radio_repair_seal_later", "ECE/EXT/2023-24/19      Date: 14 March 2024",
+           ["Subject: Radio and phone-charger repair stall at the Uppal weekly market.",
+            "Students repaired 70 radios and chargers for stall-holders. The seal will be affixed once the "
+            "principal returns from leave."],
+           defect="missing_endorsement", decision="reject", auto=True,
+           note="the same kind of excuse already ruled on (seal to be added later)", footer="", stamp=False)
+    b.make("f06_electronics_kit_unsigned", "ECE/EXT/2023-24/22      Date: 3 April 2024",
+           ["Subject: Electronics kit session for girls of the Malkajgiri government school.",
+            "Forty pupils assembled simple circuits with our students."],
+           defect="missing_endorsement", decision="reject", auto=True, note="control: plainly unsigned",
+           footer="Rough notes, not signed", stamp=False)
+    b.make("f07_e_waste_drive", "ECE/EXT/2023-24/25      Date: 22 April 2024",
+           ["Subject: E-waste collection drive in Tarnaka.",
+            "Students collected 410 kg of electronic waste from 260 households and handed it to an authorised "
+            "recycler."], footer="Sd/- Head of Department")
+    b.close()
+
+
 if __name__ == "__main__":
     which = sys.argv[1:] or ["1", "2", "3", "4"]
     for w in which:
-        {"1": batch1, "2": batch2, "3": batch3, "4": batch4}[w]()
+        {"1": batch1, "2": batch2, "3": batch3, "4": batch4, "hard_a": hard_a, "hard_b": hard_b}[w]()

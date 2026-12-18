@@ -211,9 +211,11 @@ details summary{cursor:pointer}
     <div><div class="eyebrow">EVIDENCE PRE-AUDIT · REVIEWER MEMORY</div>
       <h2>A reviewer answers the same question once per department.<span>This one learns the answer.</span></h2>
       <p>Every ruling a reviewer makes is kept in Hindsight with its reason. The next time the same defect turns up, it is settled with the ruling cited. Anything new, excused or unreadable still goes to a person.</p>
-      <div class="row"><button class="primary" id="story">Run the story</button><span class="muted" id="story-note">Three departments, about a minute. Starts a new, empty memory.</span></div></div>
+      <div class="row"><button class="primary" id="story">Run the story</button><span class="muted" id="story-note">Three departments, about three minutes. Starts a new, empty memory.</span></div></div>
     <div class="steps" id="steps"></div></div>
   <div class="stats" id="ov-stats"></div>
+  <div class="box hide" id="ov-replay"><b>Measured: the same documents, four ways</b>
+    <p class="muted" style="margin:4px 0 8px" id="ov-replay-note"></p><img src="/api/replay.svg" alt="Documents sent to the reviewer so far, four ways" style="width:100%;max-width:900px;display:block"></div>
   <div class="ov"><div class="box"><b>Review load, run by run</b><p class="muted" style="margin:4px 0 8px">Amber went to the reviewer. Violet was settled from memory.</p><div id="ov-curve"></div></div>
     <div class="box"><b>Latest decisions made from memory</b><div id="ov-recent"></div></div></div>
   <div class="box"><div class="row"><b>The rulebook, as Hindsight has written it</b><span class="muted" id="ov-rb-meta"></span></div><div id="ov-rb"></div></div>
@@ -245,7 +247,11 @@ details summary{cursor:pointer}
   <div class="box"><div class="row"><b>The rulebook, as Hindsight has written it</b><span class="spacer" style="flex:1"></span>
       <select id="rb-inst"></select><button id="rb-refresh">Rewrite now</button></div>
     <p class="muted" style="margin:4px 0 8px">Nobody writes this page. Hindsight rewrites it by itself after it consolidates new rulings, and keeps every earlier version.</p>
-    <div id="rb"></div></div>
+    <div id="rb"></div>
+    <div class="row" style="margin-top:12px"><b style="font:600 14px var(--serif)">Pages by topic</b>
+      <button class="mini" onclick="topic('rulebook-endorsement')">Seals and signatures</button><button class="mini" onclick="topic('rulebook-dates')">Dates</button>
+      <button class="mini" onclick="topic('rulebook-audience')">Who it was for</button><button class="mini" onclick="topic('rulebook-other')">Language and other</button></div>
+    <div id="rb-topic"></div></div>
   <div class="box"><b>Which departments repeat which defects</b><p class="muted" style="margin:4px 0 8px">Counted from the record, latest check of each batch.</p><div id="patterns"></div></div>
   <div class="box"><b>Standing instructions</b>
     <p class="muted" style="margin:4px 0 8px">Documents from a department, or with a defect, that must always go to a person whatever has been ruled. Matched on the department and the defect, and also stored in Hindsight as a directive.</p>
@@ -316,6 +322,12 @@ function render(){
   if (!cur.items.length) { $("#list").innerHTML = '<p class="muted" style="padding:10px">This batch is still being checked. Open it again in a moment.</p>'; return; }
   if (!sel || !cur.items.find(i => i.id === sel)) sel = (cur.items.find(i => i.route === "review" && !i.decision) || cur.items[0]).id; show(sel, false);
 }
+function traceHtml(j){
+  if (!j || !j.trace || !j.trace.length) return "";
+  const name = {recall: "searched memory", lookup: "read a stored page", expand: "opened the full record", learn: "looked up a mental model", search_mental_models: "searched the rulebook pages", search_observations: "searched its consolidated beliefs"};
+  return `<details style="margin-top:6px" onclick="event.stopPropagation()"><summary class="muted">How Hindsight reached this (${j.trace.length} step${j.trace.length > 1 ? "s" : ""})</summary><ol style="margin:4px 0 0 18px;padding:0">` +
+    j.trace.map(t => `<li><b>${esc(name[t.tool] || t.tool)}</b>${t.input ? `: <span class="muted">${esc(t.input)}</span>` : ""}${t.ms ? ` <span class="muted">(${Math.round(t.ms)} ms)</span>` : ""}</li>`).join("") + "</ol></details>";
+}
 function card(i){
   const wait = i.route === "review" && !i.decision, mem = i.route === "memory";
   const dec = i.decision ? `<span class="chip ${i.decision === "accept" ? "acc" : "rej"}">${i.decision === "accept" ? "Accepted" : i.decision === "reject" ? "Rejected" : "Escalated"}</span>` : "";
@@ -324,8 +336,14 @@ function card(i){
   h += `<span class="chip metric">${esc(cur.metric)}</span>${dec}${mem ? `<span class="chip mem">from ${esc(i.cited_ruling)}</span>` : ""}</div>`;
   h += `<div class="why">${esc(i.file)}${i.route !== "clean" ? " · " + esc(i.reason) : ""}</div>`;
   if (i.quote && i.route !== "clean") h += `<div class="quote">“${esc(i.quote)}”</div>`;
-  if (mem) h += `<div class="cite"><b>${esc(i.decision === "accept" ? "Accepted" : "Rejected")} automatically.</b> ${esc(i.recall_note)} <button onclick="event.stopPropagation();undo(${i.id})" style="margin-left:6px;padding:2px 9px">Undo</button></div>`;
-  else if (i.recall_note && i.route === "review") h += `<div class="note">${esc(i.recall_note)}</div>`;
+  const j = i.judgement;
+  if (mem) h += `<div class="cite"><b>${esc(i.decision === "accept" ? "Accepted" : "Rejected")} automatically, from ruling ${esc(i.cited_ruling)}.</b>
+    <div style="margin-top:5px"><b>The reviewer had ruled:</b> ${esc(i.decision_reason)}</div>
+    ${j && j.why ? `<div style="margin-top:5px"><b>Why it fits this document</b> <span class="muted">(Hindsight, ${esc(j.confidence)} confidence)</span>: ${esc(j.why)}</div>` : ""}
+    ${j && j.differences ? `<div style="margin-top:5px"><b>What differs, and why it still fits:</b> ${esc(j.differences)}</div>` : ""}
+    ${traceHtml(j)}
+    <div class="row" style="margin-top:7px" onclick="event.stopPropagation()"><input class="txt" id="u-${i.id}" placeholder="If this is wrong, say why (kept in memory)" style="flex:1;min-width:200px"><button class="mini" onclick="undo(${i.id})">Undo</button></div></div>`;
+  else if (i.recall_note && i.route === "review") h += `<div class="note">${j && !j.applies ? "<b>Why no earlier ruling was applied:</b> " : ""}${esc(i.recall_note)}${traceHtml(j)}</div>`;
   if (mem && i.belief) h += `<div class="belief"><b>What Hindsight believes</b> (backed by ${i.belief.proof_count} fact${i.belief.proof_count === 1 ? "" : "s"}, from ${esc(i.belief.rulings.join(", "))}): ${esc(i.belief.text)}</div>`;
   if (i.route === "review" && i.decision) h += `<div class="why"><b>Reviewer (${esc(i.cited_ruling)}):</b> ${esc(i.decision_reason)}</div>`;
   if (wait) h += `<div class="form" onclick="event.stopPropagation()"><textarea id="r-${i.id}" placeholder="Reason for the ruling (required)"></textarea>
@@ -358,7 +376,7 @@ async function rule(id, decision, confirmed){
     if (r.conflicts_with.length) alertMsg(`Ruling ${r.ruling} disagrees with ${r.conflicts_with.join(", ")} on the same defect. Until one is withdrawn, this defect will always go to the reviewer.`);
     if (!r.retained_in_memory) alertMsg(`Ruling ${r.ruling} was saved locally but could not be stored in Hindsight: ${r.memory_error || "not configured"}`);
     sel = null; await load(cur.run.id); } catch(e){ $("#e-" + id).textContent = e.message; } }
-async function undo(id){ await api("/api/undo", {item_id: id}); await load(cur.run.id); }
+async function undo(id){ const r = $("#u-" + id); await api("/api/undo", {item_id: id, reason: r ? r.value : ""}); await load(cur.run.id); }
 
 async function curveBox(target){ target = target || "#curve";
   const c = await api("/api/curve"); if (!c.length){ $(target).innerHTML = '<span class="muted">No runs yet. Press Run the story.</span>'; return; }
@@ -373,6 +391,16 @@ async function curveBox(target){ target = target || "#curve";
   $(target).innerHTML = `<div style="overflow-x:auto"><svg width="${w}" height="${H + 72}" role="img" aria-label="Review load per run">${g}<line x1="8" x2="${w - 8}" y1="${20 + H}" y2="${20 + H}" stroke="#e0d9c8"/></svg></div>`;
 }
 async function retryStore(){ try { const x = await api("/api/memory/retry", {}); alertMsg(x.failed.length ? `Still not stored: ${x.failed[0].ruling}. ${x.failed[0].error}` : `Stored ${x.stored.length} ruling(s) in Hindsight.`); } catch(e) { alertMsg(e.message); } memTab(); }
+async function lookBack(id){
+  const box = $("#lb-" + id); box.innerHTML = '<span class="muted">Looking…</span>';
+  try { const x = await api("/api/lookback/" + id);
+    const row = (d, reopen) => `<div class="ver"><b>${esc(d.title)}</b> <span class="muted">${esc(d.department)} · ${d.decision ? (d.decision + "ed" + (d.cited_ruling ? " under " + esc(d.cited_ruling) : "")) : "waiting for a ruling"}</span>${reopen ? ` <button class="mini" onclick="reopen(${d.item_id},'${id}')">Reopen</button>` : ""}</div>`;
+    box.innerHTML = `<div class="pv"><b>What ${esc(id)} bears on, among earlier documents with “${esc(x.defect_label)}”</b>` +
+      (x.decided_other_way.length ? `<div style="margin-top:6px">Decided the other way before this ruling:</div>` + x.decided_other_way.map(d => row(d, true)).join("") : "") +
+      (x.waiting.length ? `<div style="margin-top:6px">Still waiting for a person:</div>` + x.waiting.map(d => row(d, false)).join("") : "") +
+      (!x.waiting.length && !x.decided_other_way.length ? `<div class="muted">No earlier document is affected.</div>` : "") + "</div>";
+  } catch(e){ box.innerHTML = `<span class="err">${esc(e.message)}</span>`; } }
+async function reopen(item, id){ try { await api("/api/reopen", {item_id: item, ruling_id: id}); lookBack(id); } catch(e){ alertMsg(e.message); } }
 async function memTab(learned){ curveBox(); dirsBox();
   const m = await api("/api/memory" + (learned ? "?learned=1" : ""));
   $("#banks").innerHTML = m.banks.length ? m.banks.map(b => `Memory bank for ${esc(b.institution)}: <code>${esc(b.bank)}</code> · <a class="link" href="/api/handbook.md?learned=1&institution=${encodeURIComponent(b.institution)}">Export the reviewer's handbook</a>`).join("<br>") : "No rulings yet.";
@@ -385,7 +413,7 @@ async function memTab(learned){ curveBox(); dirsBox();
     <td><span class="chip ${r.decision === "accept" ? "acc" : "rej"}">${esc(r.decision)}</span></td><td>${esc(r.reason)}</td><td>${esc(r.source_file)}<br><span class=muted>${esc(r.department)}</span></td>
     <td>${r.standing ? (r.source_explanation ? "standing exception" : "standing rule") + (r.scope === "department" ? ", this department only" : ", whole institution") : "this document only"}<br><span class=muted>${esc(r.metric || "")}</span>${r.source_explanation ? `<br><span class=muted>for documents that say: “${esc(r.source_explanation.slice(0, 90))}”</span>` : ""}</td><td>${r.in_memory ? "yes" : "no"}</td>
     <td>${r.settled_count}${r.overturned ? `<br><span class="err">${r.overturned} undone</span>` : ""}</td>
-    <td>${r.active ? `${r.overturned ? `<button class="mini ok" onclick="act('reconfirm','${r.id}')">Reconfirm</button> ` : ""}<button class="mini no" onclick="act('withdraw','${r.id}')">Withdraw</button><div id="wd-${r.id}" class="hide" style="margin-top:4px"><input class="txt" id="wr-${r.id}" placeholder="Why is it withdrawn?" style="width:190px"> <button class="mini no" onclick="act('withdraw','${r.id}')">Confirm</button></div>` : "<span class=muted>withdrawn</span>"}</td></tr>`).join("") + "</table>" : "";
+    <td>${r.active ? `${r.overturned ? `<button class="mini ok" onclick="act('reconfirm','${r.id}')">Reconfirm</button> ` : ""}<button class="mini no" onclick="act('withdraw','${r.id}')">Withdraw</button> ${r.standing ? `<button class="mini" onclick="lookBack('${r.id}')">Look back</button>` : ""}<div id="lb-${r.id}"></div><div id="wd-${r.id}" class="hide" style="margin-top:4px"><input class="txt" id="wr-${r.id}" placeholder="Why is it withdrawn?" style="width:190px"> <button class="mini no" onclick="act('withdraw','${r.id}')">Confirm</button></div>` : "<span class=muted>withdrawn</span>"}</td></tr>`).join("") + "</table>" : "";
   if (learned){ $("#learnedbox").classList.remove("hide");
     $("#learned").innerHTML = m.error ? `<p class="err">${esc(m.error)}</p>` : (m.learned || []).map(l => `<p class="muted">${esc(l.institution)}</p><pre>${esc(l.text)}</pre>`).join("") +
       (m.observations || []).filter(o => o.items.length).map(o => `<p class="muted">Observations Hindsight has consolidated (${o.items.length})</p><pre>${esc(o.items.join("\n"))}</pre>`).join(""); }
@@ -414,6 +442,14 @@ function rbHtml(r, short){ const p = r.page;
   else h += '<p class="muted">Hindsight has not written this page yet. It writes it after consolidating the first rulings, usually within a minute.</p>';
   if (!short && vs.length > 1) h += `<details style="margin-top:8px"><summary><b>How this page changed</b></summary>` + vs.slice(0, -1).map((v, k) => `<div class="ver"><span class="muted">Seen ${new Date(v.seen_at * 1000).toLocaleTimeString()}</span>${diff(vs[k + 1].content, v.content)}</div>`).join("") + "</details>";
   return h + "</div>"; }
+async function topic(id, refresh){
+  const inst = $("#rb-inst").value, box = $("#rb-topic"); if (!inst) return;
+  box.innerHTML = '<span class="muted">Reading…</span>';
+  try { const t = refresh ? await api("/api/rulebook/topic/refresh", {institution: inst, id}) : await api(`/api/rulebook/topic?institution=${encodeURIComponent(inst)}&id=${id}`);
+    box.innerHTML = `<div class="ver"><div class="row"><b>${esc(t.name)}</b><span class="muted">${t.refreshed_at ? "written " + esc(new Date(t.refreshed_at).toLocaleString()) : ""}</span><span class="spacer" style="flex:1"></span><button class="mini" onclick="topic('${id}', true)">Rewrite</button></div>` +
+      (t.content ? `<div class="md">${md(t.content)}</div>` : `<div class="muted">Hindsight is writing this page from the rulings. Open it again in half a minute.</div>`) +
+      (t.unknown_ids.length ? `<div class="err">This page cites ${esc(t.unknown_ids.join(", "))}, which the record does not have.</div>` : "") + "</div>";
+  } catch(e){ box.innerHTML = `<span class="err">${esc(e.message)}</span>`; } }
 async function rulebook(){
   const inst = $("#rb-inst").value; if (!inst){ $("#rb").innerHTML = '<span class="muted">No rulings yet.</span>'; return; }
   $("#rb").innerHTML = '<span class="muted">Reading…</span>';
@@ -421,7 +457,15 @@ async function rulebook(){
     $("#patterns").innerHTML = r.patterns.length ? `<table><tr><th>Department</th><th>Defect</th><th>Documents</th><th>Settled from memory</th></tr>` + r.patterns.map(x => `<tr><td>${esc(x.department)}</td><td>${esc(x.defect)}</td><td>${x.documents}</td><td>${x.settled_from_memory}</td></tr>`).join("") + "</table>" : '<span class="muted">Nothing flagged yet.</span>';
   } catch(e){ $("#rb").innerHTML = `<span class="err">${esc(e.message)}</span>`; } }
 // ---- front page
-async function overview(){
+async function replayBox(){
+  try { const r = await api("/api/replay"); if (!r.available) return; const m = r.modes, h = m.hindsight, off = m.off, t = m.table;
+    if (!h || !off) return;
+    const saved = off.reviewer - h.reviewer;
+    $("#ov-replay-note").innerHTML = `${h.documents} documents in order from an empty memory (<code>eval/replay.py</code>). With Hindsight the reviewer read <b>${h.reviewer}</b> instead of <b>${off.reviewer}</b>; ${h.settled_from_memory} were settled automatically, ${h.wrong} of them wrong. ` +
+      (t ? `A lookup table behind the same checks settled ${t.settled_from_memory}, ${t.wrong} wrong; without the checks a table is wrong on ${m.naive ? m.naive.wrong + " of " + m.naive.settled_from_memory : "many"}. ` : "") +
+      `At an assumed 5 minutes a document, that is about ${Math.round(saved * 5 / 60 * 10) / 10} reviewer-hours saved on this set (an estimate, not measured).`;
+    $("#ov-replay").classList.remove("hide"); } catch(e) {} }
+async function overview(){ replayBox();
   const o = await api("/api/overview"), last = o.pairs[o.pairs.length - 1];
   const card = (n, l, c) => `<div class="stat ${c || ""}"><b>${n}</b><span>${l}</span></div>`;
   $("#ov-stats").innerHTML = card(o.standing_rulings, "Rulings the reviewer has made into rules") + card(o.settled_from_memory, "Documents settled from memory", "memory")

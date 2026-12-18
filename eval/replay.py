@@ -19,7 +19,10 @@ decided as the hand-written answer sheet (truth.csv) says. Where the batch has a
 ruling stands for the whole organisation, except when the checker itself was unsure (low confidence,
 unreadable, a quote it could not find): those are ruled for that one document only.
 
-Every automatic settlement is compared with the answer sheet, as in run_before_after.py. A settlement is also
+Every automatic settlement is compared with the answer sheet, as in run_before_after.py. A wrong settlement is
+then undone by the reviewer with a reason, and the ruling it came from is reconfirmed for the cases it does fit
+(not in the "naive" mode). This assumes every wrong settlement is caught, which is optimistic; it is there to
+measure whether the system repeats a mistake it has been told about. A settlement is also
 checked against time: the ruling it cites must have been made before the batch was checked.
 
 Writes eval/replay_results.json and eval/replay_curve.svg.
@@ -38,8 +41,9 @@ import review  # noqa: E402
 import store  # noqa: E402
 
 STREAMS = [
-    ("Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
-     ["batch1", "batch2", "batch3", "batch4", "regional_a", "regional_b", "scanned_batch3"]),
+    ("Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
+     ["batch1", "batch2", "batch3", "batch4", "hard_a", "hard_b", "regional_a", "regional_b",
+      "scanned_batch3"]),
     ("Fictional company: supplier onboarding", ["vendor_a", "vendor_b"]),
     ("Real public photographs", ["real_photos_a", "real_photos_b"]),
     ("Real evidence files published by colleges (private)", ["real_public_a", "real_public_b"]),
@@ -95,7 +99,7 @@ def play(mode: str) -> dict:
     review.reset()
     review.BACKEND = "table" if mode == "off" else mode   # memory off never consults, so it makes no calls
     out = {"mode": mode, "steps": [], "repeat_defects": 0, "repeat_settled": 0, "first_seen": 0,
-           "rulings": 0, "rulings_not_in_memory": 0, "later_ruling_cited": 0, "wrong": []}
+           "rulings": 0, "rulings_not_in_memory": 0, "later_ruling_cited": 0, "wrong": [], "caught": []}
     for title, batches in STREAMS:
         if not (ROOT / "data" / batches[0]).exists():
             continue
@@ -125,6 +129,18 @@ def play(mode: str) -> dict:
             if mode == "off":
                 continue   # with memory off nothing is learned, so the reviewer's rulings change nothing
             decide = ruler(b)
+            if mode != "naive" and s["wrong_settle_files"]:
+                # The reviewer catches a wrong automatic settlement, undoes it with a reason, and keeps the
+                # original ruling for the cases it does fit (reconfirms it). This assumes every wrong settlement
+                # is caught, which is optimistic. A lookup table can only switch the ruling back on; Hindsight
+                # also holds the mistake and its reason.
+                for i in s["items"]:
+                    if i["route"] == "memory" and i["file"] in s["wrong_settle_files"]:
+                        d = decide(i)
+                        review.undo(i["id"], d[1] if d else "This ruling did not fit this document.")
+                        review.reconfirm(i["cited_ruling"])
+                        out["caught"].append(f"{b}/{i['file']}")
+                s = review.summary(run_id)
             for i in s["items"]:
                 if i["route"] != "review" or i["decision"]:
                     continue
@@ -215,6 +231,8 @@ def main() -> None:
               f"later ruling cited={r['later_ruling_cited']}, rulings not stored={r['rulings_not_in_memory']}")
         if r["wrong"]:
             print("  wrong:", ", ".join(r["wrong"]))
+        if r["caught"]:
+            print("  caught and undone by the reviewer:", ", ".join(r["caught"]))
     review.BACKEND = "hindsight"
     meta = {"finished": time.strftime("%Y-%m-%d %H:%M:%S"), "modes": modes}
     (ROOT / "eval" / "replay_results.json").write_text(json.dumps({"meta": meta, **results}, indent=2), "utf-8")

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "finished": "2026-12-18 20:23:08",
+    "finished": "2026-12-18 21:25:14",
     "modes": [
       "off",
       "naive",
@@ -12,7 +12,7 @@
     "mode": "off",
     "steps": [
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "batch1",
         "documents": 10,
         "reviewer": 3,
@@ -21,7 +21,7 @@
         "checked": 0
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "batch2",
         "documents": 10,
         "reviewer": 6,
@@ -30,7 +30,7 @@
         "checked": 0
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "batch3",
         "documents": 9,
         "reviewer": 6,
@@ -39,7 +39,7 @@
         "checked": 0
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "batch4",
         "documents": 8,
         "reviewer": 4,
@@ -48,7 +48,25 @@
         "checked": 0
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
+        "batch": "hard_a",
+        "documents": 7,
+        "reviewer": 4,
+        "settled_from_memory": 0,
+        "wrong": 0,
+        "checked": 0
+      },
+      {
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
+        "batch": "hard_b",
+        "documents": 7,
+        "reviewer": 5,
+        "settled_from_memory": 0,
+        "wrong": 0,
+        "checked": 0
+      },
+      {
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "regional_a",
         "documents": 2,
         "reviewer": 1,
@@ -57,7 +75,7 @@
         "checked": 0
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "regional_b",
         "documents": 3,
         "reviewer": 3,
@@ -66,7 +84,7 @@
         "checked": 0
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "scanned_batch3",
         "documents": 9,
         "reviewer": 8,
@@ -96,7 +114,7 @@
         "stream": "Real public photographs",
         "batch": "real_photos_a",
         "documents": 8,
-        "reviewer": 7,
+        "reviewer": 5,
         "settled_from_memory": 0,
         "wrong": 0,
         "checked": 0
@@ -105,7 +123,7 @@
         "stream": "Real public photographs",
         "batch": "real_photos_b",
         "documents": 16,
-        "reviewer": 8,
+        "reviewer": 7,
         "settled_from_memory": 0,
         "wrong": 0,
         "checked": 0
@@ -131,14 +149,15 @@
     ],
     "repeat_defects": 0,
     "repeat_settled": 0,
-    "first_seen": 57,
+    "first_seen": 63,
     "rulings": 0,
     "rulings_not_in_memory": 0,
     "later_ruling_cited": 0,
     "wrong": [],
+    "caught": [],
     "totals": {
-      "documents": 98,
-      "reviewer": 57,
+      "documents": 112,
+      "reviewer": 63,
       "settled_from_memory": 0,
       "wrong": 0,
       "checked": 0
@@ -148,7 +167,7 @@
     "mode": "naive",
     "steps": [
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "batch1",
         "documents": 10,
         "reviewer": 3,
@@ -157,7 +176,7 @@
         "checked": 0
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "batch2",
         "documents": 10,
         "reviewer": 1,
@@ -166,7 +185,7 @@
         "checked": 5
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "batch3",
         "documents": 9,
         "reviewer": 0,
@@ -175,7 +194,7 @@
         "checked": 6
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "batch4",
         "documents": 8,
         "reviewer": 0,
@@ -184,7 +203,25 @@
         "checked": 4
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
+        "batch": "hard_a",
+        "documents": 7,
+        "reviewer": 0,
+        "settled_from_memory": 4,
+        "wrong": 3,
+        "checked": 4
+      },
+      {
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
+        "batch": "hard_b",
+        "documents": 7,
+        "reviewer": 0,
+        "settled_from_memory": 5,
+        "wrong": 2,
+        "checked": 5
+      },
+      {
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "regional_a",
         "documents": 2,
         "reviewer": 1,
@@ -193,7 +230,7 @@
         "checked": 0
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "regional_b",
         "documents": 3,
         "reviewer": 0,
@@ -202,7 +239,7 @@
         "checked": 3
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "scanned_batch3",
         "documents": 9,
         "reviewer": 1,
@@ -232,7 +269,7 @@
         "stream": "Real public photographs",
         "batch": "real_photos_a",
         "documents": 8,
-        "reviewer": 7,
+        "reviewer": 5,
         "settled_from_memory": 0,
         "wrong": 0,
         "checked": 0
@@ -242,9 +279,9 @@
         "batch": "real_photos_b",
         "documents": 16,
         "reviewer": 0,
-        "settled_from_memory": 8,
+        "settled_from_memory": 7,
         "wrong": 1,
-        "checked": 8
+        "checked": 7
       },
       {
         "stream": "Real evidence files published by colleges (private)",
@@ -265,10 +302,10 @@
         "checked": 2
       }
     ],
-    "repeat_defects": 38,
-    "repeat_settled": 38,
-    "first_seen": 19,
-    "rulings": 19,
+    "repeat_defects": 46,
+    "repeat_settled": 46,
+    "first_seen": 17,
+    "rulings": 17,
     "rulings_not_in_memory": 0,
     "later_ruling_cited": 0,
     "wrong": [
@@ -277,6 +314,11 @@
       "batch3/c05_water_filter_seal_pending.pdf",
       "batch4/d06_excel_course_e_office.pdf",
       "batch4/d08_proposed_language_lab.pdf",
+      "hard_a/e03_survey_camp_portal_authenticated.pdf",
+      "hard_a/e04_rainwater_pits_upload_later.pdf",
+      "hard_a/e06_eye_camp_four_walk_ins.pdf",
+      "hard_b/f03_yoga_week_two_shopkeepers.pdf",
+      "hard_b/f04_solar_lights_digilocker.pdf",
       "regional_b/g04_hindi_with_translation.pdf",
       "scanned_batch3/c01_tractor_repair_camp_scan.jpg",
       "scanned_batch3/c02_cycle_repair_school_scan.jpg",
@@ -284,19 +326,20 @@
       "vendor_b/w04_pioneer_cables_esigned.pdf",
       "real_photos_b/b04_n_s_s_symbol.png"
     ],
+    "caught": [],
     "totals": {
-      "documents": 98,
-      "reviewer": 19,
-      "settled_from_memory": 38,
-      "wrong": 11,
-      "checked": 38
+      "documents": 112,
+      "reviewer": 17,
+      "settled_from_memory": 46,
+      "wrong": 16,
+      "checked": 46
     }
   },
   "table": {
     "mode": "table",
     "steps": [
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "batch1",
         "documents": 10,
         "reviewer": 3,
@@ -305,7 +348,7 @@
         "checked": 0
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "batch2",
         "documents": 10,
         "reviewer": 2,
@@ -314,7 +357,7 @@
         "checked": 4
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "batch3",
         "documents": 9,
         "reviewer": 2,
@@ -323,7 +366,7 @@
         "checked": 4
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "batch4",
         "documents": 8,
         "reviewer": 2,
@@ -332,7 +375,25 @@
         "checked": 2
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
+        "batch": "hard_a",
+        "documents": 7,
+        "reviewer": 2,
+        "settled_from_memory": 2,
+        "wrong": 1,
+        "checked": 2
+      },
+      {
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
+        "batch": "hard_b",
+        "documents": 7,
+        "reviewer": 4,
+        "settled_from_memory": 1,
+        "wrong": 0,
+        "checked": 1
+      },
+      {
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "regional_a",
         "documents": 2,
         "reviewer": 1,
@@ -341,7 +402,7 @@
         "checked": 0
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "regional_b",
         "documents": 3,
         "reviewer": 1,
@@ -350,13 +411,13 @@
         "checked": 2
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "scanned_batch3",
         "documents": 9,
-        "reviewer": 6,
-        "settled_from_memory": 2,
+        "reviewer": 7,
+        "settled_from_memory": 1,
         "wrong": 0,
-        "checked": 2
+        "checked": 1
       },
       {
         "stream": "Fictional company: supplier onboarding",
@@ -380,7 +441,7 @@
         "stream": "Real public photographs",
         "batch": "real_photos_a",
         "documents": 8,
-        "reviewer": 7,
+        "reviewer": 5,
         "settled_from_memory": 0,
         "wrong": 0,
         "checked": 0
@@ -390,9 +451,9 @@
         "batch": "real_photos_b",
         "documents": 16,
         "reviewer": 0,
-        "settled_from_memory": 8,
+        "settled_from_memory": 7,
         "wrong": 1,
-        "checked": 8
+        "checked": 7
       },
       {
         "stream": "Real evidence files published by colleges (private)",
@@ -413,28 +474,33 @@
         "checked": 2
       }
     ],
-    "repeat_defects": 38,
-    "repeat_settled": 26,
-    "first_seen": 19,
-    "rulings": 31,
+    "repeat_defects": 46,
+    "repeat_settled": 27,
+    "first_seen": 17,
+    "rulings": 38,
     "rulings_not_in_memory": 0,
     "later_ruling_cited": 0,
     "wrong": [
+      "hard_a/e06_eye_camp_four_walk_ins.pdf",
+      "real_photos_b/b04_n_s_s_symbol.png"
+    ],
+    "caught": [
+      "hard_a/e06_eye_camp_four_walk_ins.pdf",
       "real_photos_b/b04_n_s_s_symbol.png"
     ],
     "totals": {
-      "documents": 98,
-      "reviewer": 31,
-      "settled_from_memory": 26,
-      "wrong": 1,
-      "checked": 26
+      "documents": 112,
+      "reviewer": 36,
+      "settled_from_memory": 27,
+      "wrong": 2,
+      "checked": 27
     }
   },
   "hindsight": {
     "mode": "hindsight",
     "steps": [
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "batch1",
         "documents": 10,
         "reviewer": 3,
@@ -443,7 +509,7 @@
         "checked": 0
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "batch2",
         "documents": 10,
         "reviewer": 2,
@@ -452,7 +518,7 @@
         "checked": 4
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "batch3",
         "documents": 9,
         "reviewer": 1,
@@ -461,7 +527,7 @@
         "checked": 5
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "batch4",
         "documents": 8,
         "reviewer": 1,
@@ -470,7 +536,25 @@
         "checked": 3
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
+        "batch": "hard_a",
+        "documents": 7,
+        "reviewer": 1,
+        "settled_from_memory": 3,
+        "wrong": 1,
+        "checked": 3
+      },
+      {
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
+        "batch": "hard_b",
+        "documents": 7,
+        "reviewer": 1,
+        "settled_from_memory": 4,
+        "wrong": 0,
+        "checked": 4
+      },
+      {
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "regional_a",
         "documents": 2,
         "reviewer": 1,
@@ -479,7 +563,7 @@
         "checked": 0
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "regional_b",
         "documents": 3,
         "reviewer": 1,
@@ -488,13 +572,13 @@
         "checked": 2
       },
       {
-        "stream": "Fictional college: four departments, two metrics, Hindi and Telugu, then scanned copies",
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "scanned_batch3",
         "documents": 9,
-        "reviewer": 6,
-        "settled_from_memory": 2,
+        "reviewer": 7,
+        "settled_from_memory": 1,
         "wrong": 0,
-        "checked": 2
+        "checked": 1
       },
       {
         "stream": "Fictional company: supplier onboarding",
@@ -518,7 +602,7 @@
         "stream": "Real public photographs",
         "batch": "real_photos_a",
         "documents": 8,
-        "reviewer": 7,
+        "reviewer": 5,
         "settled_from_memory": 0,
         "wrong": 0,
         "checked": 0
@@ -528,9 +612,9 @@
         "batch": "real_photos_b",
         "documents": 16,
         "reviewer": 0,
-        "settled_from_memory": 8,
+        "settled_from_memory": 7,
         "wrong": 1,
-        "checked": 8
+        "checked": 7
       },
       {
         "stream": "Real evidence files published by colleges (private)",
@@ -551,21 +635,26 @@
         "checked": 2
       }
     ],
-    "repeat_defects": 38,
-    "repeat_settled": 28,
-    "first_seen": 19,
-    "rulings": 29,
+    "repeat_defects": 46,
+    "repeat_settled": 33,
+    "first_seen": 17,
+    "rulings": 32,
     "rulings_not_in_memory": 0,
     "later_ruling_cited": 0,
     "wrong": [
+      "hard_a/e06_eye_camp_four_walk_ins.pdf",
+      "real_photos_b/b04_n_s_s_symbol.png"
+    ],
+    "caught": [
+      "hard_a/e06_eye_camp_four_walk_ins.pdf",
       "real_photos_b/b04_n_s_s_symbol.png"
     ],
     "totals": {
-      "documents": 98,
-      "reviewer": 29,
-      "settled_from_memory": 28,
-      "wrong": 1,
-      "checked": 28
+      "documents": 112,
+      "reviewer": 30,
+      "settled_from_memory": 33,
+      "wrong": 2,
+      "checked": 33
     }
   }
 }
