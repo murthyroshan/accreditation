@@ -57,7 +57,9 @@ def init() -> None:
     with _lock, db() as con:
         con.executescript(SCHEMA)
         # columns added after the first release, for databases made before them
-        for table, col in (("items", "judgement"), ("items", "page_text"), ("rulings", "source_text")):
+        for table, col in (("items", "judgement"), ("items", "page_text"), ("rulings", "source_text"),
+                           ("items", "resubmission"), ("items", "activity_date"), ("items", "img_hash"),
+                           ("items", "double_claim")):
             if col not in {r[1] for r in con.execute(f"PRAGMA table_info({table})")}:
                 con.execute(f"ALTER TABLE {table} ADD COLUMN {col} TEXT DEFAULT ''")
         con.commit()

@@ -1,51 +1,78 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 360" font-family="Segoe UI,Arial" font-size="11">
 <rect width="820" height="360" fill="#fffdf8"/>
-<text x="52" y="16" font-size="13" fill="#131926">Documents sent to the reviewer so far, 15 submission cycles, 112 documents</text>
+<text x="52" y="16" font-size="13" fill="#131926">Documents sent to the reviewer so far, 21 submission cycles, 202 documents</text>
 <line x1="52" x2="750" y1="242.0" y2="242.0" stroke="#e0d9c8"/><text x="44" y="246.0" text-anchor="end" fill="#6d7180">0</text>
-<line x1="52" x2="750" y1="209.0" y2="209.0" stroke="#e0d9c8"/><text x="44" y="213.0" text-anchor="end" fill="#6d7180">10</text>
-<line x1="52" x2="750" y1="176.0" y2="176.0" stroke="#e0d9c8"/><text x="44" y="180.0" text-anchor="end" fill="#6d7180">20</text>
-<line x1="52" x2="750" y1="143.0" y2="143.0" stroke="#e0d9c8"/><text x="44" y="147.0" text-anchor="end" fill="#6d7180">30</text>
-<line x1="52" x2="750" y1="109.9" y2="109.9" stroke="#e0d9c8"/><text x="44" y="113.9" text-anchor="end" fill="#6d7180">40</text>
-<line x1="52" x2="750" y1="76.9" y2="76.9" stroke="#e0d9c8"/><text x="44" y="80.9" text-anchor="end" fill="#6d7180">50</text>
-<line x1="52" x2="750" y1="43.9" y2="43.9" stroke="#e0d9c8"/><text x="44" y="47.9" text-anchor="end" fill="#6d7180">60</text>
+<line x1="52" x2="750" y1="224.1" y2="224.1" stroke="#e0d9c8"/><text x="44" y="228.1" text-anchor="end" fill="#6d7180">10</text>
+<line x1="52" x2="750" y1="206.1" y2="206.1" stroke="#e0d9c8"/><text x="44" y="210.1" text-anchor="end" fill="#6d7180">20</text>
+<line x1="52" x2="750" y1="188.2" y2="188.2" stroke="#e0d9c8"/><text x="44" y="192.2" text-anchor="end" fill="#6d7180">30</text>
+<line x1="52" x2="750" y1="170.3" y2="170.3" stroke="#e0d9c8"/><text x="44" y="174.3" text-anchor="end" fill="#6d7180">40</text>
+<line x1="52" x2="750" y1="152.3" y2="152.3" stroke="#e0d9c8"/><text x="44" y="156.3" text-anchor="end" fill="#6d7180">50</text>
+<line x1="52" x2="750" y1="134.4" y2="134.4" stroke="#e0d9c8"/><text x="44" y="138.4" text-anchor="end" fill="#6d7180">60</text>
+<line x1="52" x2="750" y1="116.5" y2="116.5" stroke="#e0d9c8"/><text x="44" y="120.5" text-anchor="end" fill="#6d7180">70</text>
+<line x1="52" x2="750" y1="98.6" y2="98.6" stroke="#e0d9c8"/><text x="44" y="102.6" text-anchor="end" fill="#6d7180">80</text>
+<line x1="52" x2="750" y1="80.6" y2="80.6" stroke="#e0d9c8"/><text x="44" y="84.6" text-anchor="end" fill="#6d7180">90</text>
+<line x1="52" x2="750" y1="62.7" y2="62.7" stroke="#e0d9c8"/><text x="44" y="66.7" text-anchor="end" fill="#6d7180">100</text>
+<line x1="52" x2="750" y1="44.8" y2="44.8" stroke="#e0d9c8"/><text x="44" y="48.8" text-anchor="end" fill="#6d7180">110</text>
 <text transform="translate(48.0,254) rotate(40)" fill="#6d7180">batch1</text>
-<text transform="translate(97.9,254) rotate(40)" fill="#6d7180">batch2</text>
-<text transform="translate(147.7,254) rotate(40)" fill="#6d7180">batch3</text>
-<text transform="translate(197.6,254) rotate(40)" fill="#6d7180">batch4</text>
-<text transform="translate(247.4,254) rotate(40)" fill="#6d7180">hard_a</text>
-<text transform="translate(297.3,254) rotate(40)" fill="#6d7180">hard_b</text>
-<text transform="translate(347.1,254) rotate(40)" fill="#6d7180">regional_a</text>
-<text transform="translate(397.0,254) rotate(40)" fill="#6d7180">regional_b</text>
-<text transform="translate(446.9,254) rotate(40)" fill="#6d7180">scanned_batch3</text>
-<line x1="475.8" x2="475.8" y1="34" y2="242" stroke="#cfc6b0" stroke-dasharray="3 3"/>
-<text transform="translate(496.7,254) rotate(40)" fill="#6d7180">vendor_a</text>
-<text transform="translate(546.6,254) rotate(40)" fill="#6d7180">vendor_b</text>
-<line x1="575.5" x2="575.5" y1="34" y2="242" stroke="#cfc6b0" stroke-dasharray="3 3"/>
-<text transform="translate(596.4,254) rotate(40)" fill="#6d7180">real_photos_a</text>
-<text transform="translate(646.3,254) rotate(40)" fill="#6d7180">real_photos_b</text>
-<line x1="675.2" x2="675.2" y1="34" y2="242" stroke="#cfc6b0" stroke-dasharray="3 3"/>
-<text transform="translate(696.1,254) rotate(40)" fill="#6d7180">real_public_a</text>
-<text transform="translate(746.0,254) rotate(40)" fill="#6d7180">real_public_b</text>
-<polyline points="52.0,232.1 101.9,212.3 151.7,192.5 201.6,179.3 251.4,166.1 301.3,149.6 351.1,146.3 401.0,136.3 450.9,109.9 500.7,103.3 550.6,93.4 600.4,76.9 650.3,53.8 700.1,40.6 750.0,34.0" fill="none" stroke="#a86408" stroke-width="2.4"/>
-<polyline points="52.0,232.1 101.9,228.8 151.7,228.8 201.6,228.8 251.4,228.8 301.3,228.8 351.1,225.5 401.0,225.5 450.9,222.2 500.7,215.6 550.6,215.6 600.4,199.1 650.3,199.1 700.1,185.9 750.0,185.9" fill="none" stroke="#9aa0ad" stroke-width="2.4" stroke-dasharray="5 4"/>
-<circle cx="101.9" cy="228.8" r="5" fill="#c23f28" stroke="#fff"/>
-<circle cx="151.7" cy="228.8" r="5" fill="#c23f28" stroke="#fff"/>
-<circle cx="201.6" cy="228.8" r="5" fill="#c23f28" stroke="#fff"/>
-<circle cx="251.4" cy="228.8" r="5" fill="#c23f28" stroke="#fff"/>
-<circle cx="301.3" cy="228.8" r="5" fill="#c23f28" stroke="#fff"/>
-<circle cx="401.0" cy="225.5" r="5" fill="#c23f28" stroke="#fff"/>
-<circle cx="450.9" cy="222.2" r="5" fill="#c23f28" stroke="#fff"/>
-<circle cx="550.6" cy="215.6" r="5" fill="#c23f28" stroke="#fff"/>
-<circle cx="650.3" cy="199.1" r="5" fill="#c23f28" stroke="#fff"/>
-<polyline points="52.0,232.1 101.9,225.5 151.7,218.9 201.6,212.3 251.4,205.7 301.3,192.5 351.1,189.2 401.0,185.9 450.9,162.8 500.7,156.2 550.6,152.9 600.4,136.3 650.3,136.3 700.1,123.1 750.0,123.1" fill="none" stroke="#2a3345" stroke-width="2.4"/>
-<circle cx="251.4" cy="205.7" r="5" fill="#c23f28" stroke="#fff"/>
-<circle cx="650.3" cy="136.3" r="5" fill="#c23f28" stroke="#fff"/>
-<polyline points="52.0,232.1 101.9,225.5 151.7,222.2 201.6,218.9 251.4,215.6 301.3,212.3 351.1,209.0 401.0,205.7 450.9,182.6 500.7,176.0 550.6,172.7 600.4,156.2 650.3,156.2 700.1,143.0 750.0,143.0" fill="none" stroke="#4b3fc4" stroke-width="2.4"/>
-<circle cx="251.4" cy="215.6" r="5" fill="#c23f28" stroke="#fff"/>
-<circle cx="650.3" cy="156.2" r="5" fill="#c23f28" stroke="#fff"/>
-<rect x="52" y="321" width="14" height="4" fill="#a86408"/><text x="72" y="326" fill="#131926">Memory off: 63 to the reviewer, nothing settled</text>
-<rect x="432" y="321" width="14" height="4" fill="#9aa0ad"/><text x="452" y="326" fill="#131926">Lookup table, no checks: 17 to the reviewer, 16 wrong of 46 settled</text>
-<rect x="52" y="339" width="14" height="4" fill="#2a3345"/><text x="72" y="344" fill="#131926">Lookup table, same checks: 36 to the reviewer, 2 wrong of 27 settled</text>
-<rect x="432" y="339" width="14" height="4" fill="#4b3fc4"/><text x="452" y="344" fill="#131926">Hindsight (the product): 30 to the reviewer, 2 wrong of 33 settled</text>
+<text transform="translate(82.9,254) rotate(40)" fill="#6d7180">batch2</text>
+<text transform="translate(117.8,254) rotate(40)" fill="#6d7180">batch3</text>
+<text transform="translate(152.7,254) rotate(40)" fill="#6d7180">batch4</text>
+<text transform="translate(187.6,254) rotate(40)" fill="#6d7180">hard_a</text>
+<text transform="translate(222.5,254) rotate(40)" fill="#6d7180">hard_b</text>
+<text transform="translate(257.4,254) rotate(40)" fill="#6d7180">attack</text>
+<text transform="translate(292.3,254) rotate(40)" fill="#6d7180">regional_a</text>
+<text transform="translate(327.2,254) rotate(40)" fill="#6d7180">regional_b</text>
+<text transform="translate(362.1,254) rotate(40)" fill="#6d7180">scanned_batch3</text>
+<line x1="383.6" x2="383.6" y1="34" y2="242" stroke="#cfc6b0" stroke-dasharray="3 3"/>
+<text transform="translate(397.0,254) rotate(40)" fill="#6d7180">vendor_a</text>
+<text transform="translate(431.9,254) rotate(40)" fill="#6d7180">vendor_b</text>
+<line x1="453.3" x2="453.3" y1="34" y2="242" stroke="#cfc6b0" stroke-dasharray="3 3"/>
+<text transform="translate(466.8,254) rotate(40)" fill="#6d7180">real_photos_a</text>
+<text transform="translate(501.7,254) rotate(40)" fill="#6d7180">real_photos_b</text>
+<text transform="translate(536.6,254) rotate(40)" fill="#6d7180">real_photos_c</text>
+<text transform="translate(571.5,254) rotate(40)" fill="#6d7180">real_photos_d</text>
+<line x1="592.9" x2="592.9" y1="34" y2="242" stroke="#cfc6b0" stroke-dasharray="3 3"/>
+<text transform="translate(606.4,254) rotate(40)" fill="#6d7180">real_public_a</text>
+<text transform="translate(641.3,254) rotate(40)" fill="#6d7180">real_public_b</text>
+<text transform="translate(676.2,254) rotate(40)" fill="#6d7180">real_public_c</text>
+<text transform="translate(711.1,254) rotate(40)" fill="#6d7180">real_public_d</text>
+<line x1="732.5" x2="732.5" y1="34" y2="242" stroke="#cfc6b0" stroke-dasharray="3 3"/>
+<text transform="translate(746.0,254) rotate(40)" fill="#6d7180">real_own_513</text>
+<polyline points="52.0,236.6 86.9,225.9 121.8,215.1 156.7,207.9 191.6,200.8 226.5,191.8 261.4,184.6 296.3,182.8 331.2,177.4 366.1,163.1 401.0,159.5 435.9,154.1 470.8,145.2 505.7,132.6 540.6,112.9 575.5,93.2 610.4,86.0 645.3,82.4 680.2,62.7 715.1,41.2 750.0,34.0" fill="none" stroke="#a86408" stroke-width="2.4"/>
+<polyline points="52.0,236.6 86.9,234.8 121.8,234.8 156.7,234.8 191.6,234.8 226.5,234.8 261.4,234.8 296.3,233.0 331.2,233.0 366.1,231.2 401.0,227.7 435.9,227.7 470.8,218.7 505.7,218.7 540.6,218.7 575.5,218.7 610.4,211.5 645.3,211.5 680.2,207.9 715.1,206.1 750.0,199.0" fill="none" stroke="#9aa0ad" stroke-width="2.4" stroke-dasharray="5 4"/>
+<circle cx="86.9" cy="234.8" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="121.8" cy="234.8" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="156.7" cy="234.8" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="191.6" cy="234.8" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="226.5" cy="234.8" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="261.4" cy="234.8" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="331.2" cy="233.0" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="366.1" cy="231.2" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="435.9" cy="227.7" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="505.7" cy="218.7" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="540.6" cy="218.7" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="575.5" cy="218.7" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="680.2" cy="207.9" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="715.1" cy="206.1" r="5" fill="#c23f28" stroke="#fff"/>
+<polyline points="52.0,236.6 86.9,233.0 121.8,229.4 156.7,225.9 191.6,222.3 226.5,215.1 261.4,215.1 296.3,213.3 331.2,211.5 366.1,199.0 401.0,195.4 435.9,193.6 470.8,184.6 505.7,184.6 540.6,184.6 575.5,184.6 610.4,177.4 645.3,177.4 680.2,173.9 715.1,172.1 750.0,164.9" fill="none" stroke="#2a3345" stroke-width="2.4"/>
+<circle cx="191.6" cy="222.3" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="261.4" cy="215.1" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="505.7" cy="184.6" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="540.6" cy="184.6" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="575.5" cy="184.6" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="680.2" cy="173.9" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="715.1" cy="172.1" r="5" fill="#c23f28" stroke="#fff"/>
+<polyline points="52.0,236.6 86.9,233.0 121.8,231.2 156.7,229.4 191.6,225.9 226.5,224.1 261.4,222.3 296.3,220.5 331.2,218.7 366.1,207.9 401.0,204.3 435.9,202.6 470.8,193.6 505.7,193.6 540.6,193.6 575.5,191.8 610.4,184.6 645.3,184.6 680.2,181.0 715.1,177.4 750.0,170.3" fill="none" stroke="#4b3fc4" stroke-width="2.4"/>
+<circle cx="191.6" cy="225.9" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="366.1" cy="207.9" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="505.7" cy="193.6" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="540.6" cy="193.6" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="575.5" cy="191.8" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="680.2" cy="181.0" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="715.1" cy="177.4" r="5" fill="#c23f28" stroke="#fff"/>
+<rect x="52" y="321" width="14" height="4" fill="#a86408"/><text x="72" y="326" fill="#131926">Memory off: 116 to the reviewer, nothing settled</text>
+<rect x="432" y="321" width="14" height="4" fill="#9aa0ad"/><text x="452" y="326" fill="#131926">Lookup table, no checks: 24 to the reviewer, 38 wrong of 92 settled</text>
+<rect x="52" y="339" width="14" height="4" fill="#2a3345"/><text x="72" y="344" fill="#131926">Lookup table, same checks: 43 to the reviewer, 24 wrong of 73 settled</text>
+<rect x="432" y="339" width="14" height="4" fill="#4b3fc4"/><text x="452" y="344" fill="#131926">Hindsight (the product): 40 to the reviewer, 22 wrong of 76 settled</text>
 <circle cx="630" cy="309" r="5" fill="#c23f28"/><text x="640" y="313" fill="#6d7180">a cycle with a wrong settlement</text>
 </svg>

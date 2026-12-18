@@ -810,3 +810,68 @@ def test_look_back_skips_later_documents_and_ones_that_explain_themselves():
     lb = review.lookback(rid)
     ids = [d["item_id"] for d in lb["waiting"] + lb["decided_other_way"]]
     assert explained not in ids and later not in ids
+
+
+# ---- fix and resubmit ----
+def test_a_corrected_document_is_recognised_as_a_resubmission_and_marked_fixed():
+    old = add_item(title="Free eye check-up camp for residents of Peerzadiguda", decision="reject", batch="batch1")
+    store.x("UPDATE items SET sha='old', decision_reason='Unsigned.', cited_ruling='R-001' WHERE id=?", (old,))
+    later = store.q("SELECT MAX(id) m FROM runs")[0]["m"] + 1
+    rs = review.resubmission_of("Free Eye Check-up Camp for residents of Peerzadiguda", "new", INST, later)
+    assert rs and rs["item_id"] == old and rs["defect_class"] == "missing_endorsement" and rs["ruling"] == "R-001"
+    assert review.resubmission_of("Free eye check-up camp for residents of Peerzadiguda", "old", INST, later) is None
+    assert review.resubmission_of("Tree plantation at the lake bund", "new", INST, later) is None
+    assert review.resubmission_of("Free eye check-up camp for residents of Peerzadiguda", "new", OTHER, later) is None
+
+
+# ---- a document with more than one defect ----
+def test_every_defect_the_checker_saw_is_kept_and_such_a_document_goes_to_a_person():
+    g = {"document_type": "report", "beneficiaries": "own_students_or_staff", "matches_metric": False,
+         "activity_status": "proposed", "seal_or_signature_present": False, "activity_date": ""}
+    others = review.other_defects("proposal_not_conducted", g, {"beneficiary_rule": "community"}, "")
+    assert others == ["not_for_community", "missing_endorsement", "missing_date"]
+    rule(defect="proposal_not_conducted")
+    out = review.consult({**doc("proposal_not_conducted"), "other_defects": others}, INST)
+    assert out["route"] == "review" and "more than one defect" in out["note"]
+    # a photograph is not expected to carry a seal or a typed date, and a clean document has no other defects
+    assert review.other_defects("photo_no_date", {"document_type": "photo", "seal_or_signature_present": False}, {}, "") == []
+    assert review.other_defects(None, g, {"beneficiary_rule": "community"}, "") == []
+
+
+# ---- double claims ----
+def _claim(title, date_, batch, sha="s", img="", department="Dept"):
+    item = add_item(title=title, batch=batch, department=department)
+    store.x("UPDATE items SET activity_date=?, sha=?, img_hash=? WHERE id=?", (date_, sha, img, item))
+    return item
+
+
+def test_the_same_activity_reworded_on_the_same_date_is_a_double_claim():
+    first = _claim("Anaemia screening camp at Ghatkesar Gram Panchayat Bhavan", "2023-08-05", "batch1", sha="a")
+    run = store.q("SELECT MAX(id) m FROM runs")[0]["m"] + 1
+    item = {"title": "Health screening at Ghatkesar Gram Panchayat Bhavan for anaemia", "activity_date": "2023-08-06",
+            "sha": "b", "img_hash": ""}
+    dc = review.claimed_before(item, INST, run, "double")
+    assert dc and dc["item_id"] == first and dc["how"] == "the same activity on nearly the same date"
+    assert review.claimed_before({**item, "activity_date": "2023-11-20"}, INST, run, "double") is None   # weeks apart
+    assert review.claimed_before({**item, "activity_date": ""}, INST, run, "double") is None             # no date
+
+
+def test_a_reused_photograph_and_an_identical_file_are_double_claims():
+    _claim("Blood donation camp at Malkajgiri", "2024-02-10", "batch2", sha="x", img="bca494b5a4a5b9f0")
+    run = store.q("SELECT MAX(id) m FROM runs")[0]["m"] + 1
+    photo = {"title": "Health awareness drive", "activity_date": "2024-03-22", "sha": "y", "img_hash": "bca494b5a4a5b9f1"}
+    assert review.claimed_before(photo, INST, run, "double")["how"] == "the same photograph"
+    assert review.claimed_before({**photo, "img_hash": "0000000000000000"}, INST, run, "double") is None
+    same = {"title": "Anything", "activity_date": "", "sha": "x", "img_hash": ""}
+    assert review.claimed_before(same, INST, run, "double")["how"] == "the same file"
+
+
+def test_a_rescan_of_the_same_batch_is_not_a_double_claim(monkeypatch):
+    monkeypatch.setitem(review.BATCHES, "rescans", {"institution": INST, "department": "D", "kind": "synthetic",
+                                                    "copies_of": "batch3"})
+    _claim("Free tractor servicing camp for farmers of Keesara", "2023-10-09", "batch3", sha="p")
+    run = store.q("SELECT MAX(id) m FROM runs")[0]["m"] + 1
+    item = {"title": "Free tractor servicing camp for farmers of Keesara", "activity_date": "2023-10-09", "sha": "q",
+            "img_hash": ""}
+    assert review.claimed_before(item, INST, run, "rescans") is None
+    assert review.claimed_before(item, INST, run, "batch4") is not None

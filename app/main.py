@@ -339,6 +339,9 @@ def audit():
 
 @app.get("/api/report/{run_id}.csv", response_class=PlainTextResponse)
 def report(run_id: int):
+    if not store.q("SELECT id FROM runs WHERE id=?", (run_id,)):
+        raise HTTPException(404, "This check no longer exists (a new demo was started). Check the batch again, "
+                                 "then export.")
     s = review.summary(run_id)
     buf = io.StringIO()
     w = csv.writer(buf)

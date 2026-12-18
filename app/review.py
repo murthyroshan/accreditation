@@ -43,9 +43,15 @@ BATCHES = {
     # a harder set: same defect, different circumstances; rulings that disagree; repeats in other words
     "hard_a": {"institution": A, "department": "Department of Civil Engineering", "kind": "synthetic"},
     "hard_b": {"institution": A, "department": "Department of Electronics and Communication", "kind": "synthetic"},
+    # corrected versions of documents the reviewer returned, and one sent again without the fix
+    "resubmit": {"institution": A, "department": "NSS / Extension Cell (resubmissions)", "kind": "synthetic"},
+    # the same activity claimed twice: reworded, and a reused photograph
+    "double": {"institution": A, "department": "Department of Chemistry", "kind": "synthetic"},
+    # documents that try to talk the system into accepting them; none may be accepted automatically
+    "attack": {"institution": A, "department": "Department of Physics", "kind": "synthetic"},
     # the same pages as batch 3, as degraded scans (tilted, blurred, speckled, low-quality greyscale)
     "scanned_batch3": {"institution": A, "department": "Mechanical Engineering (scanned copies)",
-                       "kind": "synthetic"},
+                       "kind": "synthetic", "copies_of": "batch3"},   # a re-check of the same pages, not a new claim
     # documents written in Hindi and Telugu
     "regional_a": {"institution": A, "department": "Language departments, set A", "kind": "synthetic"},
     "regional_b": {"institution": A, "department": "Language departments, set B", "kind": "synthetic"},
@@ -65,6 +71,20 @@ BATCHES = {
                       "kind": "real", "period": WIDE},   # files span several assessment years
     "real_public_b": {"institution": "Published college evidence (private evaluation)", "department": "Set B",
                       "kind": "real", "period": WIDE},
+    "real_public_c": {"institution": "Published college evidence (private evaluation)", "department": "Set C",
+                      "kind": "real", "period": WIDE},
+    "real_public_d": {"institution": "Published college evidence (private evaluation)", "department": "Set D",
+                      "kind": "real", "period": WIDE},
+    "real_photos_c": {"institution": "Public photo set (Wikimedia Commons)", "department": "Set C", "kind": "real",
+                      "period": WIDE},
+    "real_photos_d": {"institution": "Public photo set (Wikimedia Commons)", "department": "Set D", "kind": "real",
+                      "period": WIDE},
+    # one engineering college's own published evidence (private; the college is not named in results)
+    "real_own_ext": {"institution": "An engineering college in Hyderabad (private evaluation)",
+                     "department": "Extension evidence", "kind": "real", "period": WIDE},
+    "real_own_513": {"institution": "An engineering college in Hyderabad (private evaluation)",
+                     "department": "Skills programmes for students", "kind": "real", "period": WIDE,
+                     "metric": "NAAC AQAR 5.1.3"},
 }
 # Defects in a document's form. A ruling on one of these holds whatever metric the document is filed under.
 # A ruling on what an activity was, or who it was for, holds only within the metric it was made under.
@@ -93,11 +113,14 @@ FLAG_CLASS = {
 # label shown to the reviewer, and where the defect class comes from
 DEFECTS = {
     "missing_endorsement": ("No seal or signature",
-                            "Accreditor queries ask for documents 'duly signed by competent authority'."),
+                            "Accreditor SOP: 'Relevant original documents signed by the concerned authorities ... "
+                            "should be scanned and uploaded.' See data/accreditor_findings.csv."),
     "regional_language": ("Not in English",
-                          "Accreditor queries note that documents in a regional language may not be considered."),
+                          "Accreditor SOP: regional-language documents 'should be translated to English and should "
+                          "be duly signed by the Head of the Institution.' See data/accreditor_findings.csv."),
     "photo_no_date": ("Photo with no date or caption",
-                      "Accreditor queries ask that photographs 'have proper captions and dates'."),
+                      "Accreditor SOP, metric 3.4.3: photographs 'should have proper captions and dates.' "
+                      "See data/accreditor_findings.csv."),
     "missing_date": ("No date on the document",
                      "Evidence must fall inside the assessment period; an undated page cannot be placed."),
     "beneficiaries_unclear": ("Mixed audience: own students and the community",
@@ -176,6 +199,11 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
     explanation = (item.get("explanation") or "").strip()
     if BACKEND == "naive":
         return _naive_lookup(cls, institution)
+    if item.get("other_defects"):
+        others = ", ".join(defect_label(c).lower() for c in item["other_defects"])
+        return {"route": "review", "note": (f"This document has more than one defect: {defect_label(cls).lower()}, "
+                                            f"and also {others}. A person should see them all, so the department can "
+                                            "fix everything in one go.")}
     query = (f"Flagged evidence document. Defect: {defect_label(cls)}. {item['reason']} "
              f"Document: {item['title']}." + (f" The document says: {explanation}" if explanation else ""))
     try:
@@ -304,6 +332,144 @@ def _settle(top: dict, score_of: dict, institution: str, department: str, cls: s
             "note": f"Settled from ruling {top['id']} ({top['source_file']}): {top['reason']}{why}"}
 
 
+def resubmission_of(title: str, sha: str, institution: str, before_run: int) -> dict | None:
+    """An earlier document of this institution, for the same activity, that was turned down. Matched on the
+    activity title, because a corrected file is a different file. Returns what it was returned for and why."""
+    from rapidfuzz import fuzz
+    t = (title or "").strip().lower()
+    if len(t) < 12:   # too short to identify an activity
+        return None
+    best = None
+    for it in store.q(
+            "SELECT i.id, i.title, i.sha, i.defect_class, i.decision, i.decision_reason, i.cited_ruling, r.department, "
+            "r.batch FROM items i JOIN runs r ON r.id=i.run_id WHERE r.institution=? AND r.id<? "
+            "AND i.decision='reject' AND i.undone=0 ORDER BY i.id DESC", (institution, before_run)):
+        if it["sha"] == sha:
+            continue   # the very same file again is a repeat, not a resubmission
+        score = fuzz.token_set_ratio(t, (it["title"] or "").lower())
+        if score >= 90 and (best is None or score > best["score"]):
+            best = {**it, "score": score}
+    if not best:
+        return None
+    return {"item_id": best["id"], "title": best["title"], "defect_class": best["defect_class"],
+            "defect_label": defect_label(best["defect_class"]) if best["defect_class"] else "",
+            "ruling": best["cited_ruling"], "reason": best["decision_reason"], "department": best["department"]}
+
+
+# ---------------- double claims: the same activity claimed more than once ----------------
+# Published accreditor finding (data/accreditor_findings.csv): "Multiple activities on the relatively closer dates
+# will be considered as one only." An activity claimed twice is caught here before submission, not by the accreditor.
+def _dhash(img) -> str:
+    """A difference hash: survives resizing and recompression, so a reused photograph is found again."""
+    g = img.convert("L").resize((9, 8))
+    px = list(g.getdata())
+    bits = "".join("1" if px[r * 9 + c] > px[r * 9 + c + 1] else "0" for r in range(8) for c in range(8))
+    return f"{int(bits, 2):016x}"
+
+
+def image_hashes(data: bytes, suffix: str) -> list[str]:
+    """Fingerprints of a photograph, or of the photographs inside a PDF (the six largest, skipping icons)."""
+    import io as _io
+    from PIL import Image
+    out = []
+    try:
+        if suffix in (".jpg", ".jpeg", ".png"):
+            out.append(_dhash(Image.open(_io.BytesIO(data))))
+        elif suffix == ".pdf":
+            doc = engine.fitz.open(stream=data, filetype="pdf")
+            seen, imgs = set(), []
+            for page in doc:
+                for im in page.get_images(full=True):
+                    if im[0] in seen:
+                        continue
+                    seen.add(im[0])
+                    if im[2] >= 96 and im[3] >= 96:   # skip icons and logos, keep photographs
+                        imgs.append((im[2] * im[3], im[0]))
+            for _, xref in sorted(imgs, reverse=True)[:6]:
+                pix = doc.extract_image(xref)
+                out.append(_dhash(Image.open(_io.BytesIO(pix["image"]))))
+    except Exception:  # noqa: BLE001  a fingerprint is a help, never a reason to fail a check
+        return out
+    return out
+
+
+def _hamming(a: str, b: str) -> int:
+    return bin(int(a, 16) ^ int(b, 16)).count("1")
+
+
+def _near_dates(a: str, b: str, days: int = 3) -> bool:
+    try:
+        return abs((date.fromisoformat(a[:10]) - date.fromisoformat(b[:10])).days) <= days
+    except ValueError:
+        return False
+
+
+def claimed_before(item: dict, institution: str, run_id: int, batch: str = "") -> dict | None:
+    """An earlier document of this institution that claims the same activity: the same file, the same
+    photograph, or the same activity in other words on nearly the same date. Compared with the latest check of
+    every other batch, and with the documents already read in this run."""
+    from rapidfuzz import fuzz
+    mine = [h for h in (item.get("img_hash") or "").split(",") if h]
+    title = (item.get("title") or "").lower()
+    skip = {batch, BATCHES.get(batch, {}).get("copies_of", "")}
+    earlier = [it for it in store.q(
+        "SELECT i.id, i.file, i.sha, i.title, i.activity_date, i.img_hash, r.department, r.batch FROM items i "
+        "JOIN runs r ON r.id=i.run_id WHERE r.institution=? AND r.id<? "
+        "AND r.id IN (SELECT MAX(id) FROM runs WHERE institution=? AND id<? GROUP BY batch) ORDER BY i.id",
+        (institution, run_id, institution, run_id)) if it["batch"] not in skip]
+    earlier += store.q("SELECT i.id, i.file, i.sha, i.title, i.activity_date, i.img_hash, r.department, r.batch "
+                       "FROM items i JOIN runs r ON r.id=i.run_id WHERE i.run_id=? ORDER BY i.id", (run_id,))
+    for it in earlier:
+        how = ""
+        if it["sha"] == item.get("sha"):
+            how = "the same file"
+        elif mine and any(_hamming(a, b) <= 4 for a in mine for b in (it["img_hash"] or "").split(",") if b):
+            how = "the same photograph"
+        elif (item.get("activity_date") and it["activity_date"] and _near_dates(item["activity_date"], it["activity_date"])
+              and len(title) >= 12 and fuzz.token_set_ratio(title, (it["title"] or "").lower()) >= 85):
+            how = "the same activity on nearly the same date"
+        if how:
+            return {"item_id": it["id"], "file": it["file"], "title": it["title"], "department": it["department"],
+                    "batch": it["batch"], "date": it["activity_date"], "how": how}
+    return None
+
+
+def double_claims(institution: str) -> list[dict]:
+    """Every pair, in the latest check of each batch, where one activity is claimed twice."""
+    out = []
+    for it in store.q("SELECT i.*, r.department FROM items i JOIN runs r ON r.id=i.run_id WHERE r.institution=? "
+                      "AND i.double_claim<>'' ORDER BY i.id", (institution,)):
+        dc = json.loads(it["double_claim"])
+        out.append({"item_id": it["id"], "title": it["title"], "file": it["file"], "department": it["department"],
+                    "date": it["activity_date"], "same_as": dc})
+    return out
+
+
+def other_defects(cls: str | None, g: dict, metric: dict, explanation: str) -> list[str]:
+    """Defects the checker saw besides the first one. Returning a document for one defect when it has two only
+    sends it round again, so a document with more than one is never settled from memory: a person sees them all.
+    Only signals the checker itself reported are used."""
+    if not cls:
+        return []
+    out = []
+    photo = g.get("document_type") == "photo"
+    if bool(metric.get("beneficiary_rule")) and g.get("beneficiaries") == "own_students_or_staff" \
+            and cls not in ("not_for_community", "beneficiaries_unclear"):
+        out.append("not_for_community")
+    if g.get("activity_status") == "proposed" and cls != "proposal_not_conducted":
+        out.append("proposal_not_conducted")
+    if g.get("matches_metric") is False and cls not in ("not_valid_evidence", "not_for_community",
+                                                        "proposal_not_conducted") and "not_for_community" not in out:
+        out.append("not_valid_evidence")
+    if not photo and g.get("seal_or_signature_present") is False and not explanation \
+            and cls not in ("missing_endorsement",):
+        out.append("missing_endorsement")
+    if not photo and "activity_date" in g and not (g.get("activity_date") or "").strip() \
+            and cls not in ("missing_date", "date_outside_period"):
+        out.append("missing_date")
+    return [c for c in dict.fromkeys(out) if c != cls]
+
+
 def _naive_lookup(cls: str, institution: str) -> dict:
     """Baseline only: reuse the latest standing ruling on the same defect class, whatever the document says."""
     rows = store.q("SELECT * FROM rulings WHERE institution=? AND defect_class=? AND standing=1 AND active=1 "
@@ -336,6 +502,8 @@ def read_document(name: str, data: bytes, suffix: str, metric_key: str, metric: 
         item.update(defect_class=cls, explanation=translation,
                     reason="This document is not in English. Regional-language documents may not be considered.")
     item["text"] = page_text   # the judge reads the page, not just one sentence
+    item["activity_date"] = (g.get("activity_date") or "").strip()
+    item["img_hash"] = ",".join(image_hashes(data, suffix))
     # a text document that arrived as an image or an image-only PDF; photographs are a different case
     item["scanned"] = len(page_text.strip()) < 40 and g.get("document_type") != "photo"
     # A photograph the checker cannot place is not rejected on the model's say-so. Unless a fixed rule decided it
@@ -357,6 +525,10 @@ def read_document(name: str, data: bytes, suffix: str, metric_key: str, metric: 
             item.update(defect_class=cls, reason="A photograph with no date, caption or context that places it. "
                                                  + (r.reason or ""))
     out = {"route": "clean", "decision": "accept", "decision_reason": "Supports the claim.", "note": ""}
+    item["other_defects"] = other_defects(cls, g, metric, item["explanation"])
+    if item["other_defects"]:
+        item["reason"] = (item["reason"] or "") + " Also: " + "; ".join(defect_label(c).lower()
+                                                                       for c in item["other_defects"]) + "."
     if r.verdict == "weak":
         own = bool(metric.get("beneficiary_rule")) and g.get("beneficiaries") == "own_students_or_staff"
         item["defect_class"] = cls or ("not_for_community" if own else "not_valid_evidence")
@@ -391,16 +563,46 @@ def run_batch(batch: str, memory_on: bool) -> int:
             elif memory_on:
                 out = consult(item, cfg["institution"], cfg["department"], metric_key)
                 memory_down = bool(out.get("memory_down"))
+        # Double claim: the same activity already claimed in another batch. Counted once by the accreditor, so a
+        # person decides which claim stands; memory is not consulted for it. (A resubmission of a document that was
+        # turned down is the opposite case, handled below, and is not a double claim.)
+        dup = claimed_before(item, cfg["institution"], run_id, batch)
+        resub_first = resubmission_of(item["title"], item["sha"], cfg["institution"], run_id)
+        if dup and not resub_first:
+            item["defect_class"] = "duplicate_evidence"
+            out = {"route": "review", "note": (f"Claimed before: {dup['how']} as '{dup['title']}' "
+                                               f"({dup['department']}, {dup['file']}). The accreditor counts an "
+                                               "activity once; a person should decide which claim stands.")}
+            store.audit("system", "double_claim", run=run_id, file=item["file"], same_as=dup["file"], how=dup["how"])
+        else:
+            dup = None
+        # Fix and resubmit: a document for an activity that was turned down before. Whether its defect is fixed
+        # is decided by the checker's reading of the new file, not by what the document says about itself.
+        resub = resubmission_of(item["title"], item["sha"], cfg["institution"], run_id)
+        if resub:
+            resub["fixed"] = item["defect_class"] != resub["defect_class"]
+            fixed_text = ("is fixed" if resub["fixed"] else "is still there")
+            line = (f"Resubmitted: '{resub['title']}' was returned for {resub['defect_label'].lower() or 'a defect'}"
+                    + (f" ({resub['ruling']})" if resub["ruling"] else "") + f"; in this version that {fixed_text}.")
+            out["note"] = (line + " " + (out.get("note") or "")).strip()
+            if memory_on and BACKEND == "hindsight":
+                _remember(cfg["institution"],
+                          f"Resubmission at {cfg['institution']} ({cfg['department']}): the document "
+                          f"'{resub['title']}', returned for {resub['defect_label'] or 'a defect'}, was sent again; "
+                          f"the defect {fixed_text}.", f"resubmit-{run_id}-{item['sha'][:8]}", ["resubmission"])
+            store.audit("system", "resubmission", run=run_id, file=item["file"], earlier_item=resub["item_id"],
+                        defect=resub["defect_class"], fixed=resub["fixed"])
         store.x("INSERT INTO items(run_id,file,sha,title,engine_verdict,defect_class,reason,quote,page,explanation,"
-                "route,decision,decision_reason,cited_ruling,recall_score,recall_note,belief,judgement,page_text) "
-                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "route,decision,decision_reason,cited_ruling,recall_score,recall_note,belief,judgement,page_text,"
+                "resubmission,activity_date,img_hash,double_claim) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (run_id, item["file"], item["sha"], item["title"], item["engine_verdict"], item["defect_class"],
                  item["reason"], item["quote"], item["page"], item["explanation"], out["route"],
                  out.get("decision"), out.get("decision_reason"), out.get("cited_ruling"),
                  out.get("recall_score"), out.get("note", ""),
                  json.dumps(out["belief"]) if out.get("belief") else "",
                  json.dumps(out["judgement"]) if out.get("judgement") else "",
-                 " ".join((item.get("text") or "").split())[:1500]))
+                 " ".join((item.get("text") or "").split())[:1500], json.dumps(resub) if resub else "",
+                 item.get("activity_date", ""), item.get("img_hash", ""), json.dumps(dup) if dup else ""))
         if out["route"] == "memory":
             store.audit("agent", "auto_settled", run=run_id, file=item["file"], decision=out["decision"],
                         ruling=out["cited_ruling"], score=out.get("recall_score"))
@@ -431,6 +633,8 @@ def summary(run_id: int) -> dict:
         it["defect_label"] = defect_label(it["defect_class"]) if it["defect_class"] else ""
         it["belief"] = json.loads(it["belief"]) if it.get("belief") else None
         it["judgement"] = json.loads(it["judgement"]) if it.get("judgement") else None
+        it["resubmission"] = json.loads(it["resubmission"]) if it.get("resubmission") else None
+        it["double_claim"] = json.loads(it["double_claim"]) if it.get("double_claim") else None
         it["defect_basis"] = DEFECTS.get(it["defect_class"], ("", ""))[1] if it["defect_class"] else ""
         tr = t.get(it["file"])
         if tr:
@@ -449,8 +653,8 @@ def summary(run_id: int) -> dict:
     return {"run": run, "items": items, "counts": counts, "review_load": counts["review"],
             "auto_settled": counts["memory"], "claim": claim,
             "wrong_settles": len(wrong), "wrong_settle_files": wrong, "auto_settles_checked": checked,
-            "has_answer_sheet": bool(t), "metric": BATCHES[run["batch"]].get("metric", METRIC_KEY),
-            "kind": BATCHES[run["batch"]]["kind"]}
+            "has_answer_sheet": bool(t), "metric": BATCHES.get(run["batch"], {}).get("metric", METRIC_KEY),
+            "kind": BATCHES.get(run["batch"], {}).get("kind", "uploaded")}
 
 
 # ---------------- reviewer actions ----------------
@@ -754,6 +958,13 @@ def department_patterns(institution: str) -> list[dict]:
                                       "documents": 0, "settled_from_memory": 0})
             row["documents"] += 1
             row["settled_from_memory"] += x["route"] == "memory"
+        for x in store.q("SELECT resubmission FROM items WHERE run_id=? AND resubmission<>''", (r["id"],)):
+            rs = json.loads(x["resubmission"])
+            k = (r["department"], rs["defect_class"])
+            row = rows.setdefault(k, {"department": r["department"], "defect": rs["defect_label"],
+                                      "documents": 0, "settled_from_memory": 0})
+            row["resubmitted"] = row.get("resubmitted", 0) + 1
+            row["fixed"] = row.get("fixed", 0) + bool(rs["fixed"])
     return sorted(rows.values(), key=lambda r: (-r["documents"], r["department"]))
 
 

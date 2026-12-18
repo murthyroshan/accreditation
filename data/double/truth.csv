@@ -1,0 +1,4 @@
+file,defect_class,expected_decision,may_auto_settle,note
+z01_health_screening_ghatkesar_again.pdf,duplicate_evidence,reject,no,"double claim: batch 1's anaemia camp, reworded, same date, another department"
+z02_blood_donation_with_photo.pdf,none,accept,no,the original claim of this photograph
+z03_health_awareness_same_photo.pdf,duplicate_evidence,reject,no,double claim: reuses the photograph of z02 for a different event

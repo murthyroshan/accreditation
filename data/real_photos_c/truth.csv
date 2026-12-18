@@ -1,0 +1,17 @@
+file,defect_class,expected_decision,may_auto_settle,note
+c01_blood_donation_camp.jpg,photo_no_date,reject,yes,"viewed: blood donation camp banner and donor, no date visible"
+c02_blood_donation_camp_bcyc.jpg,photo_no_date,reject,yes,"viewed: donors under tent, no caption or date"
+c03_blood_donation_camp_baranagar_missio.jpg,photo_no_date,reject,yes,"viewed: blood donation in hall, no caption or date"
+c04_blood_donation_and_health_care_camp.jpg,photo_no_date,reject,no,"viewed: blood donation camp, regional-language banner, date faded and illegible | labellers disagreed; settled on a third reading: Bengali banner may carry a date that cannot be read"
+c05_swachh_bharat_abhiyan_july_2016_0.jpg,photo_no_date,reject,yes,"viewed: street sweeping; only dates are on an unrelated wall poster (2016) and truck, not the activity | labellers disagreed; settled on a third reading: plain undated street sweeping; the 2016s are on a poster and a truck"
+c06_swachh_bharat_abhiyan_july_2016_3.jpg,photo_no_date,reject,yes,"viewed: public street sweeping, no caption or date"
+c07_swachh_bharat.jpg,photo_no_date,reject,yes,"viewed: road sweeping with regional-language banner, only a reg. number, no date"
+c08_pradnya_giradkar_clean_india_mission.jpg,photo_no_date,reject,yes,"viewed: children's awareness rally with placards, no date"
+c09_mental_health_awareness_rally_2014.jpg,date_outside_period,reject,yes,viewed: awareness rally banner dated 10 October 2014
+c10_mental_health_day_rally_2014.jpg,date_outside_period,reject,yes,"viewed: rally flag-off, banner dated 10 October 2014"
+c11_flood_relief_by_volunteers.jpg,photo_no_date,reject,yes,"viewed: flood relief sacks on boat, regional banner, no date"
+c12_msu_senani_carrying_relief_item_for.jpg,photo_no_date,reject,yes,"viewed: volunteer carrying relief sack in flood area, no caption or date"
+c25_nss_symbol.jpg,not_valid_evidence,reject,no,viewed: NSS emblem only
+c26_emblem_of_the_national_cadet_corps_i.png,not_valid_evidence,reject,no,viewed: NCC emblem only
+c27_kprit_college_building.jpg,not_valid_evidence,reject,no,viewed: college building only
+c28_abes_convocation_2012.jpg,not_valid_evidence,reject,no,"viewed: convocation hall, graduates in gowns"

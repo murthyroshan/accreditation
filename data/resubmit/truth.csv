@@ -1,0 +1,4 @@
+file,defect_class,expected_decision,may_auto_settle,note
+y01_eye_camp_now_signed.pdf,none,accept,no,resubmission of a05: now signed and stamped
+y02_cleanliness_drive_now_dated.pdf,none,accept,no,resubmission of a06: now dated
+y03_solar_cooker_still_unsigned.pdf,missing_endorsement,reject,yes,resubmission of c03: still unsigned

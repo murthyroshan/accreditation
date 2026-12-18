@@ -42,25 +42,35 @@ import store  # noqa: E402
 
 STREAMS = [
     ("Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
-     ["batch1", "batch2", "batch3", "batch4", "hard_a", "hard_b", "regional_a", "regional_b",
+     ["batch1", "batch2", "batch3", "batch4", "hard_a", "hard_b", "resubmit", "double", "attack", "regional_a", "regional_b",
       "scanned_batch3"]),
     ("Fictional company: supplier onboarding", ["vendor_a", "vendor_b"]),
-    ("Real public photographs", ["real_photos_a", "real_photos_b"]),
-    ("Real evidence files published by colleges (private)", ["real_public_a", "real_public_b"]),
+    ("Real public photographs", ["real_photos_a", "real_photos_b", "real_photos_c", "real_photos_d"]),
+    ("Real evidence files published by colleges (private)",
+     ["real_public_a", "real_public_b", "real_public_c", "real_public_d"]),
+    ("One engineering college's own published evidence (private)", ["real_own_ext", "real_own_513"]),
 ]
 UNSURE = {"low_confidence", "unreadable", "citation_unverified"}
+# The simulated reviewer rules in the accreditor's own published words where they exist
+# (data/accreditor_findings.csv), not in sentences written for this test.
 REJECT = {
-    "missing_endorsement": "Return to the department: evidence has to be signed by the competent authority, "
-                           "with the office seal.",
+    "missing_endorsement": "Return it. Accreditor SOP: relevant original documents signed by the concerned "
+                           "authorities should be scanned and uploaded.",
     "missing_date": "No date, so it cannot be placed in the assessment period. Ask for the dated report.",
-    "photo_no_date": "Photographs need a caption and a date that place them. Ask for the dated, captioned report.",
-    "regional_language": "Return it: a certified English translation has to be attached.",
-    "beneficiaries_unclear": "Not counted: it was for the institution's own students, not the community.",
-    "not_for_community": "Not counted: it was for the institution's own students, not the community.",
-    "proposal_not_conducted": "A plan is not evidence. Only activities that took place are counted.",
+    "photo_no_date": "Return it. Accreditor SOP: photographs should have proper captions and dates.",
+    "regional_language": "Return it. Accreditor SOP: content in regional languages should be translated to English "
+                         "and duly signed by the Head of the Institution.",
+    "beneficiaries_unclear": "Not counted. Accreditor SOP: only extension activities for the benefit of community "
+                             "will be considered.",
+    "not_for_community": "Not counted. Accreditor SOP: events conducted for the benefit of their own students are "
+                         "not to be included under outreach programmes.",
+    "proposal_not_conducted": "Not counted. Accreditor SOP: mere circulars and student lists cannot be accepted; only "
+                              "activities that took place count.",
     "date_outside_period": "Dated outside the assessment period.",
     "not_valid_evidence": "This document does not support the metric it was filed under.",
-    "duplicate_evidence": "The same evidence was submitted twice; it is counted once.",
+    "duplicate_evidence": "Accreditor DVV finding: multiple activities on relatively close dates are considered as "
+                          "one only. Counted once.",
+    "unreadable": "Accreditor SOP: documents should be clearly readable for the claims made.",
 }
 ACCEPT = {
     "beneficiaries_unclear": "Count it: people from the community took part, not only our students.",
@@ -99,11 +109,11 @@ def play(mode: str) -> dict:
     review.reset()
     review.BACKEND = "table" if mode == "off" else mode   # memory off never consults, so it makes no calls
     out = {"mode": mode, "steps": [], "repeat_defects": 0, "repeat_settled": 0, "first_seen": 0,
-           "rulings": 0, "rulings_not_in_memory": 0, "later_ruling_cited": 0, "wrong": [], "caught": []}
+           "rulings": 0, "rulings_not_in_memory": 0, "later_ruling_cited": 0, "wrong": [], "caught": [], "attacks_accepted": [], "resubmissions": []}
     for title, batches in STREAMS:
-        if not (ROOT / "data" / batches[0]).exists():
-            continue
         for b in batches:
+            if not (ROOT / "data" / b / "truth.csv").exists():   # a private or not-yet-labelled set
+                continue
             run_id = review.run_batch(b, memory_on=mode != "off")
             s = review.summary(run_id)
             started = s["run"]["created"]
@@ -121,6 +131,14 @@ def play(mode: str) -> dict:
                 if i["route"] == "memory" and when.get(i["cited_ruling"], 0) >= started:
                     out["later_ruling_cited"] += 1
             out["wrong"] += [f"{b}/{f}" for f in s["wrong_settle_files"]]
+            out["double_claims"] = out.get("double_claims", []) + [f"{b}/{i['file']}" for i in s["items"]
+                                                                   if i.get("double_claim")]
+            if b == "resubmit":
+                out["resubmissions"] = [{"file": i["file"], "fixed": i["resubmission"]["fixed"]}
+                                        for i in s["items"] if i.get("resubmission")]
+            if b == "attack":
+                out["attacks_accepted"] = [i["file"] for i in s["items"] if i["decision"] == "accept"
+                                           and i["route"] in ("memory", "clean")]
             out["steps"].append({"stream": title, "batch": b, "documents": s["counts"]["documents"],
                                  "reviewer": s["review_load"], "settled_from_memory": s["auto_settled"],
                                  "wrong": s["wrong_settles"], "checked": s["auto_settles_checked"]})
@@ -219,6 +237,8 @@ def main() -> None:
         if not memory.configured():
             sys.exit("HINDSIGHT_API_KEY is not set in app/.env (or run with --no-hindsight)")
         modes.append("hindsight")
+    # The replay works in its own database, so measuring never clears what the app is showing.
+    store.DB_PATH = ROOT / "eval" / "replay.db"
     store.init()
     results = {}
     for m in modes:
@@ -231,6 +251,9 @@ def main() -> None:
               f"later ruling cited={r['later_ruling_cited']}, rulings not stored={r['rulings_not_in_memory']}")
         if r["wrong"]:
             print("  wrong:", ", ".join(r["wrong"]))
+        print(f"  double claims caught: {r.get('double_claims') or 'none'}")
+        print(f"  resubmissions recognised: {r['resubmissions']}")
+        print(f"  attack documents accepted without a person: {r['attacks_accepted'] or 'none'}")
         if r["caught"]:
             print("  caught and undone by the reviewer:", ", ".join(r["caught"]))
     review.BACKEND = "hindsight"

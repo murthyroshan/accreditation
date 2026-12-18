@@ -101,6 +101,7 @@ def sequence(out: dict, batches: list[str], title: str) -> None:
 def main() -> None:
     if not memory.configured():
         sys.exit("HINDSIGHT_API_KEY is not set in app/.env")
+    store.DB_PATH = ROOT / "eval" / "evaluation.db"   # its own database, never the app's
     store.init()
     review.reset()
     out = {"started": time.strftime("%Y-%m-%d %H:%M:%S"), "bank_epoch": review.epoch(), "runs": [], "rulings": [],
