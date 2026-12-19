@@ -7,6 +7,9 @@
 <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-1b7a52" alt="MIT licence"></a>
 </p>
 
+<h3 align="center"><a href="https://accreditation-mrup.onrender.com">Open the live demo</a></h3>
+<p align="center"><sub>Look around freely. Running or changing anything needs the demo key. The first visit can take a minute, while the free server wakes up.</sub></p>
+
 <p align="center">
 <a href="#features"><b>Features</b></a> &nbsp;·&nbsp; <a href="#how-it-works"><b>How it works</b></a> &nbsp;·&nbsp; <a href="#why-not-just-a-table"><b>Why not just a table?</b></a> &nbsp;·&nbsp; <a href="#results"><b>Results</b></a> &nbsp;·&nbsp; <a href="#get-started"><b>Get started</b></a> &nbsp;·&nbsp; <a href="#limits"><b>Limits</b></a>
 </p>
@@ -132,24 +135,22 @@ Scan a code on the desk, photograph the report, and know before it is submitted.
 ## How it works
 
 ```mermaid
-flowchart LR
-    D([Document]) --> C{"Checker<br/>reads and quotes it"}
-    C -- no problem --> OK([Passes])
-    C -- problem --> R["Hindsight <b>recalls</b><br/>earlier rulings"]
-    R -- nothing like it --> P[["A person rules,<br/>and says why"]]
-    R --> J["Hindsight <b>judges</b><br/>does it really fit?"]
-    J -- "not sure, or an excuse" --> P
-    J -- confident --> G{"Code checks<br/>it is allowed"}
-    G -- no --> P
-    G -- yes --> S(["Settled, ruling cited"])
-    P -- "Hindsight <b>learns</b>" --> M[(Memory)]
-    M -.-> R
-    S -- "undo, with a reason" --> M
-    style R fill:#4b3fc4,color:#fff
-    style J fill:#4b3fc4,color:#fff
-    style M fill:#1a1640,color:#fff,stroke:#a79dff
-    style P fill:#e9b06d,color:#3a2203
-    style S fill:#1b7a52,color:#fff
+flowchart TB
+    D(["A document arrives"]) --> C{"Does the checker<br/>find a problem?"}
+    C -- "no" --> OK(["Passes"])
+    C -- "yes" --> R["Hindsight <b>recalls</b> earlier rulings"]
+    R --> J{"Hindsight <b>judges</b>:<br/>does one really fit?"}
+    J -- "confident, and the<br/>code allows it" --> S(["Settled, ruling cited"])
+    J -- "nothing fits, not sure,<br/>or only an excuse" --> P["A person rules, and says why"]
+    P --> M[("Hindsight <b>learns</b> it")]
+    S -- "undone, with a reason" --> M
+    M -. "next time" .-> R
+    classDef hs fill:#4b3fc4,color:#fff,stroke:#a79dff
+    classDef person fill:#e9b06d,color:#3a2203,stroke:#a86408
+    classDef ok fill:#1b7a52,color:#fff,stroke:#6fd3a6
+    class R,J,M hs
+    class P person
+    class S,OK ok
 ```
 
 > **Hindsight decides what is relevant. Code decides what is allowed.** The record is kept in SQLite, and anything
@@ -325,7 +326,7 @@ Press **Run the story** on the first page: three departments, starting from an e
 Without a Gemini key the shipped batches still work from saved verdicts. Without a Hindsight key, rulings are kept locally
 and nothing is settled from memory.
 
-**Hosting it.** `render.yaml` sets it up on [Render](https://render.com). Set `APP_PASSWORD` so visitors can look but not change
+**Hosting it.** The [live demo](https://accreditation-mrup.onrender.com) runs on Render's free plan. `render.yaml` sets it up on [Render](https://render.com). Set `APP_PASSWORD` so visitors can look but not change
 anything. With `DEMO_SEED=1` an empty copy opens with the saved demo, whose memory is in the Hindsight account that
 recorded it; with another account, leave that out and press **Run the story**.
 
