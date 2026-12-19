@@ -1,12 +1,14 @@
 """Start the app with one command, after checking what it needs.
 
   python run.py            check, then start on http://localhost:8000
+  python run.py --phone    also let a phone on the same Wi-Fi open the phone check (and nothing else)
   python run.py --check    check only
 
 It never prints a key: it only says whether each one is set.
 """
 import importlib.util
 import os
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -64,11 +66,30 @@ def check() -> bool:
     return ok
 
 
+def lan_address() -> str:
+    """This machine's address on its own network. Connecting a datagram socket picks the route; nothing is sent."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("192.0.2.1", 9))
+            return s.getsockname()[0]
+        except OSError:
+            return ""
+
+
 if __name__ == "__main__":
     ready = check()
     if "--check" in sys.argv:
         sys.exit(0 if ready else 1)
     if not ready:
         sys.exit("Fix the items marked [!] above, then run this again.")
+    args, env = [], dict(os.environ)
+    if "--phone" in sys.argv:
+        ip = lan_address()
+        if not ip or ip.startswith("127."):
+            sys.exit("This machine is not on a network, so a phone cannot reach it.")
+        args = ["--host", "0.0.0.0"]
+        env.setdefault("PHONE_URL", f"http://{ip}:8000")
+        print("Phone check on: a phone on the same Wi-Fi can open it from the QR code on the review desk.")
+        print("Windows may ask to allow Python on private networks. Other devices can reach the phone check only.")
     print("Starting on http://localhost:8000  (Ctrl+C to stop)")
-    sys.exit(subprocess.call([sys.executable, "-m", "uvicorn", "main:app", "--port", "8000"], cwd=APP))
+    sys.exit(subprocess.call([sys.executable, "-m", "uvicorn", "main:app", "--port", "8000", *args], cwd=APP, env=env))

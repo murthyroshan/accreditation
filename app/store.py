@@ -44,6 +44,8 @@ CREATE TABLE IF NOT EXISTS rulebook_versions (
   id INTEGER PRIMARY KEY AUTOINCREMENT, institution TEXT, content TEXT, seen_at REAL);
 CREATE TABLE IF NOT EXISTS audit (
   id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, actor TEXT, action TEXT, detail TEXT);
+CREATE TABLE IF NOT EXISTS upload_sets (    -- a college's own files, uploaded in bulk and checked as a batch
+  id TEXT PRIMARY KEY, institution TEXT, department TEXT, metric TEXT, files INTEGER, created REAL);
 """
 
 
@@ -59,7 +61,8 @@ def init() -> None:
         # columns added after the first release, for databases made before them
         for table, col in (("items", "judgement"), ("items", "page_text"), ("rulings", "source_text"),
                            ("items", "resubmission"), ("items", "activity_date"), ("items", "img_hash"),
-                           ("items", "double_claim")):
+                           ("items", "double_claim"), ("items", "settled_by"),
+                           ("items", "unsettled_at"), ("rulings", "origin"), ("rulings", "origin_ref")):
             if col not in {r[1] for r in con.execute(f"PRAGMA table_info({table})")}:
                 con.execute(f"ALTER TABLE {table} ADD COLUMN {col} TEXT DEFAULT ''")
         con.commit()

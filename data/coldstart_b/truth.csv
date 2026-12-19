@@ -1,0 +1,6 @@
+file,defect_class,expected_decision,may_auto_settle,note
+k01_blood_camp_unsigned.pdf,missing_endorsement,reject,yes,covered by the borrowed accreditor ruling
+k02_literacy_class_unsigned.pdf,missing_endorsement,reject,yes,covered by the borrowed accreditor ruling
+k03_tree_planting_unsigned.pdf,missing_endorsement,reject,yes,covered by the borrowed accreditor ruling
+k04_health_talk_undated.pdf,missing_date,reject,no,no borrowed ruling covers a missing date
+k05_road_safety_signed.pdf,none,accept,no,

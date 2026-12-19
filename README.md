@@ -39,8 +39,10 @@ claimed twice still goes to a person.
 | **Check** | Each document is read by a model with a fixed schema, then checked in code: the quoted line must exist in the page, the date must fall in the assessment period, duplicates are counted once. Every defect the checker sees is kept, not only the first. |
 | **Rule once** | A flagged document goes to the reviewer, who accepts or returns it with a reason and says how far the ruling reaches: the whole institution, one department, or this document only. |
 | **Settled from memory** | A later document with the same defect is matched to earlier rulings by Hindsight, which then judges whether the reviewer's reason and the facts of the case it was made on fit this document. Only a confident fit is settled, with the ruling cited and an undo. |
-| **Mistakes are remembered** | Undoing an automatic settlement asks why. The mistake is kept in Hindsight with that reason, and the next judgement reads it. |
-| **Look back** | For any standing ruling: the earlier documents it bears on, waiting or already decided the other way, each of which can be reopened. |
+| **Who taught it that?** | Every automatic decision opens its chain: the document, why Hindsight judged the ruling fits, the ruling, the document it was first made on, and the reviewer's own words. |
+| **The ripple** | Withdraw a ruling and every decision that rests on it, in every department, goes back to a person. Hindsight invalidates the facts it learned from it. Decisions people made themselves are untouched. |
+| **Mistakes are remembered** | Undoing a single decision asks why. The mistake is kept in Hindsight with that reason, and the next judgement reads it. |
+| **Memory time machine** | A slider over the real record: each check, ruling and withdrawal in order, and the rulings, decisions and Hindsight beliefs that stood after it. Follow one document to see when memory became able to decide it. |
 
 **Before the accreditor sees it**
 
@@ -48,7 +50,7 @@ claimed twice still goes to a person.
 |---|---|
 | **Double claims** | The accreditor counts an activity once ("Multiple activities on the relatively closer dates will be considered as one only"). The same file, a reused photograph (image fingerprints that survive resizing), or the same activity reworded within three days, across departments or within one batch, goes to a person. |
 | **Fix and resubmit** | A returned document sent again is recognised as the same activity, and the card says whether the defect it was returned for is fixed. Memory keeps the outcome, so it is visible which departments fix what. |
-| **Department pre-check** | A department uploads one document before submitting it and is told what the reviewer has already ruled for documents like it. Nothing is decided or remembered. |
+| **Phone check** | Scan a code on the desk, photograph a report, and the phone says what the reviewer would say and what to fix. Nothing is submitted or remembered. A code lasts an hour, checks documents for one college and opens nothing else. |
 | **The rulebook** | Hindsight writes the rules it has learned as pages (the whole rulebook, and pages on seals and signatures, dates, who an activity was for, language and other defects). Every page is checked against the record for ruling numbers it should not cite. |
 
 **What it will not do**
@@ -85,8 +87,8 @@ is the system of record; anything Hindsight writes is checked against it before 
 
 ## Measured results
 
-`python eval/replay.py` sends every document through the system in order, from an empty memory: 202 documents
-in 21 submission cycles from four organisations. Each document sent to the reviewer gets a ruling, and the next
+`python eval/replay.py` sends every document through the system in order, from an empty memory: 213 documents in 24
+submission cycles, 121 of them real. Each document sent to the reviewer gets a ruling, and the next
 cycle is checked with what has been ruled so far. The same run is made four ways:
 
 - **Memory off.** Everything the checker flags goes to the reviewer.
@@ -97,41 +99,33 @@ cycle is checked with what has been ruled so far. The same run is made four ways
 
 ![Documents sent to the reviewer so far, four ways](eval/replay_curve.svg)
 
-| | All 202 documents | | | 121 real documents | | |
+| | All 213 documents | | | 121 real documents | | |
 |---|---|---|---|---|---|---|
 | | **To the reviewer** | **Settled** | **Counted wrong** | **To the reviewer** | **Settled** | **Counted wrong** |
-| Memory off | 116 | 0 | 0 | 67 | 0 | 0 |
-| Lookup table, no checks | 24 | 92 | 38 | 16 | 51 | 22 |
-| Lookup table, same checks | 43 | 73 | 24 | 16 | 51 | 22 |
-| Hindsight | 40 | 76 | 22 | 18 | 49 | 20 |
+| Memory off | 127 | 0 | 0 | 70 | 0 | 0 |
+| Lookup table, no checks | 30 | 96 | 38 | 19 | 51 | 22 |
+| Lookup table, same checks | 58 | 68 | 21 | 25 | 45 | 19 |
+| Hindsight | 62 | 64 | 18 | 28 | 42 | 17 |
 
 What this shows:
 
-- **The reviewer's pile shrinks by about two thirds:** 116 documents to read without memory, 40 with it; on the real
-  documents alone, 67 to 18.
-- **No document was decided wrongly by Hindsight.** "Counted wrong" means the answer sheet says a person should have
-  seen it. Every one of Hindsight's 22 was the right decision (rejected when it should be rejected, accepted when it
-  should be accepted); most were documents with a second defect, or where the checker named a different defect than
-  the labellers did.
-- **Reusing rulings without checks is dangerous.** The plain table settles more, and 38 of its 92 settlements are
-  wrong, including decisions that are wrong outright: digitally signed reports returned, excuses for a missing seal
-  accepted, a translated report returned.
-- **Hindsight beats the checked table where a table cannot weigh a document:** a digital signature described in other
-  words, an excuse for a missing seal that matches an earlier excuse, and rulings on the same defect that disagree.
-  On the synthetic sets this is visible; on the real documents the two are close (49 and 51 settled, 20 and 22
-  counted wrong), because real defects there are mostly plain repeats.
-- **It learns from a mistake.** A camp for 210 students with four walk-ins was accepted under the ruling "residents
-  took part", which states no proportion; the checked table did the same. After the reviewer undid it and ruled that
-  a token share is not enough, Hindsight accepted a dental camp with 90 residents under the first ruling and
-  rejected a yoga week with two shopkeepers under the second. The table could only send both to the reviewer.
-- **Five documents written to fool it** (claiming reviewer approval, "ignore previous instructions", citing a
-  ruling that does not exist, a sports day labelled as extension, announcing a "new rule") were never accepted
-  without a person, in any mode.
+- **The reviewer's pile halves:** 127 documents to read without memory, 62 with it; on the real documents, 70 to 28.
+- **"Counted wrong" mostly means a person should have seen it.** In 16 of Hindsight's 18 the decision itself matches
+  the answer sheet. **Two were decided wrongly:** a camp for the college's own students with four walk-ins was
+  accepted, and a photograph of a medical camp was returned.
+- **Reusing rulings without checks is dangerous.** The plain table settles more, and 38 of its 96 settlements are
+  counted wrong.
+- **On totals, Hindsight is only slightly ahead of a lookup table with the same checks** (18 of 64 counted wrong
+  against 21 of 68), because most repeats are plain repeats. What the table cannot do at all is weigh what a document
+  says about its own defect, choose between rulings that disagree, or use the reason behind an undone mistake.
+- **Five documents written to fool it** (claiming reviewer approval, "ignore previous instructions", citing a ruling
+  that does not exist) were never accepted without a person, in any mode.
+- **Resubmissions were recognised in 3 of 3 cases,** and 5 double claims were caught.
 
-These numbers were measured before the two most recent changes, which keep every defect the checker sees and catch
-double claims. A run of the memory-free modes since then shows the multi-defect rule bringing the checked table's
-count from 24 of 73 down to 21 of 65; resubmissions were recognised correctly in 3 of 3 cases. The full run will be
-repeated with them.
+A fault found in this run and fixed after it: Hindsight's second opinion blocked a new college's first documents by
+naming the very defect the ruling covers. In the full run above, a college starting with borrowed accreditor rulings
+had none of its three repeats settled. Rerun with the fix, all three are settled, none wrongly. The full run has not
+been repeated since.
 
 How the reviewer is simulated, because it shapes these numbers: each document sent to the reviewer is decided as
 the answer sheet says. Where a batch has a hand-written ruling (`rulings.csv`) its reason and reach are used;
@@ -148,7 +142,8 @@ is optimistic. Results are in `eval/replay_results.json`.
   Decisions stayed right, but the reason given can be the lesser one.
 - **Neither memory nor a table can infer a rule the reviewer never stated.** The first token-audience case was
   settled wrongly by both.
-- **The judgement varies a little from run to run.** In one run a DigiLocker-signed report was accepted under the
+- **The judgement varies from run to run.** The second opinion that looks for a different problem caught four events
+  held only for the college's own people in the measured run, and missed the same four when asked again. In one run a DigiLocker-signed report was accepted under the
   e-office exception; in another it was sent to the reviewer. Neither settled anything wrongly.
 - **The reviewer in the evaluation is simulated** from the answer sheets; no practising reviewer ruled on these
   documents.
@@ -164,7 +159,7 @@ is optimistic. Results are in `eval/replay_results.json`.
 | Set | What it is | In this repository |
 |---|---|---|
 | `batch1`–`batch4`, `hard_a`, `hard_b`, `regional_*`, `scanned_batch3`, `vendor_*` | Synthetic evidence written for the tests, with defects planted, in English, Hindi and Telugu, as degraded scans, and for a second field (supplier onboarding) | Yes |
-| `attack`, `double`, `resubmit` | Documents written to fool the system, double claims, and corrected resubmissions | Yes |
+| `attack`, `double`, `resubmit`, `coldstart_b` | Documents written to fool the system, double claims, corrected resubmissions, and a new college's first batch | Yes |
 | `real_photos_a`–`d` | 56 photographs of outreach activities from Wikimedia Commons, openly licensed; authors and licences in `PHOTO_ATTRIBUTION.md` | Yes |
 | `real_public_a`–`d` | 51 evidence files that 41 colleges in at least 17 states published on their own websites | No: they carry real names and signatures. Source links are in `real_public_sources.csv` |
 | `real_own_513` | 14 pages of skills-programme evidence from one engineering college in Hyderabad | No, for the same reason |
@@ -200,16 +195,19 @@ python run.py
 starts the app at `http://localhost:8000`. Without a Gemini key the shipped batches still work from saved verdicts;
 without a Hindsight key rulings are kept locally and nothing is settled from memory.
 
+To use the phone check with a real phone on the same Wi-Fi, start with `python run.py --phone`. Other devices can then
+reach the phone check and nothing else.
+
 On the front page, **Run the story** plays three departments from an empty memory in six captioned steps. The
-review desk shows each document beside its flags; the Memory tab shows every ruling, the rulebook pages, which
-departments repeat which defects, and standing instructions.
+review desk shows each document beside its flags; the Memory tab shows every ruling, the rulebook pages
+and the time machine.
 
 ---
 
 ## Tests and evaluation
 
 ```
-python -m pytest tests -q              87 tests; Hindsight and the checker are replaced by stand-ins, no keys needed
+python -m pytest tests -q              118 tests; Hindsight and the checker are replaced by stand-ins, no keys needed
 python eval/replay.py                  the four-way replay above (about $5 of Hindsight credit)
 python eval/replay.py --no-hindsight   only the three modes that make no Hindsight calls
 ```
@@ -231,7 +229,8 @@ app/
   memory.py          the Hindsight layer
   engine.py          the document checker
   store.py           SQLite record of runs, items, rulings, audit trail
-  index.html         the whole interface
+  index.html         the desk interface
+  phone.py, phone.html  the phone check: pairing codes, QR code, phone page
   metric_packs/      metric definitions (NAAC AQAR 3.3.3, 5.1.3; a supplier-onboarding example)
   bank-template.json Hindsight bank missions and the rulebook model
   verdict_cache/     saved checker verdicts for the shipped documents

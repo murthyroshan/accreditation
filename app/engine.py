@@ -143,8 +143,10 @@ def gemini_check(data: bytes, mime: str, metric: dict, model: str, digest: str, 
         except Exception as e:  # noqa: BLE001
             last_err = e
             msg = str(e)
-            if any(s in msg for s in ("500", "503", "429", "INTERNAL", "UNAVAILABLE", "RESOURCE_EXHAUSTED")):
-                time.sleep(4 * (attempt + 1))
+            # Overload, rate limits and dropped connections are all worth another try, with growing waits;
+            # several documents are read at once, so these happen more often than when reading one at a time.
+            if attempt < 3:
+                time.sleep((8 if any(s in msg for s in ("429", "RESOURCE_EXHAUSTED")) else 4) * (attempt + 1))
                 continue
             break
     raise RuntimeError(f"Gemini call failed: {last_err}")

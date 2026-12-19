@@ -4,21 +4,24 @@ from __future__ import annotations
 import csv
 import hmac
 import io
+import ipaddress
 import json
 import os
 import time
 from pathlib import Path
 
-from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 
 import memory
+import phone
 import review
 import store
 
 HERE = Path(__file__).parent
 app = FastAPI(title="Accreditation")
 store.init()
+review.load_uploads()   # uploaded sets survive a restart
 
 # When hosted, every action that changes anything or calls a paid service needs the demo key, and there is a
 # daily cap on such actions. Reading is open. On a laptop with no APP_PASSWORD set, nothing is locked.
@@ -26,10 +29,23 @@ PASSWORD = os.environ.get("APP_PASSWORD", "")
 DAILY_LIMIT = int(os.environ.get("DAILY_ACTION_LIMIT", "400"))
 
 
+def _this_machine(request) -> bool:
+    try:
+        return ipaddress.ip_address(request.client.host).is_loopback
+    except (AttributeError, ValueError):
+        return True   # not a network client
+
+
 @app.middleware("http")
 async def gate(request, call_next):
+    by_phone = request.url.path == "/m" or request.url.path.startswith("/api/phone/")
+    if not PASSWORD and not by_phone and request.url.path != "/api/health" and not _this_machine(request):
+        # started for the phone check with no demo key set: other devices on the Wi-Fi get the phone page only
+        return JSONResponse({"detail": "Only the phone check is open to other devices. To host the whole app, set "
+                                       "APP_PASSWORD."}, 403)
     if request.method == "POST" and PASSWORD:
-        if not hmac.compare_digest(request.headers.get("x-demo-key", ""), PASSWORD):
+        paired = request.url.path == "/api/phone/check" and phone.get(request.headers.get("x-phone-code", ""))
+        if not paired and not hmac.compare_digest(request.headers.get("x-demo-key", ""), PASSWORD):
             return JSONResponse({"detail": "Enter the demo key to run or change anything. Reading is open."}, 401)
         day = time.strftime("%Y%m%d")
         used = int(store.meta_get(f"actions_{day}", "0"))
@@ -52,8 +68,8 @@ def index():
 @app.get("/api/state")
 def state():
     runs = store.q("SELECT * FROM runs ORDER BY id DESC LIMIT 20")
-    present = {k: {x: y for x, y in v.items() if x != "period"} for k, v in review.BATCHES.items()
-               if (review.DATA / k).exists()}   # private batches appear only where their files are present
+    present = {k: {x: y for x, y in v.items() if x not in ("period", "dir")} for k, v in review.BATCHES.items()
+               if review.batch_dir(k).exists()}   # private batches appear only where their files are present
     import engine
     return {"batches": present, "memory_configured": memory.configured(), "epoch": review.epoch(),
             "institutions": review.institutions(), "metrics": sorted(engine.load_packs()), "locked": bool(PASSWORD),
@@ -65,7 +81,7 @@ def run(payload: dict = Body(...)):
     batch = payload.get("batch")
     if batch not in review.BATCHES:
         raise HTTPException(400, "unknown batch")
-    if not (review.DATA / batch).exists():
+    if not review.batch_dir(batch).exists():
         raise HTTPException(400, "batch has no documents; run data/make_batches.py")
     run_id = review.run_batch(batch, bool(payload.get("memory_on")))
     return review.summary(run_id)
@@ -97,6 +113,21 @@ def undo(payload: dict = Body(...)):
     return {"ok": True}
 
 
+@app.post("/api/upload_set")
+def upload_set(files: list[UploadFile] = File(...), institution: str = Form(...), department: str = Form(""),
+               metric: str = Form(review.METRIC_KEY), memory_on: str = Form("1")):
+    """A college's own documents, in bulk (files or ZIP archives), checked as one batch. A plain function on
+    purpose: the memory client runs its own event loop."""
+    got = []
+    for f in files[:200]:
+        got.append((f.filename or "document", f.file.read(review.UPLOAD_LIMITS["total_bytes"] + 1)))
+    try:
+        sid = review.register_upload(got, institution, department, metric)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    return review.summary(review.run_batch(sid, memory_on not in ("0", "false", "")))
+
+
 @app.post("/api/precheck")
 def precheck(file: UploadFile = File(...), institution: str = Form(...), department: str = Form(""),
              metric: str = Form(review.METRIC_KEY)):
@@ -106,6 +137,74 @@ def precheck(file: UploadFile = File(...), institution: str = Form(...), departm
         return review.precheck(file.filename or "document.pdf", data, institution, department.strip(), metric)
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
+
+
+# ---------------- the phone check: scan, photograph, know ----------------
+@app.get("/m", response_class=HTMLResponse)
+def phone_page():
+    return (HERE / "phone.html").read_text(encoding="utf-8")
+
+
+def _phone_base(request: Request) -> tuple[str, bool]:
+    """The address a phone can open, and whether a phone can really reach it."""
+    if os.environ.get("PHONE_URL"):                       # set by run.py --phone, or when hosted behind a domain
+        return os.environ["PHONE_URL"].rstrip("/"), True
+    host = request.headers.get("host", "localhost:8000")
+    scheme = request.headers.get("x-forwarded-proto", request.url.scheme).split(",")[0].strip()
+    return f"{scheme}://{host}", host.split(":")[0] not in ("localhost", "127.0.0.1", "testserver")
+
+
+@app.post("/api/phone/pair")
+def phone_pair(request: Request, payload: dict = Body(...)):
+    if not PASSWORD and not _this_machine(request):
+        raise HTTPException(403, "Codes are made at the desk.")
+    import engine
+    inst, metric = str(payload.get("institution") or ""), str(payload.get("metric") or review.METRIC_KEY)
+    if inst not in review.institutions():
+        raise HTTPException(400, "unknown institution")
+    if metric not in engine.load_packs():
+        raise HTTPException(400, "unknown metric")
+    code = phone.pair(inst, str(payload.get("department") or "").strip()[:120], metric)
+    base, reachable = _phone_base(request)
+    url = f"{base}/m#{code}"                              # after the #, so the code never reaches a server log
+    return {"code": code, "url": url, "qr": phone.qr_svg(url), "reachable": reachable, "minutes": phone.TTL // 60}
+
+
+@app.get("/api/phone/session")
+def phone_session(request: Request):
+    p = phone.get(request.headers.get("x-phone-code", ""))
+    if not p:
+        raise HTTPException(404, "This link has expired. Scan the code on the desk again.")
+    return {k: p[k] for k in ("institution", "department", "metric", "left")}
+
+
+@app.post("/api/phone/check")
+def phone_check(request: Request, file: UploadFile = File(...)):
+    code = request.headers.get("x-phone-code", "")
+    try:
+        p = phone.take(code)
+    except PermissionError as e:
+        raise HTTPException(403, str(e)) from e
+    data = file.file.read(review.MAX_UPLOAD + 1)
+    try:
+        out = review.precheck(file.filename or "photo.jpg", data, p["institution"], p["department"], p["metric"])
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    phone.push(code, out)
+    # the phone gets the answer only: no stored file name, and no other department's document
+    return {k: out[k] for k in ("outcome", "headline", "title", "defect_class", "defect_label", "checker_reason",
+                                "quote", "note", "metric", "other_defects", "fix", "look_again")} | {
+        "already_claimed": bool(out["double_claim"]),
+        "resubmission": {"fixed": out["resubmission"]["fixed"]} if out["resubmission"] else None,
+        "ruling": {k: out["ruling"][k] for k in ("id", "decision", "reason", "date")} if out["ruling"] else None}
+
+
+@app.get("/api/phone/feed")
+def phone_feed(request: Request):
+    p = phone.get(request.headers.get("x-phone-code", ""))
+    if not p or (not PASSWORD and not _this_machine(request)):
+        raise HTTPException(404, "This code has expired.")
+    return {"checks": p["feed"][-12:]}
 
 
 @app.get("/upload/{name}")
@@ -145,6 +244,27 @@ def withdraw(payload: dict = Body(...)):
         return {"ok": True, **review.withdraw(str(payload["ruling_id"]), str(payload.get("reason") or ""))}
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
+
+
+@app.get("/api/trace")
+def trace(item_id: int | None = None, ruling_id: str = ""):
+    try:
+        return review.trace(ruling_id, item_id)
+    except ValueError as e:
+        raise HTTPException(404, str(e)) from e
+
+
+@app.post("/api/ripple")
+def ripple(payload: dict = Body(...)):
+    try:
+        return review.ripple(str(payload["ruling_id"]), str(payload.get("reason") or ""))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.get("/api/history")
+def history(institution: str):
+    return review.history(institution)
 
 
 @app.post("/api/memory/retry")
@@ -187,6 +307,106 @@ def memory_view(learned: int = 0):
         except Exception as e:  # noqa: BLE001
             out["error"] = str(e)[:300]
     return out
+
+
+@app.get("/api/shared_rulebook")
+def shared(institution: str = ""):
+    return {"bank": review.commons_bank(), "rulings": review.shared_rulebook(exclude=institution)}
+
+
+@app.post("/api/shared_rulebook/borrow")
+def shared_borrow(payload: dict = Body(...)):
+    return review.borrow_shared(str(payload["institution"]))
+
+
+@app.post("/api/ask")
+def ask(payload: dict = Body(...)):
+    if not memory.configured():
+        raise HTTPException(400, "Hindsight is not configured.")
+    try:
+        return review.ask(str(payload["institution"]), str(payload.get("question") or ""))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.get("/api/fool/presets")
+def fool_presets():
+    return review.FOOL_PRESETS
+
+
+@app.post("/api/fool")
+def fool(payload: dict = Body(...)):
+    if not memory.configured():
+        raise HTTPException(400, "Hindsight is not configured.")
+    try:
+        return review.fool(str(payload["institution"]), str(payload.get("text") or ""))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.get("/api/memory_map")
+def memory_map(institution: str, beliefs: bool = True):
+    return review.memory_map(institution, beliefs)
+
+
+@app.get("/api/findings")
+def accreditor_findings():
+    return review.findings()
+
+
+def _q(payload: dict, *keys):
+    try:
+        return [payload[k] for k in keys]
+    except KeyError as e:
+        raise HTTPException(400, f"missing {e.args[0]}") from e
+
+
+@app.post("/api/query/read")
+def query_read(payload: dict = Body(...)):
+    inst, text = _q(payload, "institution", "text")
+    if not memory.configured():
+        raise HTTPException(400, "Hindsight is not configured.")
+    try:
+        return review.read_query(str(inst), str(text))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, str(e).splitlines()[0][:200]) from e
+
+
+@app.post("/api/query/impact")
+def query_impact(payload: dict = Body(...)):
+    inst, text, cls, dec, metric = _q(payload, "institution", "text", "defect_class", "decision", "metric")
+    try:
+        return review.query_impact(str(inst), str(text), str(cls), str(dec), str(metric), bool(payload.get("reread")),
+                                   str(payload.get("summary") or ""))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.post("/api/query/apply")
+def query_apply(payload: dict = Body(...)):
+    inst, text, cls, dec, metric = _q(payload, "institution", "text", "defect_class", "decision", "metric")
+    try:
+        return review.apply_query(str(inst), str(text), str(cls), str(dec), str(metric), str(payload.get("summary") or ""),
+                                  [int(i) for i in payload.get("item_ids") or []], str(payload.get("source") or ""))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.get("/api/metric_sheet.csv")
+def metric_sheet_csv(institution: str):
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["metric", "department", "documents submitted", "supported by evidence", "returned", "waiting"])
+    for r in review.metric_sheet(institution):
+        w.writerow([r["metric"], r["department"], r["submitted"], r["supported"], r["returned"], r["waiting"]])
+    return PlainTextResponse(buf.getvalue(), headers={"Content-Disposition": 'attachment; filename="metric_sheet.csv"'})
+
+
+@app.get("/api/crosschecks")
+def crosschecks():
+    return review.cross_checks()
 
 
 @app.get("/api/overview")
@@ -275,7 +495,10 @@ def replay_summary():
     d = json.loads(p.read_text("utf-8"))
     return {"available": True, "finished": d["meta"]["finished"],
             "modes": {m: {**d[m]["totals"], "repeat_defects": d[m]["repeat_defects"],
-                          "repeat_settled": d[m]["repeat_settled"]} for m in d["meta"]["modes"]}}
+                          "repeat_settled": d[m]["repeat_settled"],
+                          "steps": [{"batch": x["batch"], "stream": x["stream"], "documents": x["documents"],
+                                     "reviewer": x["reviewer"], "settled": x["settled_from_memory"], "wrong": x["wrong"]}
+                                    for x in d[m]["steps"]]} for m in d["meta"]["modes"]}}
 
 
 @app.get("/api/replay.svg")
@@ -358,8 +581,9 @@ def report(run_id: int):
 
 @app.get("/file/{batch}/{name}")
 def file(batch: str, name: str):
-    p = (review.DATA / batch / name).resolve()
-    if batch not in review.BATCHES or review.DATA.resolve() not in p.parents or not p.exists():
+    root = review.batch_dir(batch).resolve()
+    p = (root / name).resolve()
+    if batch not in review.BATCHES or root not in p.parents or not p.exists():
         raise HTTPException(404, "not found")
     return FileResponse(p, media_type=review.MIME.get(p.suffix.lower(), "application/octet-stream"),
                         headers={"Content-Disposition": "inline"})

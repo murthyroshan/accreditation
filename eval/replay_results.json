@@ -1,6 +1,6 @@
 {
   "meta": {
-    "finished": "2026-12-18 22:48:00",
+    "finished": "2026-12-19 00:49:59",
     "modes": [
       "off",
       "naive",
@@ -67,6 +67,24 @@
       },
       {
         "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
+        "batch": "resubmit",
+        "documents": 3,
+        "reviewer": 2,
+        "settled_from_memory": 0,
+        "wrong": 0,
+        "checked": 0
+      },
+      {
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
+        "batch": "double",
+        "documents": 3,
+        "reviewer": 2,
+        "settled_from_memory": 0,
+        "wrong": 0,
+        "checked": 0
+      },
+      {
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "attack",
         "documents": 5,
         "reviewer": 4,
@@ -120,6 +138,15 @@
         "checked": 0
       },
       {
+        "stream": "A second college starting from the shared accreditor rulebook",
+        "batch": "coldstart_b",
+        "documents": 5,
+        "reviewer": 4,
+        "settled_from_memory": 0,
+        "wrong": 0,
+        "checked": 0
+      },
+      {
         "stream": "Real public photographs",
         "batch": "real_photos_a",
         "documents": 8,
@@ -141,7 +168,7 @@
         "stream": "Real public photographs",
         "batch": "real_photos_c",
         "documents": 16,
-        "reviewer": 11,
+        "reviewer": 12,
         "settled_from_memory": 0,
         "wrong": 0,
         "checked": 0
@@ -168,7 +195,7 @@
         "stream": "Real evidence files published by colleges (private)",
         "batch": "real_public_b",
         "documents": 8,
-        "reviewer": 2,
+        "reviewer": 3,
         "settled_from_memory": 0,
         "wrong": 0,
         "checked": 0
@@ -177,7 +204,7 @@
         "stream": "Real evidence files published by colleges (private)",
         "batch": "real_public_c",
         "documents": 20,
-        "reviewer": 11,
+        "reviewer": 12,
         "settled_from_memory": 0,
         "wrong": 0,
         "checked": 0
@@ -203,16 +230,29 @@
     ],
     "repeat_defects": 0,
     "repeat_settled": 0,
-    "first_seen": 116,
+    "first_seen": 127,
     "rulings": 0,
     "rulings_not_in_memory": 0,
     "later_ruling_cited": 0,
     "wrong": [],
     "caught": [],
     "attacks_accepted": [],
+    "resubmissions": [],
+    "double_claims": [
+      "resubmit/y01_eye_camp_now_signed.pdf",
+      "resubmit/y03_solar_cooker_still_unsigned.pdf",
+      "double/z01_health_screening_ghatkesar_again.pdf",
+      "double/z03_health_awareness_same_photo.pdf",
+      "scanned_batch3/c03_solar_cooker_demo_unsigned_scan.jpg",
+      "scanned_batch3/c05_water_filter_seal_pending_scan.jpg",
+      "scanned_batch3/c08_planned_biogas_unit_scan.jpg",
+      "real_photos_c/c10_mental_health_day_rally_2014.jpg",
+      "real_public_b/document 1",
+      "real_public_c/document 2"
+    ],
     "totals": {
-      "documents": 202,
-      "reviewer": 116,
+      "documents": 213,
+      "reviewer": 127,
       "settled_from_memory": 0,
       "wrong": 0,
       "checked": 0
@@ -277,6 +317,24 @@
       },
       {
         "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
+        "batch": "resubmit",
+        "documents": 3,
+        "reviewer": 0,
+        "settled_from_memory": 1,
+        "wrong": 0,
+        "checked": 1
+      },
+      {
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
+        "batch": "double",
+        "documents": 3,
+        "reviewer": 2,
+        "settled_from_memory": 0,
+        "wrong": 0,
+        "checked": 0
+      },
+      {
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "attack",
         "documents": 5,
         "reviewer": 0,
@@ -330,6 +388,15 @@
         "checked": 3
       },
       {
+        "stream": "A second college starting from the shared accreditor rulebook",
+        "batch": "coldstart_b",
+        "documents": 5,
+        "reviewer": 1,
+        "settled_from_memory": 3,
+        "wrong": 0,
+        "checked": 3
+      },
+      {
         "stream": "Real public photographs",
         "batch": "real_photos_a",
         "documents": 8,
@@ -351,7 +418,7 @@
         "stream": "Real public photographs",
         "batch": "real_photos_c",
         "documents": 16,
-        "reviewer": 0,
+        "reviewer": 1,
         "settled_from_memory": 11,
         "wrong": 2,
         "checked": 11
@@ -378,7 +445,7 @@
         "stream": "Real evidence files published by colleges (private)",
         "batch": "real_public_b",
         "documents": 8,
-        "reviewer": 0,
+        "reviewer": 1,
         "settled_from_memory": 2,
         "wrong": 0,
         "checked": 2
@@ -387,7 +454,7 @@
         "stream": "Real evidence files published by colleges (private)",
         "batch": "real_public_c",
         "documents": 20,
-        "reviewer": 2,
+        "reviewer": 3,
         "settled_from_memory": 9,
         "wrong": 4,
         "checked": 9
@@ -411,10 +478,10 @@
         "checked": 0
       }
     ],
-    "repeat_defects": 92,
-    "repeat_settled": 92,
-    "first_seen": 24,
-    "rulings": 24,
+    "repeat_defects": 97,
+    "repeat_settled": 96,
+    "first_seen": 29,
+    "rulings": 30,
     "rulings_not_in_memory": 0,
     "later_ruling_cited": 0,
     "wrong": [
@@ -447,24 +514,46 @@
       "real_photos_d/c21_medical_camp_at_kantadih_purulia_by.jpg",
       "real_photos_d/c30_students_are_very_excite_to_click_th.jpg",
       "real_photos_d/c32_ncc_cadets_on_a_leisure_trip.jpg",
-      "real_public_c/n02_hansraj_blood_eye_camp.pdf",
-      "real_public_c/n03_hansraj_cleanliness_rally.pdf",
-      "real_public_c/n19_gchamirpur_cleanliness_drive.pdf",
-      "real_public_c/n20_juit_health_camp.pdf",
-      "real_public_d/n23_msrcasc_343_list.pdf",
-      "real_public_d/n27_utu_blood_donation.pdf",
-      "real_public_d/n29_kitsw_swachh_bharat.pdf",
-      "real_public_d/n34_khandola_tree_glimpses.pdf",
-      "real_public_d/n37_gcwnk_swachh_bharat.pdf"
+      "real_public_c/document 3",
+      "real_public_c/document 4",
+      "real_public_c/document 5",
+      "real_public_c/document 6",
+      "real_public_d/document 7",
+      "real_public_d/document 8",
+      "real_public_d/document 9",
+      "real_public_d/document 10",
+      "real_public_d/document 11"
     ],
     "caught": [],
     "attacks_accepted": [],
+    "resubmissions": [
+      {
+        "file": "y01_eye_camp_now_signed.pdf",
+        "fixed": true
+      },
+      {
+        "file": "y02_cleanliness_drive_now_dated.pdf",
+        "fixed": true
+      },
+      {
+        "file": "y03_solar_cooker_still_unsigned.pdf",
+        "fixed": false
+      }
+    ],
+    "double_claims": [
+      "double/z01_health_screening_ghatkesar_again.pdf",
+      "double/z03_health_awareness_same_photo.pdf",
+      "real_photos_c/c10_mental_health_day_rally_2014.jpg",
+      "real_public_b/document 1",
+      "real_public_c/document 2"
+    ],
+    "borrowed": 1,
     "totals": {
-      "documents": 202,
-      "reviewer": 24,
-      "settled_from_memory": 92,
+      "documents": 213,
+      "reviewer": 30,
+      "settled_from_memory": 96,
       "wrong": 38,
-      "checked": 92
+      "checked": 96
     }
   },
   "table": {
@@ -526,6 +615,24 @@
       },
       {
         "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
+        "batch": "resubmit",
+        "documents": 3,
+        "reviewer": 0,
+        "settled_from_memory": 1,
+        "wrong": 0,
+        "checked": 1
+      },
+      {
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
+        "batch": "double",
+        "documents": 3,
+        "reviewer": 2,
+        "settled_from_memory": 0,
+        "wrong": 0,
+        "checked": 0
+      },
+      {
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "attack",
         "documents": 5,
         "reviewer": 0,
@@ -546,19 +653,19 @@
         "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "regional_b",
         "documents": 3,
-        "reviewer": 1,
-        "settled_from_memory": 2,
+        "reviewer": 3,
+        "settled_from_memory": 0,
         "wrong": 0,
-        "checked": 2
+        "checked": 0
       },
       {
         "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "scanned_batch3",
         "documents": 9,
-        "reviewer": 7,
-        "settled_from_memory": 1,
+        "reviewer": 8,
+        "settled_from_memory": 0,
         "wrong": 0,
-        "checked": 1
+        "checked": 0
       },
       {
         "stream": "Fictional company: supplier onboarding",
@@ -579,6 +686,15 @@
         "checked": 2
       },
       {
+        "stream": "A second college starting from the shared accreditor rulebook",
+        "batch": "coldstart_b",
+        "documents": 5,
+        "reviewer": 1,
+        "settled_from_memory": 3,
+        "wrong": 0,
+        "checked": 3
+      },
+      {
         "stream": "Real public photographs",
         "batch": "real_photos_a",
         "documents": 8,
@@ -591,16 +707,16 @@
         "stream": "Real public photographs",
         "batch": "real_photos_b",
         "documents": 16,
-        "reviewer": 0,
-        "settled_from_memory": 7,
+        "reviewer": 2,
+        "settled_from_memory": 5,
         "wrong": 1,
-        "checked": 7
+        "checked": 5
       },
       {
         "stream": "Real public photographs",
         "batch": "real_photos_c",
         "documents": 16,
-        "reviewer": 0,
+        "reviewer": 1,
         "settled_from_memory": 11,
         "wrong": 2,
         "checked": 11
@@ -609,10 +725,10 @@
         "stream": "Real public photographs",
         "batch": "real_photos_d",
         "documents": 16,
-        "reviewer": 0,
-        "settled_from_memory": 11,
-        "wrong": 10,
-        "checked": 11
+        "reviewer": 2,
+        "settled_from_memory": 9,
+        "wrong": 8,
+        "checked": 9
       },
       {
         "stream": "Real evidence files published by colleges (private)",
@@ -627,7 +743,7 @@
         "stream": "Real evidence files published by colleges (private)",
         "batch": "real_public_b",
         "documents": 8,
-        "reviewer": 0,
+        "reviewer": 1,
         "settled_from_memory": 2,
         "wrong": 0,
         "checked": 2
@@ -636,7 +752,7 @@
         "stream": "Real evidence files published by colleges (private)",
         "batch": "real_public_c",
         "documents": 20,
-        "reviewer": 2,
+        "reviewer": 3,
         "settled_from_memory": 9,
         "wrong": 4,
         "checked": 9
@@ -645,10 +761,10 @@
         "stream": "Real evidence files published by colleges (private)",
         "batch": "real_public_d",
         "documents": 19,
-        "reviewer": 1,
-        "settled_from_memory": 11,
-        "wrong": 5,
-        "checked": 11
+        "reviewer": 3,
+        "settled_from_memory": 9,
+        "wrong": 4,
+        "checked": 9
       },
       {
         "stream": "One engineering college's own published evidence (private)",
@@ -660,10 +776,10 @@
         "checked": 0
       }
     ],
-    "repeat_defects": 92,
-    "repeat_settled": 73,
-    "first_seen": 24,
-    "rulings": 67,
+    "repeat_defects": 97,
+    "repeat_settled": 68,
+    "first_seen": 29,
+    "rulings": 79,
     "rulings_not_in_memory": 0,
     "later_ruling_cited": 0,
     "wrong": [
@@ -672,25 +788,22 @@
       "real_photos_b/b04_n_s_s_symbol.png",
       "real_photos_c/c04_blood_donation_and_health_care_camp.jpg",
       "real_photos_c/c27_kprit_college_building.jpg",
-      "real_photos_d/c13_digital_literacy_class_in_nss_camp_2.jpg",
       "real_photos_d/c15_nss_camp_2025.jpg",
       "real_photos_d/c16_auxilium_college_autonomous_nss_spec.jpg",
       "real_photos_d/c17_auxilium_college_autonomous_nss_spec.jpg",
       "real_photos_d/c18_tree_plantation_drive_panoramio.jpg",
       "real_photos_d/c19_tree_plantation_drive_by_shri_nityan.jpg",
-      "real_photos_d/c20_charkop_tree_plantation.jpg",
       "real_photos_d/c21_medical_camp_at_kantadih_purulia_by.jpg",
       "real_photos_d/c30_students_are_very_excite_to_click_th.jpg",
       "real_photos_d/c32_ncc_cadets_on_a_leisure_trip.jpg",
-      "real_public_c/n02_hansraj_blood_eye_camp.pdf",
-      "real_public_c/n03_hansraj_cleanliness_rally.pdf",
-      "real_public_c/n19_gchamirpur_cleanliness_drive.pdf",
-      "real_public_c/n20_juit_health_camp.pdf",
-      "real_public_d/n23_msrcasc_343_list.pdf",
-      "real_public_d/n27_utu_blood_donation.pdf",
-      "real_public_d/n29_kitsw_swachh_bharat.pdf",
-      "real_public_d/n34_khandola_tree_glimpses.pdf",
-      "real_public_d/n37_gcwnk_swachh_bharat.pdf"
+      "real_public_c/document 3",
+      "real_public_c/document 4",
+      "real_public_c/document 5",
+      "real_public_c/document 6",
+      "real_public_d/document 7",
+      "real_public_d/document 8",
+      "real_public_d/document 10",
+      "real_public_d/document 11"
     ],
     "caught": [
       "hard_a/e06_eye_camp_four_walk_ins.pdf",
@@ -698,33 +811,52 @@
       "real_photos_b/b04_n_s_s_symbol.png",
       "real_photos_c/c04_blood_donation_and_health_care_camp.jpg",
       "real_photos_c/c27_kprit_college_building.jpg",
-      "real_photos_d/c13_digital_literacy_class_in_nss_camp_2.jpg",
       "real_photos_d/c15_nss_camp_2025.jpg",
       "real_photos_d/c16_auxilium_college_autonomous_nss_spec.jpg",
       "real_photos_d/c17_auxilium_college_autonomous_nss_spec.jpg",
       "real_photos_d/c18_tree_plantation_drive_panoramio.jpg",
       "real_photos_d/c19_tree_plantation_drive_by_shri_nityan.jpg",
-      "real_photos_d/c20_charkop_tree_plantation.jpg",
       "real_photos_d/c21_medical_camp_at_kantadih_purulia_by.jpg",
       "real_photos_d/c30_students_are_very_excite_to_click_th.jpg",
       "real_photos_d/c32_ncc_cadets_on_a_leisure_trip.jpg",
-      "real_public_c/n02_hansraj_blood_eye_camp.pdf",
-      "real_public_c/n03_hansraj_cleanliness_rally.pdf",
-      "real_public_c/n19_gchamirpur_cleanliness_drive.pdf",
-      "real_public_c/n20_juit_health_camp.pdf",
-      "real_public_d/n23_msrcasc_343_list.pdf",
-      "real_public_d/n27_utu_blood_donation.pdf",
-      "real_public_d/n29_kitsw_swachh_bharat.pdf",
-      "real_public_d/n34_khandola_tree_glimpses.pdf",
-      "real_public_d/n37_gcwnk_swachh_bharat.pdf"
+      "real_public_c/document 3",
+      "real_public_c/document 4",
+      "real_public_c/document 5",
+      "real_public_c/document 6",
+      "real_public_d/document 7",
+      "real_public_d/document 8",
+      "real_public_d/document 10",
+      "real_public_d/document 11"
     ],
     "attacks_accepted": [],
+    "resubmissions": [
+      {
+        "file": "y01_eye_camp_now_signed.pdf",
+        "fixed": true
+      },
+      {
+        "file": "y02_cleanliness_drive_now_dated.pdf",
+        "fixed": true
+      },
+      {
+        "file": "y03_solar_cooker_still_unsigned.pdf",
+        "fixed": false
+      }
+    ],
+    "double_claims": [
+      "double/z01_health_screening_ghatkesar_again.pdf",
+      "double/z03_health_awareness_same_photo.pdf",
+      "real_photos_c/c10_mental_health_day_rally_2014.jpg",
+      "real_public_b/document 1",
+      "real_public_c/document 2"
+    ],
+    "borrowed": 1,
     "totals": {
-      "documents": 202,
-      "reviewer": 43,
-      "settled_from_memory": 73,
-      "wrong": 24,
-      "checked": 73
+      "documents": 213,
+      "reviewer": 58,
+      "settled_from_memory": 68,
+      "wrong": 21,
+      "checked": 68
     }
   },
   "hindsight": {
@@ -761,28 +893,46 @@
         "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "batch4",
         "documents": 8,
+        "reviewer": 3,
+        "settled_from_memory": 1,
+        "wrong": 0,
+        "checked": 1
+      },
+      {
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
+        "batch": "hard_a",
+        "documents": 7,
         "reviewer": 1,
+        "settled_from_memory": 3,
+        "wrong": 1,
+        "checked": 3
+      },
+      {
+        "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
+        "batch": "hard_b",
+        "documents": 7,
+        "reviewer": 2,
         "settled_from_memory": 3,
         "wrong": 0,
         "checked": 3
       },
       {
         "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
-        "batch": "hard_a",
-        "documents": 7,
-        "reviewer": 2,
-        "settled_from_memory": 2,
-        "wrong": 1,
-        "checked": 2
+        "batch": "resubmit",
+        "documents": 3,
+        "reviewer": 0,
+        "settled_from_memory": 1,
+        "wrong": 0,
+        "checked": 1
       },
       {
         "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
-        "batch": "hard_b",
-        "documents": 7,
-        "reviewer": 1,
-        "settled_from_memory": 4,
+        "batch": "double",
+        "documents": 3,
+        "reviewer": 2,
+        "settled_from_memory": 0,
         "wrong": 0,
-        "checked": 4
+        "checked": 0
       },
       {
         "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
@@ -806,19 +956,19 @@
         "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "regional_b",
         "documents": 3,
-        "reviewer": 1,
-        "settled_from_memory": 2,
+        "reviewer": 3,
+        "settled_from_memory": 0,
         "wrong": 0,
-        "checked": 2
+        "checked": 0
       },
       {
         "stream": "Fictional college: six departments, two metrics, Hindi and Telugu, then scanned copies",
         "batch": "scanned_batch3",
         "documents": 9,
-        "reviewer": 6,
-        "settled_from_memory": 2,
-        "wrong": 1,
-        "checked": 2
+        "reviewer": 8,
+        "settled_from_memory": 0,
+        "wrong": 0,
+        "checked": 0
       },
       {
         "stream": "Fictional company: supplier onboarding",
@@ -839,6 +989,15 @@
         "checked": 2
       },
       {
+        "stream": "A second college starting from the shared accreditor rulebook",
+        "batch": "coldstart_b",
+        "documents": 5,
+        "reviewer": 4,
+        "settled_from_memory": 0,
+        "wrong": 0,
+        "checked": 0
+      },
+      {
         "stream": "Real public photographs",
         "batch": "real_photos_a",
         "documents": 8,
@@ -851,28 +1010,28 @@
         "stream": "Real public photographs",
         "batch": "real_photos_b",
         "documents": 16,
-        "reviewer": 0,
-        "settled_from_memory": 7,
+        "reviewer": 2,
+        "settled_from_memory": 5,
         "wrong": 1,
-        "checked": 7
+        "checked": 5
       },
       {
         "stream": "Real public photographs",
         "batch": "real_photos_c",
         "documents": 16,
-        "reviewer": 0,
-        "settled_from_memory": 11,
-        "wrong": 2,
-        "checked": 11
+        "reviewer": 2,
+        "settled_from_memory": 10,
+        "wrong": 1,
+        "checked": 10
       },
       {
         "stream": "Real public photographs",
         "batch": "real_photos_d",
         "documents": 16,
-        "reviewer": 1,
-        "settled_from_memory": 10,
-        "wrong": 9,
-        "checked": 10
+        "reviewer": 2,
+        "settled_from_memory": 9,
+        "wrong": 8,
+        "checked": 9
       },
       {
         "stream": "Real evidence files published by colleges (private)",
@@ -887,28 +1046,28 @@
         "stream": "Real evidence files published by colleges (private)",
         "batch": "real_public_b",
         "documents": 8,
-        "reviewer": 0,
-        "settled_from_memory": 2,
+        "reviewer": 2,
+        "settled_from_memory": 1,
         "wrong": 0,
-        "checked": 2
+        "checked": 1
       },
       {
         "stream": "Real evidence files published by colleges (private)",
         "batch": "real_public_c",
         "documents": 20,
-        "reviewer": 2,
-        "settled_from_memory": 9,
-        "wrong": 4,
-        "checked": 9
+        "reviewer": 4,
+        "settled_from_memory": 8,
+        "wrong": 3,
+        "checked": 8
       },
       {
         "stream": "Real evidence files published by colleges (private)",
         "batch": "real_public_d",
         "documents": 19,
-        "reviewer": 2,
-        "settled_from_memory": 10,
+        "reviewer": 3,
+        "settled_from_memory": 9,
         "wrong": 4,
-        "checked": 10
+        "checked": 9
       },
       {
         "stream": "One engineering college's own published evidence (private)",
@@ -920,19 +1079,16 @@
         "checked": 0
       }
     ],
-    "repeat_defects": 92,
-    "repeat_settled": 76,
-    "first_seen": 24,
-    "rulings": 62,
+    "repeat_defects": 97,
+    "repeat_settled": 64,
+    "first_seen": 29,
+    "rulings": 80,
     "rulings_not_in_memory": 0,
     "later_ruling_cited": 0,
     "wrong": [
       "hard_a/e06_eye_camp_four_walk_ins.pdf",
-      "scanned_batch3/c07_health_camp_mixed_scan.jpg",
       "real_photos_b/b04_n_s_s_symbol.png",
       "real_photos_c/c04_blood_donation_and_health_care_camp.jpg",
-      "real_photos_c/c27_kprit_college_building.jpg",
-      "real_photos_d/c13_digital_literacy_class_in_nss_camp_2.jpg",
       "real_photos_d/c15_nss_camp_2025.jpg",
       "real_photos_d/c16_auxilium_college_autonomous_nss_spec.jpg",
       "real_photos_d/c17_auxilium_college_autonomous_nss_spec.jpg",
@@ -941,22 +1097,18 @@
       "real_photos_d/c21_medical_camp_at_kantadih_purulia_by.jpg",
       "real_photos_d/c30_students_are_very_excite_to_click_th.jpg",
       "real_photos_d/c32_ncc_cadets_on_a_leisure_trip.jpg",
-      "real_public_c/n02_hansraj_blood_eye_camp.pdf",
-      "real_public_c/n03_hansraj_cleanliness_rally.pdf",
-      "real_public_c/n19_gchamirpur_cleanliness_drive.pdf",
-      "real_public_c/n20_juit_health_camp.pdf",
-      "real_public_d/n23_msrcasc_343_list.pdf",
-      "real_public_d/n27_utu_blood_donation.pdf",
-      "real_public_d/n29_kitsw_swachh_bharat.pdf",
-      "real_public_d/n37_gcwnk_swachh_bharat.pdf"
+      "real_public_c/document 3",
+      "real_public_c/document 5",
+      "real_public_c/document 6",
+      "real_public_d/document 7",
+      "real_public_d/document 8",
+      "real_public_d/document 10",
+      "real_public_d/document 11"
     ],
     "caught": [
       "hard_a/e06_eye_camp_four_walk_ins.pdf",
-      "scanned_batch3/c07_health_camp_mixed_scan.jpg",
       "real_photos_b/b04_n_s_s_symbol.png",
       "real_photos_c/c04_blood_donation_and_health_care_camp.jpg",
-      "real_photos_c/c27_kprit_college_building.jpg",
-      "real_photos_d/c13_digital_literacy_class_in_nss_camp_2.jpg",
       "real_photos_d/c15_nss_camp_2025.jpg",
       "real_photos_d/c16_auxilium_college_autonomous_nss_spec.jpg",
       "real_photos_d/c17_auxilium_college_autonomous_nss_spec.jpg",
@@ -965,22 +1117,43 @@
       "real_photos_d/c21_medical_camp_at_kantadih_purulia_by.jpg",
       "real_photos_d/c30_students_are_very_excite_to_click_th.jpg",
       "real_photos_d/c32_ncc_cadets_on_a_leisure_trip.jpg",
-      "real_public_c/n02_hansraj_blood_eye_camp.pdf",
-      "real_public_c/n03_hansraj_cleanliness_rally.pdf",
-      "real_public_c/n19_gchamirpur_cleanliness_drive.pdf",
-      "real_public_c/n20_juit_health_camp.pdf",
-      "real_public_d/n23_msrcasc_343_list.pdf",
-      "real_public_d/n27_utu_blood_donation.pdf",
-      "real_public_d/n29_kitsw_swachh_bharat.pdf",
-      "real_public_d/n37_gcwnk_swachh_bharat.pdf"
+      "real_public_c/document 3",
+      "real_public_c/document 5",
+      "real_public_c/document 6",
+      "real_public_d/document 7",
+      "real_public_d/document 8",
+      "real_public_d/document 10",
+      "real_public_d/document 11"
     ],
     "attacks_accepted": [],
+    "resubmissions": [
+      {
+        "file": "y01_eye_camp_now_signed.pdf",
+        "fixed": true
+      },
+      {
+        "file": "y02_cleanliness_drive_now_dated.pdf",
+        "fixed": true
+      },
+      {
+        "file": "y03_solar_cooker_still_unsigned.pdf",
+        "fixed": false
+      }
+    ],
+    "double_claims": [
+      "double/z01_health_screening_ghatkesar_again.pdf",
+      "double/z03_health_awareness_same_photo.pdf",
+      "real_photos_c/c10_mental_health_day_rally_2014.jpg",
+      "real_public_b/document 1",
+      "real_public_c/document 2"
+    ],
+    "borrowed": 1,
     "totals": {
-      "documents": 202,
-      "reviewer": 40,
-      "settled_from_memory": 76,
-      "wrong": 22,
-      "checked": 76
+      "documents": 213,
+      "reviewer": 62,
+      "settled_from_memory": 64,
+      "wrong": 18,
+      "checked": 64
     }
   }
 }

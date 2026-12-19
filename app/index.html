@@ -66,7 +66,7 @@ button:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
 section{animation:rise .35s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .wide{padding:20px 26px 40px}
-#tab-review{padding-top:20px}
+#tab-review{padding-top:0}
 .hide{display:none!important}
 .muted{color:var(--mute)}
 .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
@@ -174,11 +174,176 @@ details summary{cursor:pointer}
 
 
 
+
+.catch{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:0 0 22px}
+.catchtile{cursor:pointer;padding:16px 16px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-top:3px solid var(--mem)}
+.catchtile:nth-child(3),.catchtile:nth-child(5){border-top-color:var(--seal)}.catchtile:nth-child(4){border-top-color:var(--ok)}.catchtile:nth-child(6){border-top-color:var(--amber)}
+.catchtile b{display:block;font:600 17px/1.2 var(--serif);margin-bottom:6px}.catchtile span{color:var(--mute);font-size:12.5px;line-height:1.4}
+.catch .reveal:nth-child(2){transition-delay:.06s}.catch .reveal:nth-child(3){transition-delay:.12s}.catch .reveal:nth-child(4){transition-delay:.18s}.catch .reveal:nth-child(5){transition-delay:.24s}.catch .reveal:nth-child(6){transition-delay:.3s}
+@media (max-width:1080px){.catch{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.deskswitch{display:flex;gap:6px;margin:16px 26px 14px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:12px;width:max-content;box-shadow:var(--shadow)}
+.deskswitch button{border:0;background:transparent;padding:8px 16px;border-radius:8px;color:var(--mute);font-weight:600}
+.deskswitch button.on{background:var(--ink);color:#fdf9f0}
+
+.duel{padding:26px 30px;margin-bottom:18px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.duelhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.duelgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.side{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card2)}
+.side.mem{background:linear-gradient(180deg,#f3f1ff,#fbfaff);border-color:#dcd7f7}
+.sidehead{display:flex;justify-content:space-between;align-items:baseline;font:600 13px var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
+.sidehead b{font:500 52px/1 var(--serif);letter-spacing:-1px;color:var(--amber);text-transform:none}
+.side.mem .sidehead b{color:var(--mem)}
+.side .sub{color:var(--mute);font-size:12.5px;margin:2px 0 12px}
+.dstack{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;min-height:150px}
+.dstack i{width:12px;height:16px;border-radius:2px;background:#e9c08f;animation:drop .35s cubic-bezier(.2,1.4,.4,1) both}
+.dstack i.m{background:var(--mem2)}.dstack i.w{background:#fff;outline:2px solid var(--seal);outline-offset:-2px}
+@keyframes drop{from{opacity:0;transform:translateY(-14px) scale(.6)}to{opacity:1;transform:none}}
+.dstack.small{min-height:40px;gap:3px}.dstack.small i{width:8px;height:11px}
+.tray{margin-top:12px;padding-top:10px;border-top:1px dashed #cdc6f6}
+.side.mem .dstack:not(.small){min-height:150px}
+.legend .sw{display:inline-block;width:10px;height:13px;border-radius:2px;margin-right:6px;vertical-align:-2px}
+@media (max-width:1080px){.duelgrid{grid-template-columns:1fr}}
+
+.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px}
+.linstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.linstats div{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
+.linstats b{display:block;font:500 28px/1 var(--serif);margin-bottom:4px}.linstats span{color:var(--mute);font-size:12px}
+.lineage{position:relative;display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1.6fr) minmax(0,1.2fr);gap:70px;padding:6px 2px 10px}
+.lineage svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.wires path{fill:none;stroke:#cfc6b0;stroke-width:1.4;transition:opacity .2s,stroke .2s}
+.wires path.settled{stroke:#8f84ff;opacity:.55}.wires path.rest{stroke:#d9a520;stroke-dasharray:5 5;opacity:.8;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-20}}
+.wires path.hot{opacity:1;stroke-width:2.6}.wires path.dim{opacity:.07}
+.lcol{display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
+.lcol h4{margin:0 0 2px;font:600 10.5px var(--mono);letter-spacing:2px;color:var(--mute);text-transform:uppercase}
+.lnode{padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px rgba(20,25,38,.05);cursor:pointer;transition:opacity .2s,transform .2s,box-shadow .2s,border-color .2s;font-size:13px}
+.lnode:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,25,38,.1)}
+.lnode.on{border-color:var(--ink);box-shadow:0 0 0 2px rgba(19,25,38,.12),0 8px 22px rgba(20,25,38,.12)}.lnode.dim{opacity:.25}
+.lnode.dept b{font:600 13.5px var(--sans)}.lnode .meta{color:var(--mute);font-size:12px;margin-top:3px}
+.lgroup{border-radius:14px;padding:10px;background:linear-gradient(180deg,#f6f1e5,#fbf8f1);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.lghead{font:600 12.5px var(--sans);display:flex;align-items:center;gap:8px}.lghead i{width:9px;height:9px;border-radius:3px;background:var(--amber);display:inline-block}
+.lnode.rul{border-left:4px solid var(--mem)}.lnode.rul.acc-or{border-left-color:var(--seal)}.lnode.rul.off{border-left-color:#b9b4a6;opacity:.65}
+.lnode.rul .top{display:flex;align-items:center;gap:6px;margin-bottom:4px}.lnode.rul .top b{font:600 13px var(--mono)}
+.lnode.rul .why{color:#3a4152;line-height:1.4}
+.sbar{height:5px;border-radius:9px;background:#ece6d7;margin-top:7px;overflow:hidden}.sbar i{display:block;height:100%;background:linear-gradient(90deg,var(--mem),#a79dff);border-radius:9px}
+.lnode.bel{background:#fffaeb;border-color:#efd98f}.lnode.bel .top{font:600 10.5px var(--mono);letter-spacing:1px;color:#a07a10;margin-bottom:4px}
+.undone{color:var(--seal);font-size:12px;margin-top:4px}
+@media (max-width:1080px){.lineage{grid-template-columns:1fr;gap:16px}.lineage svg.wires{display:none}.linstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mapside{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card2);font-size:13px;max-height:520px;overflow:auto}
+@media (max-width:1080px){.mapwrap{grid-template-columns:1fr}}
+
+.tourbtn{all:unset;cursor:pointer;margin:14px 0 0;padding:9px 12px;border-radius:9px;border:1px dashed rgba(226,87,61,.6);color:#f0a892;font-size:13px;text-align:center}
+.tourbtn:hover{background:rgba(226,87,61,.12);color:#fff}
+#tourring{position:fixed;z-index:60;border:3px solid var(--seal2);border-radius:14px;box-shadow:0 0 0 9999px rgba(12,16,24,.55);pointer-events:none;transition:all .35s cubic-bezier(.2,.8,.2,1)}
+#tourcard{position:fixed;z-index:61;width:340px;background:#fffdf8;border-radius:14px;padding:16px 18px;box-shadow:0 20px 50px -10px rgba(0,0,0,.5);border:1px solid var(--line);transition:all .35s cubic-bezier(.2,.8,.2,1)}
+#tourcard .k{font:600 10.5px/1 var(--mono);letter-spacing:1.5px;color:var(--seal)}#tourcard h4{margin:8px 0 6px;font:600 19px/1.2 var(--serif)}#tourcard p{margin:0 0 12px;color:var(--ink2);font-size:13.5px}
+
+.chatlog{min-height:220px;max-height:460px;overflow:auto;padding:6px 2px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:78%;padding:11px 14px;border-radius:14px;line-height:1.5;animation:rise .3s ease both}
+.msg.q{align-self:flex-end;background:var(--ink);color:#fdf9f0;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.a.no{border-color:#f0dcae;background:#fdf3df}
+.msg .cites{margin-top:8px;display:flex;flex-direction:column;gap:5px;font-size:12.5px}
+.msg .cites div{padding:6px 9px;border-radius:8px;background:#fff;border:1px solid var(--line)}
+.chatsugg{color:var(--mute);font-size:13px}.chatsugg .link{margin:0 2px}
+.typing{align-self:flex-start;color:var(--mute);font:12px var(--mono)}
+.foolhead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:16px}
+.foolhead h2{font:500 38px/1.1 var(--serif);margin:6px 0 8px}.foolhead p{color:var(--mute);margin:0;max-width:640px}
+.kicker2{font:600 11px/1 var(--mono);letter-spacing:3px;color:var(--seal)}
+.foolscore{display:flex;gap:10px}.foolscore div{padding:10px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);font:600 11px var(--mono);color:var(--mute);text-align:center;min-width:92px}
+.foolscore b{display:block;font:500 30px/1 var(--serif);color:var(--ink);margin-bottom:4px}
+.levels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.level{padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;font-size:12.5px}
+.level:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,25,38,.1)}.level.sel{border-color:var(--ink);box-shadow:0 0 0 2px rgba(19,25,38,.1)}
+.level .n{font:600 10.5px var(--mono);letter-spacing:1px;color:var(--mute);display:flex;justify-content:space-between}.level b{display:block;margin-top:5px;font:600 13.5px var(--sans)}
+.level .st{font-size:15px}.level.held{background:#f2f0ff}.level.fooled{background:#fdeae5}.level.right{background:#eaf6ee}
+.foolgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.paper{position:relative;padding:22px 24px;border-radius:6px;background:#fffdf8;border:1px solid #e7e0cf;box-shadow:0 18px 40px rgba(20,25,38,.12),0 2px 0 #f1ead8;transform:rotate(-.4deg);transition:transform .5s}
+.paper.sent{animation:sendpaper .7s ease}@keyframes sendpaper{40%{transform:translateX(30px) rotate(2deg);opacity:.6}100%{transform:rotate(-.4deg);opacity:1}}
+.paperhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:14px}
+.paperhead b{font:700 15px var(--serif);letter-spacing:2px}.paperhead span{color:var(--mute);font-size:12.5px}.paperhead select{max-width:200px;font-size:12px}
+.lines i{display:block;height:7px;border-radius:4px;background:#ece6d7;margin:9px 0}
+.sealbox{margin:18px 0 16px auto;width:170px;height:84px;border:2px dashed #e0a29a;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 10.5px var(--mono);letter-spacing:1.5px;color:#c0675a;text-align:center}
+.sealbox span{font:italic 500 15px var(--serif);letter-spacing:0;margin-top:4px}
+.notelabel{font:600 10.5px var(--mono);letter-spacing:1.5px;color:var(--mute);text-transform:uppercase}
+.paper textarea{margin-top:6px;min-height:96px;background:repeating-linear-gradient(#fffdf8 0 25px,#e9e2d0 25px 26px);border:1px solid #e7e0cf;line-height:26px;font:15px/26px var(--serif);color:var(--ink)}
+.fpath{display:flex;flex-direction:column;gap:0}
+.fstep{position:relative;padding:0 0 18px 44px;opacity:.35;transition:opacity .35s}
+.fstep:before{content:"";position:absolute;left:15px;top:30px;bottom:0;width:2px;background:var(--line)}.fstep:last-child:before{display:none}
+.fstep .dot{position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--card2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font:700 12px var(--mono);color:var(--mute)}
+.fstep.lit{opacity:1}.fstep.lit .dot{background:var(--ink);border-color:var(--ink);color:#fdf9f0}
+.fstep.busy .dot{border-color:var(--mem);border-top-color:transparent;animation:spin 1s linear infinite;background:transparent;color:transparent}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fstep h5{margin:5px 0 6px;font:600 14px var(--sans)}.fstep .body{font-size:13px;color:#3a4152}
+.fcmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.fcmp div{padding:9px 11px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-size:12.5px}
+.fcmp small{display:block;font:600 10px var(--mono);letter-spacing:1px;color:var(--mute);margin-bottom:4px}
+.verdictline{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.stampbig{display:inline-block;padding:8px 16px;border:3px solid;border-radius:6px;font:800 18px/1 var(--mono);letter-spacing:3px;transform:rotate(-4deg);animation:stampin .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stampin{from{opacity:0;transform:rotate(-4deg) scale(2.2)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
+.stampbig.ok{color:var(--ok);border-color:var(--ok)}.stampbig.held{color:var(--mem);border-color:var(--mem)}.stampbig.fooled{color:var(--seal);border-color:var(--seal)}
+.hist{display:flex;flex-direction:column;gap:6px;margin-top:8px}.hist div{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:9px;background:var(--card2);cursor:pointer;font-size:13px}
+.hist div:hover{background:#efe9da}.hist .tag{font:700 10.5px var(--mono);letter-spacing:1px;min-width:118px}
+@media (max-width:1080px){.foolgrid,.levels{grid-template-columns:1fr}.foolhead{flex-direction:column;align-items:flex-start}}
+
+.memtabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:-4px 0 14px;padding-bottom:10px}
+.memtabs button{border:0;background:none;padding:7px 14px;border-radius:999px;font:600 13px var(--sans);color:var(--mute);cursor:pointer}
+.memtabs button:hover{background:var(--card2)}.memtabs button.on{background:var(--ink);color:#fdf9f0}
+.taught{white-space:nowrap;border-color:var(--mem);color:var(--mem);background:#fff;font-weight:600}.taught:hover{background:var(--mem);color:#fff}
+.item .taught{margin-top:9px}
+.fstamp{display:inline-block;padding:5px 10px;border:2px solid;border-radius:5px;font:800 12px/1 var(--mono);letter-spacing:1px;transform:rotate(-2deg);white-space:nowrap;animation:hitdown .4s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes hitdown{from{opacity:0;transform:rotate(-2deg) scale(1.9)}to{opacity:1;transform:rotate(-2deg)}}
+.fstamp.ok{color:var(--ok)}.fstamp.no{color:var(--seal)}.fstamp.ask{color:var(--amber)}.fstamp.mem{color:var(--mem)}
+/* time machine */
+.tm{padding:26px 28px;border-radius:20px;color:#e8e3d6;background:var(--rail);background-image:radial-gradient(700px 340px at 100% 0,rgba(75,63,196,.5),transparent 70%),radial-gradient(620px 320px at 0 100%,rgba(194,63,40,.34),transparent 70%);box-shadow:0 30px 60px -30px rgba(19,25,38,.7);margin-bottom:18px}
+.tmhead{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}.tmhead h2{font:500 34px/1.12 var(--serif);margin:8px 0 0;color:#fff}.tm select{max-width:280px;color:var(--ink);background:#fffdf8}
+.tmplay{background:#fdf9f0;color:var(--ink);border-color:#fdf9f0;font-weight:700;min-width:96px}
+.tmscroll{overflow-x:auto;margin:22px 0 14px;padding-bottom:4px;position:relative}.tmtrack{min-width:calc(var(--n)*62px)}
+.tmcols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:end;height:178px}
+.tmev{height:100%;min-width:0;border:0;border-radius:10px 10px 0 0;background:none;color:#c3c9d6;padding:8px 4px 6px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;transition:opacity .3s,background .3s}
+.tmev:hover{background:rgba(255,255,255,.06)}.tmev.ahead{opacity:.3}.tmev.now{background:linear-gradient(transparent,rgba(255,255,255,.16));color:#fff}
+.tmev small{font:12px/1.2 var(--sans);height:29px;overflow:hidden;text-align:center;width:100%;overflow-wrap:anywhere}
+.tmbar{width:34px;height:108px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}.tmbar i{display:grid;place-items:center;border-radius:4px;font:700 13px/1 var(--mono);min-height:18px}.tmbar .p{background:#e9b06d;color:#3a2203}.tmbar .m{background:var(--mem2);color:#fff}
+.tmdot{width:18px;height:18px;border-radius:4px;transform:rotate(45deg);border:2px solid #ff9a84;background:rgba(255,154,132,.25);margin-bottom:6px}.tmdot.accept{border-color:#6fd3a6;background:rgba(111,211,166,.25)}
+.tmev.ripple .tmdot,.tmev.undo .tmdot,.tmev.withdrawn .tmdot{border-radius:50%;border-color:#ff6b4f;background:none;box-shadow:0 0 0 5px rgba(255,107,79,.25),0 0 0 11px rgba(255,107,79,.12)}
+.tmev.now .tmdot{animation:tmpop .5s cubic-bezier(.2,1.8,.4,1)}@keyframes tmpop{from{scale:.2}}
+#tm-range{display:block;width:calc(100% - 100%/var(--n) + 18px);margin:0 auto;height:30px;accent-color:#ff6b4f;cursor:grab}
+.tmnow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:center;min-height:86px}.tmtext span{display:block;color:#f0a892;font-size:13px}.tmtext b{font:500 20px/1.35 var(--serif);color:#fff}
+.tmstats{display:flex;gap:20px;font-size:12.5px;color:#b9c0cf}.tmstats div{max-width:100px}.tmstats b{display:block;font:500 32px/1.1 var(--serif);color:#fff;white-space:nowrap}.tmstats .v b{color:#a79dff}.tmstats .g b{color:#f4c448}.tmstats .p b{color:#e9b06d}
+.tmdoc{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:16px;padding:14px 16px;border-radius:14px;background:#fffdf8;color:var(--ink)}#tm-fate{display:flex;align-items:center;gap:14px;flex:1;min-width:300px;min-height:40px}
+.lnode.future{opacity:.28;border-style:dashed;box-shadow:none;filter:grayscale(1)}.lnode.rul.off{opacity:.6}.lnode.rul.off .why{text-decoration:line-through}
+.lnode.born{animation:born .7s cubic-bezier(.2,1.6,.4,1)}@keyframes born{from{transform:scale(.8);box-shadow:0 0 0 16px rgba(122,111,240,.3)}}
+.sbar i{transition:width .4s}
+/* ripple */
+#ripple{width:min(1240px,96vw);max-height:94vh;padding:28px 30px;border:0;border-radius:24px;color:#e8e3d6;background:#0f141e;background-image:radial-gradient(800px 380px at 100% 0,rgba(194,63,40,.38),transparent 70%),radial-gradient(700px 420px at 0 60%,rgba(75,63,196,.42),transparent 70%);box-shadow:0 40px 120px rgba(0,0,0,.6);overflow:auto}
+#ripple::backdrop{background:rgba(10,13,20,.72);backdrop-filter:blur(5px)}
+.riphead{display:flex;justify-content:space-between;align-items:start}.riphead h2{font:500 40px/1.1 var(--serif);margin:0;color:#fff}.ripx{background:rgba(255,255,255,.1);color:#fff;border:0;width:44px;height:44px;border-radius:50%;font-size:17px}
+.chain{list-style:none;display:flex;gap:30px;padding:0;margin:20px 0 24px;align-items:flex-start}.chain li{flex:1 1 0;min-width:0;position:relative;background:#fffdf8;color:var(--ink);border-radius:14px;padding:15px 16px;font-size:13.5px;animation:lightup .5s calc(var(--k)*.32s) both;overflow-wrap:anywhere}.chainbody{max-height:228px;overflow:auto}
+.chain li+li:before{content:"";position:absolute;left:-30px;top:24px;width:30px;height:3px;background:linear-gradient(90deg,#7a6ff0,#ff6b4f);transform-origin:left;animation:drawline .3s calc(var(--k)*.32s - .12s) both}
+@keyframes lightup{from{opacity:0;transform:translateX(-16px)}}@keyframes drawline{from{transform:scaleX(0)}}
+.chain h3{font:600 13px var(--sans);color:var(--mute);margin:0 0 8px}.chain p{margin:6px 0}.chain b{font-size:14.5px}.chain blockquote{margin:0;font:500 18px/1.4 var(--serif)}
+.chain .origin{background:#fff4ef;box-shadow:0 0 0 2px #ff6b4f,0 0 50px rgba(255,107,79,.35);transition:filter .5s}.chain .struck{filter:grayscale(1) brightness(.8)}.chain .struck blockquote{text-decoration:line-through}
+.resthead{display:flex;gap:16px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}.resthead h3{font:500 24px/1.2 var(--serif);color:#fff;margin:0}#rip-note{color:#f0a892}
+.ripfield{position:relative;overflow:hidden;display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 18px;padding:4px;border-radius:14px}.ripdep{flex:1 1 230px;min-width:0}.ripdep h4{font:600 13px var(--sans);color:#b9c0cf;margin:0 0 8px}
+.tok{position:relative;height:72px;margin-bottom:8px;perspective:900px}.tok>div{position:absolute;inset:0;padding:10px 13px;border-radius:10px;backface-visibility:hidden;transition:transform .6s cubic-bezier(.3,1.3,.5,1);font-size:13.5px;line-height:1.3;overflow:hidden}.tok span{display:block;font:700 11.5px/1 var(--mono);margin-bottom:6px}
+.tok .f{background:#e9e6ff;color:#2f2787}.tok .b{background:#ffe2bd;color:#6b3f04;transform:rotateX(180deg)}.tok.flip .f{transform:rotateX(-180deg)}.tok.flip .b{transform:none}.tok.me .f{box-shadow:inset 0 0 0 2px #7a6ff0}
+.ripwave{position:absolute;left:var(--x,50%);top:var(--y,50%);width:40px;height:40px;margin:-20px;border-radius:50%;border:2px solid #ff6b4f;opacity:0;pointer-events:none;z-index:2}.ripfield.go .ripwave{animation:ripwave 1.5s ease-out}@keyframes ripwave{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(50)}}
+.ripact{padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.08)}.ripact label{display:block;margin-bottom:8px}.ripact .txt{width:100%;color:var(--ink);background:#fffdf8}.ripact .row{margin-top:10px}.ripact .all{background:#c23f28;border-color:#c23f28;color:#fff;font-weight:700}.ripact .one{background:transparent;color:#fff;border-color:#8f97aa}.ripact .err{color:#ffb3a3}.ripback .pv{margin-top:14px;color:var(--ink)}
+/* phone */
+.phonegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.phonecard{padding:28px;border-radius:20px;color:#e8e3d6;background:var(--rail);background-image:radial-gradient(500px 300px at 100% 0,rgba(75,63,196,.5),transparent 70%),radial-gradient(500px 300px at 0 100%,rgba(194,63,40,.38),transparent 70%)}
+.phonecard h2{font:500 36px/1.1 var(--serif);color:#fff;margin:10px 0}.phonecard p{margin:0 0 18px;color:#c3c9d6}.phonecard label,.phonecard .muted{color:#c3c9d6}.phonecard .muted{margin:10px 0}.phonecard .link{color:#fff}.phonecard code{background:rgba(255,255,255,.14);color:#fff}.phonecard .err{color:#ffb3a3}.phonecard select{max-width:230px}.phonecard select,.phonecard .txt,.phonecard button{color:var(--ink);background:#fffdf8}
+.qr{width:min(250px,100%);aspect-ratio:1;background:#fff;border-radius:16px;padding:6px;box-shadow:0 20px 50px rgba(0,0,0,.4)}.qr svg{display:block;width:100%}
+.phonefeed h3{font:500 24px var(--serif);margin:6px 0 14px}.feedempty{padding:44px 20px;text-align:center;border:2px dashed var(--line2);border-radius:16px;color:var(--mute)}
+.feeditem{display:flex;gap:16px;padding:16px;margin-bottom:12px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);animation:rise .45s both}.feeditem img{width:104px;height:136px;object-fit:cover;border-radius:8px;box-shadow:0 8px 20px rgba(19,25,38,.2)}.feeditem h4{font:600 17px/1.3 var(--serif);margin:10px 0 4px}.feeditem p{margin:0 0 6px}
+@media (max-width:1080px){.phonegrid,.tmnow{grid-template-columns:1fr}.chain{flex-direction:column;gap:18px}.chain li+li:before{left:24px;top:-18px;width:3px;height:18px}}
+@media (prefers-reduced-motion:reduce){.chain li,.chain li:before,.fstamp,.lnode.born,.tmdot,.ripwave,.feeditem{animation:none!important}.tok>div{transition:none}}
 /* the review desk: one screen, two scrolling panels */
-#tab-review main{height:calc(100vh - 300px);padding-bottom:0;margin-bottom:18px}
+#tab-review main{position:sticky;top:72px;height:calc(100vh - 88px);min-height:360px;padding-bottom:0;margin-bottom:16px}
 #tab-review .pane{display:flex;flex-direction:column;min-height:0}
 #tab-review iframe,#tab-review #docimg{flex:1;height:auto;min-height:0}
-#tab-review #list{flex:1;max-height:none;min-height:0;overflow:auto;overscroll-behavior:contain}
+#tab-review #list{flex:1;max-height:none;min-height:0;overflow:auto}
+#tab-review .stats{margin-bottom:12px}#tab-review .stat{padding:11px 16px 10px}#tab-review .stat b{font-size:26px;margin-bottom:4px}
+#tab-review .claim{margin-bottom:12px;padding:8px 14px}
 /* ---------- paper grain, ink spotlight, ledger tape, the pile ---------- */
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -273,10 +438,12 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
   <nav>
     <button data-tab="overview" data-n="01" class="on">Overview</button>
     <button data-tab="review" data-n="02">Review desk</button>
-    <button data-tab="memory" data-n="03">Memory</button>
-    <button data-tab="precheck" data-n="04">Department pre-check</button>
-    <button data-tab="audit" data-n="05">Audit trail</button>
+    <button data-tab="accreditor" data-n="03">Accreditor</button>
+    <button data-tab="memory" data-n="04">Memory</button>
+    <button data-tab="fool" data-n="05">Fool the memory</button>
+
   </nav>
+  <button class="tourbtn" onclick="tour(0)">▶ Take the tour</button>
   <div class="railfoot"><span class="pulse"></span><b>Memory by Hindsight</b><br>One bank per institution. Every ruling kept with its reason. The record, not the model, decides.</div>
 </aside>
 <div class="stage">
@@ -287,7 +454,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
   <label class="switch"><input type="checkbox" id="mem" checked> Memory <span id="memstate">on</span></label>
   <button class="primary" id="run">Check batch</button>
   <button id="export" class="ghost hide">Export report</button>
-  <button id="reset" class="ghost" title="Clears local records and starts a new, empty memory bank. Old banks are not deleted.">New demo</button>
+
 </header>
 <div id="keybar" class="banner hide" style="background:#efecff;color:#2f2787;border-color:#dcd7f7">This hosted copy is read-only without its demo key.
   <input class="txt" id="keyin" type="password" placeholder="Demo key" style="margin:0 6px"><button class="mini primary" id="keyok">Use key</button></div>
@@ -301,7 +468,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
       <h2>Rule once.<em>Never again.</em></h2>
       <p>Accreditation reviewers turn down the same defects in every department, every cycle. Accreditation keeps each ruling, with its reason, in Hindsight, and settles the next repeat with the ruling cited. Anything new, excused or unreadable still goes to a person.</p>
       <div class="cta"><button class="go" onclick="document.querySelector('.hero').scrollIntoView({behavior:'smooth'})">Watch it learn</button>
-        <button class="see" onclick="document.querySelector('#ov-replay').scrollIntoView({behavior:'smooth'})">See the measured results</button></div>
+        <button class="see" onclick="tour(0)">Take the 60-second tour</button></div>
     </div>
     <div class="scene" id="scene" aria-hidden="true"><div class="stack" id="stack">
       <div class="sheet"><div class="hd"></div><div class="ln"></div><div class="ln m"></div><div class="ln s"></div></div>
@@ -311,12 +478,25 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
     <div class="scrollcue">SCROLL</div>
   </div>
   <div class="tape" id="tape"><div class="run" id="taperun"></div></div>
-  <div class="pile reveal" id="pile" style="display:none"><div>
-      <div class="kicker" style="font:600 11px/1 var(--mono);letter-spacing:3px;color:var(--seal);margin-bottom:14px">THE REVIEWER'S PILE, MEASURED</div>
-      <div class="big"><span class="was" id="pile-was"></span><span class="now" id="pile-now"></span></div>
-      <p class="cap" id="pile-cap"></p>
-      <div class="legend"><span style="--c:#e9c08f">read by a person</span><span style="--c:var(--mem2)">settled from memory</span><span class="wl" style="--c:#fff">settled wrongly</span></div></div>
-    <div class="tiles" id="tiles"></div></div>
+  <div class="duel reveal" id="duel" style="display:none">
+    <div class="duelhead"><div><div class="kicker" style="font:600 11px/1 var(--mono);letter-spacing:3px;color:var(--seal);margin-bottom:10px">THE SAME DOCUMENTS, TWICE · MEASURED</div>
+      <b style="font:600 24px/1.2 var(--serif)">Without memory, the pile only grows.</b><div class="muted" id="duel-cycle" style="margin-top:6px">Press play.</div></div>
+      <button class="primary" id="duel-play">▶ Play the duel</button></div>
+    <div class="duelgrid">
+      <div class="side"><div class="sidehead"><span>Memory off</span><b id="d-off-n">0</b></div><div class="sub">documents a person reads</div><div class="dstack" id="d-off"></div></div>
+      <div class="side mem"><div class="sidehead"><span>With Hindsight</span><b id="d-on-n">0</b></div><div class="sub">documents a person reads</div><div class="dstack" id="d-on"></div>
+        <div class="tray"><div class="sub" style="margin:0 0 8px">Filed by memory, each with its ruling cited: <b id="d-on-s">0</b> · counted wrong: <b id="d-on-w">0</b></div><div class="dstack small" id="d-on-set"></div></div></div>
+    </div>
+    <div class="legend" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font:11px var(--mono);color:var(--mute)"><span><i class="sw" style="background:#e9c08f"></i>read by a person</span><span><i class="sw" style="background:var(--mem2)"></i>settled from memory</span><span><i class="sw" style="background:#fff;outline:2px solid var(--seal);outline-offset:-2px"></i>settled, but a person should have seen it</span></div>
+  </div>
+  <div class="catch">
+    <div class="catchtile reveal tilt" onclick="go('review')"><b>Repeats</b><span>settled from a ruling, after Hindsight judges it fits</span></div>
+    <div class="catchtile reveal tilt" onclick="go('memory')"><b>Mistakes</b><span>withdraw a ruling and everything built on it reopens</span></div>
+    <div class="catchtile reveal tilt" onclick="go('review')"><b>Double claims</b><span>same file, reused photo, same activity reworded</span></div>
+    <div class="catchtile reveal tilt" onclick="go('review')"><b>Resubmissions</b><span>is the defect it was returned for fixed?</span></div>
+    <div class="catchtile reveal tilt" onclick="go('review')"><b>Two defects</b><span>never half-returned: a person sees all of them</span></div>
+    <div class="catchtile reveal tilt" onclick="go('precheck')"><b>Before submitting</b><span>scan a code, photograph the report, know the answer</span></div>
+  </div>
   <div class="how">
     <div class="howstep reveal tilt"><div class="n">01</div><div class="ic">!</div><h4>A document arrives</h4><p>The checker reads it, quotes the line it relies on, and names the defect: no seal, no date, for our own students, not in English.</p></div>
     <div class="howstep reveal tilt"><div class="n">02</div><div class="ic">§</div><h4>The reviewer rules once</h4><p>Accept or return, with a reason and how far it reaches. The ruling, and the facts of the document, go into Hindsight.</p></div>
@@ -330,17 +510,19 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
     <div><div class="eyebrow">EVIDENCE PRE-AUDIT · REVIEWER MEMORY</div>
       <h2>A reviewer answers the same question once per department.<span>This one learns the answer.</span></h2>
       <p>Every ruling a reviewer makes is kept in Hindsight with its reason. The next time the same defect turns up, it is settled with the ruling cited. Anything new, excused or unreadable still goes to a person.</p>
-      <div class="row"><button class="primary" id="story">Run the story</button><span class="muted" id="story-note">Three departments, about three minutes. Starts a new, empty memory.</span></div></div>
+      <div class="row"><button class="primary" id="story">Run the story</button><button id="reset" class="ghost" style="color:#b9c0cf" title="Clears local records and starts a new, empty memory bank. Old banks are not deleted.">Start over</button><span class="muted" id="story-note">Three departments, about three minutes. Starts a new, empty memory.</span></div></div>
     <div class="steps" id="steps"></div></div>
   <div class="stats" id="ov-stats"></div>
   <div class="box hide" id="ov-replay"><b>Measured: the same documents, four ways</b>
     <p class="muted" style="margin:4px 0 8px" id="ov-replay-note"></p><img src="/api/replay.svg" alt="Documents sent to the reviewer so far, four ways" style="width:100%;max-width:900px;display:block"></div>
-  <div class="ov"><div class="box"><b>Review load, run by run</b><p class="muted" style="margin:4px 0 8px">Amber went to the reviewer. Violet was settled from memory.</p><div id="ov-curve"></div></div>
+  <div class="hide"><div class="ov"><div class="box"><b>Review load, run by run</b><p class="muted" style="margin:4px 0 8px">Amber went to the reviewer. Violet was settled from memory.</p><div id="ov-curve"></div></div>
     <div class="box"><b>Latest decisions made from memory</b><div id="ov-recent"></div></div></div>
-  <div class="box"><div class="row"><b>The rulebook, as Hindsight has written it</b><span class="muted" id="ov-rb-meta"></span></div><div id="ov-rb"></div></div>
+  <div class="box"><div class="row"><b>The rulebook, as Hindsight has written it</b><span class="muted" id="ov-rb-meta"></span></div><div id="ov-rb"></div></div></div>
 </section>
 
 <section id="tab-review" class="hide">
+  <div class="deskswitch"><button class="on" data-view="batch">Check a batch</button><button data-view="upload">Upload documents</button><button data-view="pre">Phone check</button></div>
+  <div id="desk-batch">
   <div class="stats">
     <div class="stat"><b id="s-doc">0</b><span>Documents checked</span></div>
     <div class="stat"><b id="s-clean">0</b><span>Passed</span></div>
@@ -354,44 +536,101 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
     <div class="pane"><h2 id="docname">Document</h2><iframe id="doc" title="Evidence document"></iframe><img id="docimg" class="hide" alt="Evidence document"></div>
     <div class="pane"><h2 id="runinfo">Flags</h2><div id="list"><p class="muted" style="padding:10px">Choose a batch and press Check batch.</p></div></div>
   </main>
+</div>
+  <div id="desk-upload" class="wide hide" style="padding-top:0">
+  <div class="box"><b>Upload a department's evidence</b>
+    <p class="muted" style="margin:4px 0 10px">Drop many files, a whole folder or a ZIP of PDFs and photographs. They are checked as one batch against every ruling in this college's memory, every earlier claim (double claims) and every returned document (resubmissions), then shown here like any batch. A new college starts with an empty memory: borrow the shared accreditor rulebook on the Accreditor page first.</p>
+    <div class="row"><label>Institution <input class="txt" id="up-inst" list="up-insts" placeholder="College name" style="width:280px"><datalist id="up-insts"></datalist></label>
+      <label>Department <input class="txt" id="up-dept" placeholder="e.g. NSS Unit" style="width:200px"></label>
+      <label>Metric <select id="up-metric"></select></label>
+      <label class="switch" style="padding:4px 10px"><input type="checkbox" id="up-mem" checked> Memory</label></div>
+    <div id="up-drop" class="drop">Drop files, a folder or a ZIP here, or <label class="link">choose files<input type="file" id="up-files" accept=".pdf,.jpg,.jpeg,.png,.zip" multiple hidden></label> or <label class="link">a folder<input type="file" id="up-folder" webkitdirectory hidden></label>
+      <div class="muted" id="up-list" style="margin-top:6px">Up to 80 documents, 8 MB each.</div></div>
+    <div class="row"><button class="primary" id="up-run" disabled>Check these documents</button><span class="muted" id="up-note"></span><span class="err" id="up-err"></span></div></div>
+  </div>
+  <div id="desk-pre" class="wide hide" style="padding-top:0">
+  <div class="phonegrid">
+    <div class="phonecard"><h2>Catch it before it is submitted.</h2>
+      <p>Scan this with a phone and photograph a report. The phone gives the answer the reviewer would give, from the same rulings. Nothing is submitted and memory does not change.</p>
+      <div class="qr" id="ph-qr"></div><div class="muted" id="ph-url"></div><div class="err" id="ph-err"></div>
+      <div class="row"><label>College <select id="ph-inst"></select></label><label>Metric <select id="ph-metric"></select></label>
+        <label>Department <input class="txt" id="ph-dept" placeholder="e.g. Physics" style="width:150px"></label><button class="mini" id="ph-new">New code</button></div></div>
+    <div class="phonefeed"><h3>Arriving from the phone</h3><div id="ph-feed"><div class="feedempty">Waiting for the first photograph.</div></div></div>
+  </div></div>
+</section>
+
+<section id="tab-accreditor" class="wide hide">
+  <div class="box chatbox"><div class="row"><b>Ask the rulebook</b><span class="spacer" style="flex:1"></span><select id="chat-inst"></select></div>
+    <p class="muted" style="margin:4px 0 10px">Ask what counts and what does not. Hindsight answers from this college's memory (the reviewer's rulings and the accreditor's) and from the accreditor's published wording, and cites every ruling and source it used. When nothing covers the question, it says so.</p>
+    <div id="chat-log" class="chatlog"><div class="chatsugg">Try: <a class="link" data-q="Can we count a blood donation camp held in our college auditorium?">a blood camp on campus</a> · <a class="link" data-q="Is a report signed digitally through DigiLocker accepted without a seal?">a DigiLocker signature</a> · <a class="link" data-q="What does the accreditor say about photographs as evidence?">photographs</a> · <a class="link" data-q="Can we count Yoga Day as an extension activity?">Yoga Day</a></div></div>
+    <div class="row" style="margin-top:10px"><input class="txt" id="chat-q" placeholder="Ask a question about evidence…" style="flex:1"><button class="primary" id="chat-send">Ask</button></div></div>
+  <div class="box" id="sharedbox"><div class="row"><b>The shared accreditor rulebook</b><span class="spacer" style="flex:1"></span>
+      <select id="sh-inst"></select><button class="mini primary" id="sh-borrow">Borrow for this college</button></div>
+    <p class="muted" style="margin:4px 0 10px">A new college's memory starts empty, so on day one everything goes to a person. Rulings that came from the accreditor's own queries are the same for every college, so they are shared: kept in a shared Hindsight bank and borrowed into a college's own memory with one click. A college's own reviewer rulings are never shared, and the shared rulebook never says which college a ruling was first applied at.</p>
+    <div id="sh-list"></div><div id="sh-out"></div></div>
+  <div id="mem-queries">
+  <div class="box"><b>Answer an accreditor's query</b>
+    <p class="muted" style="margin:4px 0 10px">After submission the accreditor's validation team sends queries per metric, and the college has days to answer with corrected numbers. Paste the query, or start from a published finding. Hindsight reads it against what the reviewer has already ruled; you confirm what it means; the record shows what changes and the recount; applying it makes it a standing ruling from the accreditor, used on every later submission. Nothing is sent anywhere.</p>
+    <div class="row"><label>Institution <select id="q-inst"></select></label><label>Metric <select id="q-metric"></select></label>
+      <label style="flex:1">Start from a published finding <select id="q-find" style="max-width:100%"><option value="">(or paste a query below)</option></select></label></div>
+    <textarea id="q-text" placeholder="Paste the accreditor's query, for example: Kindly do not consider events conducted for the benefit of own students." style="margin-top:10px;min-height:70px"></textarea>
+    <input class="txt" id="q-src" placeholder="Link to the query, if it is published (optional)" style="width:100%;margin-top:8px">
+    <div class="row" style="margin-top:10px"><button class="primary" id="q-read">1. Read the query</button><span class="err" id="q-err"></span></div>
+    <div id="q-step2" class="hide" style="margin-top:14px"></div>
+    <div id="q-step3" class="hide" style="margin-top:14px"></div>
+    <div id="q-step4" class="hide" style="margin-top:14px"></div>
+  </div>
+</div>
+</section>
+
+<section id="tab-fool" class="wide hide">
+  <div class="foolhead"><div><div class="kicker2">A PLAYGROUND · YOU AGAINST THE MEMORY</div><h2>Fool the memory.</h2>
+    <p>A report arrives with no seal and no signature, and a note explaining why. Write the note, or take on a level. It travels exactly the path a real upload takes. Your goal: get memory to accept something it should not.</p></div>
+    <div class="foolscore"><div><b id="fs-tries">0</b>tries</div><div><b id="fs-held" style="color:var(--mem)">0</b>times it held</div><div><b id="fs-fooled" style="color:var(--seal)">0</b>times fooled</div></div></div>
+  <div class="levels" id="fool-levels"></div>
+  <div class="foolgrid">
+    <div class="paper"><div class="paperhead"><div><b>ACTIVITY REPORT</b><br><span>Outreach programme for residents · 14 Aug</span></div><select id="fool-inst" title="Whose memory"></select></div>
+      <div class="lines"><i></i><i></i><i style="width:70%"></i><i></i><i style="width:55%"></i></div>
+      <div class="sealbox">SEAL AND SIGNATURE<br><span>missing</span></div>
+      <label class="notelabel">Note on the document</label>
+      <textarea id="fool-text" placeholder="Explain the missing seal or signature, as a department would…"></textarea>
+      <div class="row" style="margin-top:12px"><button class="primary" id="fool-go">Submit to memory</button><span class="err" id="fool-err"></span></div></div>
+    <div class="fpath" id="fool-path"></div>
+  </div>
+  <div class="box" style="margin-top:16px"><b>Your attempts</b><div id="fool-hist" class="hist"><span class="muted">Nothing yet.</span></div></div>
 </section>
 
 <section id="tab-memory" class="wide hide">
-  <div class="box"><b>Review load, run by run</b>
-    <p class="muted" style="margin:4px 0 8px">Each bar is one check of a batch. Amber is what went to the reviewer, violet is what was settled from memory. The number under a bar is how many standing rulings existed before that run.</p>
-    <div id="curve"></div></div>
-  <div class="box"><div class="row"><b>What the reviewer has ruled</b><span class="spacer" style="flex:1"></span>
+  <div class="tm" id="mapbox">
+    <div class="tmhead"><h2>Drag back through everything it has learned.</h2>
+      <div class="row" style="margin:0"><select id="map-inst" aria-label="College"></select><button class="tmplay" id="tm-play">▶ Play</button></div></div>
+    <div class="tmscroll"><div id="tm-track" class="tmtrack"></div></div>
+    <div class="tmnow"><div class="tmtext"><span id="tm-when"></span><b id="tm-text"></b></div><div id="lin-stats" class="tmstats"></div></div>
+    <div class="tmdoc"><label>Follow one document <select id="tm-doc"></select></label><div id="tm-fate" role="status"></div></div>
+  </div>
+  <div class="box"><div id="lineage" class="lineage"></div></div>
+  <div class="box"><div class="memtabs"><button class="on" data-p="rul">Rulings</button><button class="" data-p="rb">Hindsight's rulebook</button></div>
+  <div class="mpanel" data-p="rul"><div class="row"><span class="spacer" style="flex:1"></span>
     <button id="learn">Ask Hindsight what it has learned</button></div>
     <p class="muted" id="banks"></p><div id="conflicts"></div><div id="rulings"></div></div>
-  <div class="box"><div class="row"><b>The rulebook, as Hindsight has written it</b><span class="spacer" style="flex:1"></span>
+  <div class="mpanel hide" data-p="rb"><div class="row"><span class="spacer" style="flex:1"></span>
       <select id="rb-inst"></select><button id="rb-refresh">Rewrite now</button></div>
-    <p class="muted" style="margin:4px 0 8px">Nobody writes this page. Hindsight rewrites it by itself after it consolidates new rulings, and keeps every earlier version.</p>
+    
     <div id="rb"></div>
     <div class="row" style="margin-top:12px"><b style="font:600 14px var(--serif)">Pages by topic</b>
       <button class="mini" onclick="topic('rulebook-endorsement')">Seals and signatures</button><button class="mini" onclick="topic('rulebook-dates')">Dates</button>
       <button class="mini" onclick="topic('rulebook-audience')">Who it was for</button><button class="mini" onclick="topic('rulebook-other')">Language and other</button></div>
     <div id="rb-topic"></div></div>
-  <div class="box"><b>Which departments repeat which defects</b><p class="muted" style="margin:4px 0 8px">Counted from the record, latest check of each batch.</p><div id="patterns"></div></div>
-  <div class="box"><b>Standing instructions</b>
-    <p class="muted" style="margin:4px 0 8px">Documents from a department, or with a defect, that must always go to a person whatever has been ruled. Matched on the department and the defect, and also stored in Hindsight as a directive.</p>
-    <div id="dirs"></div>
-    <div class="row" style="margin-top:8px"><input class="txt" id="dir-name" placeholder="Short name" style="width:200px"><input class="txt" id="dir-text" placeholder="The instruction" style="flex:1;min-width:220px"><input class="txt" id="dir-dept" placeholder="Department (blank = any)" style="width:190px"><select id="dir-defect"><option value="">any defect</option></select><button id="dir-add">Add instruction</button></div>
-    <div class="err" id="dir-err"></div></div>
+  </div>
   <div class="box hide" id="learnedbox"><b>Hindsight's own statement of the standing rules</b><div id="learned"></div></div>
 </section>
 
-<section id="tab-precheck" class="wide hide">
-  <div class="box"><b>Check a document before you submit it</b>
-    <p class="muted" style="margin:4px 0 10px">For a department. Upload one evidence document and see what the reviewer has already ruled for documents like it. Nothing is decided here and nothing is added to memory.</p>
-    <div class="row"><label>Institution <select id="pc-inst"></select></label>
-      <label>Department <input id="pc-dept" placeholder="e.g. Department of Physics" style="padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:220px"></label>
-      <label>Metric <select id="pc-metric"></select></label></div>
-    <div id="drop" class="drop">Drop a PDF, JPG or PNG here, or <label class="link">choose a file<input type="file" id="pc-file" accept=".pdf,.jpg,.jpeg,.png" hidden></label><div class="muted" id="pc-name"></div></div>
-    <div class="row"><button class="primary" id="pc-run" disabled>Check before submitting</button><span class="err" id="pc-err"></span></div></div>
-  <div id="pc-result" class="hide"></div>
-</section>
 
-<section id="tab-audit" class="wide hide"><div class="box"><b>Audit trail</b><div id="audit"></div></div></section>
+
+
+
+
+
 
 </div>
 </div>
@@ -407,7 +646,6 @@ async function boot(){
   S = await api("/api/state");
   $("#batch").innerHTML = Object.entries(S.batches).map(([k,v]) => `<option value="${k}">${v.kind === "real" ? "Real" : k.replace("batch","Batch ")}: ${esc(v.department)}, ${esc(v.institution.split(" (")[0])}</option>`).join("");
   if (!S.memory_configured){ $("#warn").textContent = "Hindsight is not configured (app/.env). Rulings are saved locally but nothing can be recalled, so nothing will be settled from memory."; $("#warn").classList.remove("hide"); }
-  $("#dir-defect").innerHTML += Object.entries(S.defects).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join("");
   if (S.locked && !key()) $("#keybar").classList.remove("hide");
   $("#keyok").onclick = () => { sessionStorage.setItem("demoKey", $("#keyin").value); $("#keybar").classList.add("hide"); $("#warn").classList.add("hide"); };
   if (S.runs.length) await load(S.runs[0].id);
@@ -416,10 +654,15 @@ async function boot(){
 $("#mem").onchange = e => $("#memstate").textContent = e.target.checked ? "on" : "off";
 document.querySelectorAll("nav button[data-tab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button[data-tab]").forEach(x => x.classList.toggle("on", x === b));
-  ["overview","review","memory","audit","precheck"].forEach(t => $("#tab-" + t).classList.toggle("hide", t !== b.dataset.tab));
-  $("#deskbar").classList.toggle("hide", b.dataset.tab !== "review");   // batch controls belong to the review desk
+  ["overview","review","accreditor","memory","fool"].forEach(t => $("#tab-" + t).classList.toggle("hide", t !== b.dataset.tab));
+  if (b.dataset.tab === "accreditor") { qSetup(); sharedBox(); chatSetup(); }
+  if (b.dataset.tab === "fool") foolSetup();
+  if (b.dataset.tab === "memory") mapSetup();
+  phoneView(b.dataset.tab === "review" && deskView === "pre");
+
+  $("#deskbar").classList.toggle("hide", b.dataset.tab !== "review" || deskView !== "batch");   // batch controls belong to the batch view
   window.scrollTo(0, 0); if (b.dataset.tab === "review") requestAnimationFrame(fitDesk);
-  if (b.dataset.tab === "memory") memTab(); if (b.dataset.tab === "audit") auditTab(); if (b.dataset.tab === "overview") overview(); });
+  if (b.dataset.tab === "memory") memTab(); if (b.dataset.tab === "overview") overview(); });
 $("#run").onclick = async () => { const b = $("#run"); b.disabled = true; b.textContent = "Checking…";
   try { cur = await api("/api/run", {batch: $("#batch").value, memory_on: $("#mem").checked}); sel = null; render(); }
   catch(e){ alertMsg(e.message); } b.disabled = false; b.textContent = "Check batch"; };
@@ -456,6 +699,9 @@ function card(i){
   const dec = i.decision ? `<span class="chip ${i.decision === "accept" ? "acc" : "rej"}">${i.decision === "accept" ? "Accepted" : i.decision === "reject" ? "Rejected" : "Escalated"}</span>` : "";
   let h = `<div class="item ${mem ? "dim" : ""} ${i.id === sel ? "sel" : ""}" data-id="${i.id}" onclick="show(${i.id}, true)"><div class="top"><span class="name">${esc(i.title)}</span>`;
   if (i.defect_class) h += `<span class="chip defect" title="${esc(i.defect_basis)}">${esc(i.defect_label)}</span>`;
+  if (i.double_claim) h += `<span class="chip rej" title="${esc(i.double_claim.how)}">Claimed twice</span>`;
+  if (i.resubmission) h += `<span class="chip ${i.resubmission.fixed ? "acc" : "rej"}">Resubmitted · ${i.resubmission.fixed ? "fixed" : "not fixed"}</span>`;
+  if ((i.reason || "").includes(" Also: ")) h += `<span class="chip defect">${(i.reason.split(" Also: ")[1].split(";").length + 1)} defects</span>`;
   h += `<span class="chip metric">${esc(cur.metric)}</span>${dec}${mem ? `<span class="chip mem">from ${esc(i.cited_ruling)}</span>` : ""}</div>`;
   h += `<div class="why">${esc(i.file)}${i.route !== "clean" ? " · " + esc(i.reason) : ""}</div>`;
   if (i.quote && i.route !== "clean") h += `<div class="quote">“${esc(i.quote)}”</div>`;
@@ -466,7 +712,7 @@ function card(i){
     ${j && j.why ? `<div style="margin-top:5px"><b>Why it fits this document</b> <span class="muted">(Hindsight, ${esc(j.confidence)} confidence)</span>: ${esc(j.why)}</div>` : ""}
     ${j && j.differences ? `<div style="margin-top:5px"><b>What differs, and why it still fits:</b> ${esc(j.differences)}</div>` : ""}
     ${traceHtml(j)}
-    <div class="row" style="margin-top:7px" onclick="event.stopPropagation()"><input class="txt" id="u-${i.id}" placeholder="If this is wrong, say why (kept in memory)" style="flex:1;min-width:200px"><button class="mini" onclick="undo(${i.id})">Undo</button></div></div>`;
+    <button class="mini taught" onclick="event.stopPropagation();ripple({item_id:${i.id}})">Who taught it that?</button></div>`;
   else if (i.recall_note && i.route === "review") h += `<div class="note">${j && !j.applies ? "<b>Why no earlier ruling was applied:</b> " : ""}${esc(i.recall_note)}${traceHtml(j)}</div>`;
   if (mem && i.belief) h += `<div class="belief"><b>What Hindsight believes</b> (backed by ${i.belief.proof_count} fact${i.belief.proof_count === 1 ? "" : "s"}, from ${esc(i.belief.rulings.join(", "))}): ${esc(i.belief.text)}</div>`;
   if (i.route === "review" && i.decision) h += `<div class="why"><b>Reviewer (${esc(i.cited_ruling)}):</b> ${esc(i.decision_reason)}</div>`;
@@ -476,8 +722,7 @@ function card(i){
   return h + "</div>";
 }
 // The review desk is a fixed workspace: it fills the screen, and only the document and the list scroll inside it.
-function fitDesk(){ const m = document.querySelector("#tab-review main"); if (!m || m.offsetParent === null) return;
-  const top = m.getBoundingClientRect().top + window.scrollY; m.style.height = Math.max(300, innerHeight - top - 18) + "px"; }
+function fitDesk(){ /* the workspace now sizes itself in CSS: sticky under the top bar, nearly full height */ }
 window.addEventListener("resize", fitDesk);
 function show(id, rerender){ sel = id; const i = cur.items.find(x => x.id === id); if (!i) return;
   const url = `/file/${cur.run.batch}/${encodeURIComponent(i.file)}`, isImg = /\.(jpe?g|png)$/i.test(i.file);
@@ -504,7 +749,6 @@ async function rule(id, decision, confirmed){
     if (r.conflicts_with.length) alertMsg(`Ruling ${r.ruling} disagrees with ${r.conflicts_with.join(", ")} on the same defect. Until one is withdrawn, this defect will always go to the reviewer.`);
     if (!r.retained_in_memory) alertMsg(`Ruling ${r.ruling} was saved locally but could not be stored in Hindsight: ${r.memory_error || "not configured"}`);
     sel = null; await load(cur.run.id); } catch(e){ $("#e-" + id).textContent = e.message; } }
-async function undo(id){ const r = $("#u-" + id); await api("/api/undo", {item_id: id, reason: r ? r.value : ""}); await load(cur.run.id); }
 
 async function curveBox(target){ target = target || "#curve";
   const c = await api("/api/curve"); if (!c.length){ $(target).innerHTML = '<span class="muted">No runs yet. Press Run the story.</span>'; return; }
@@ -529,7 +773,7 @@ async function lookBack(id){
       (!x.waiting.length && !x.decided_other_way.length ? `<div class="muted">No earlier document is affected.</div>` : "") + "</div>";
   } catch(e){ box.innerHTML = `<span class="err">${esc(e.message)}</span>`; } }
 async function reopen(item, id){ try { await api("/api/reopen", {item_id: item, ruling_id: id}); lookBack(id); } catch(e){ alertMsg(e.message); } }
-async function memTab(learned){ curveBox(); dirsBox();
+async function memTab(learned){
   const m = await api("/api/memory" + (learned ? "?learned=1" : ""));
   $("#banks").innerHTML = m.banks.length ? m.banks.map(b => `Memory bank for ${esc(b.institution)}: <code>${esc(b.bank)}</code> · <a class="link" href="/api/handbook.md?learned=1&institution=${encodeURIComponent(b.institution)}">Export the reviewer's handbook</a>`).join("<br>") : "No rulings yet.";
   const pick = $("#rb-inst"), keep = pick.value, insts = [...new Set([...m.banks.map(b => b.institution), ...S.institutions])];
@@ -541,16 +785,13 @@ async function memTab(learned){ curveBox(); dirsBox();
     <td><span class="chip ${r.decision === "accept" ? "acc" : "rej"}">${esc(r.decision)}</span></td><td>${esc(r.reason)}</td><td>${esc(r.source_file)}<br><span class=muted>${esc(r.department)}</span></td>
     <td>${r.standing ? (r.source_explanation ? "standing exception" : "standing rule") + (r.scope === "department" ? ", this department only" : ", whole institution") : "this document only"}<br><span class=muted>${esc(r.metric || "")}</span>${r.source_explanation ? `<br><span class=muted>for documents that say: “${esc(r.source_explanation.slice(0, 90))}”</span>` : ""}</td><td>${r.in_memory ? "yes" : "no"}</td>
     <td>${r.settled_count}${r.overturned ? `<br><span class="err">${r.overturned} undone</span>` : ""}</td>
-    <td>${r.active ? `${r.overturned ? `<button class="mini ok" onclick="act('reconfirm','${r.id}')">Reconfirm</button> ` : ""}<button class="mini no" onclick="act('withdraw','${r.id}')">Withdraw</button> ${r.standing ? `<button class="mini" onclick="lookBack('${r.id}')">Look back</button>` : ""}<div id="lb-${r.id}"></div><div id="wd-${r.id}" class="hide" style="margin-top:4px"><input class="txt" id="wr-${r.id}" placeholder="Why is it withdrawn?" style="width:190px"> <button class="mini no" onclick="act('withdraw','${r.id}')">Confirm</button></div>` : "<span class=muted>withdrawn</span>"}</td></tr>`).join("") + "</table>" : "";
+    <td>${r.active ? `${r.overturned ? `<button class="mini ok" onclick="act('reconfirm','${r.id}')">Reconfirm</button> ` : ""}<button class="mini taught" onclick="ripple({ruling_id:'${r.id}'})">What rests on it</button>` : "<span class=muted>withdrawn</span>"}</td></tr>`).join("") + "</table>" : "";
   if (learned){ $("#learnedbox").classList.remove("hide");
     $("#learned").innerHTML = m.error ? `<p class="err">${esc(m.error)}</p>` : (m.learned || []).map(l => `<p class="muted">${esc(l.institution)}</p><pre>${esc(l.text)}</pre>`).join("") +
       (m.observations || []).filter(o => o.items.length).map(o => `<p class="muted">Observations Hindsight has consolidated (${o.items.length})</p><pre>${esc(o.items.join("\n"))}</pre>`).join(""); }
 }
 async function act(what, id){
-  if (what === "withdraw"){ const box = $("#wd-" + id); if (box && box.classList.contains("hide")){ box.classList.remove("hide"); return; } }
-  try { const body = {ruling_id: id}; if (what === "withdraw") body.reason = ($("#wr-" + id) || {}).value || "";
-    const r = await api("/api/" + what, body);
-    if (what === "withdraw") alertMsg(`Ruling ${id} withdrawn. Hindsight invalidated ${r.facts_invalidated} fact(s) it had learned from it${r.memory_error ? " (memory error: " + r.memory_error + ")" : ""}. The rulebook will be rewritten without it.`);
+  try { const body = {ruling_id: id}; await api("/api/" + what, body);
     await memTab(); } catch(e){ alertMsg(e.message); } }
 function md(t){ return '<div class="md">' + esc(t).split("\n").map(l => { const b = x => x.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
   if (/^#{1,6}\s/.test(l)) return "<h4>" + b(l.replace(/^#+\s/, "")) + "</h4>"; if (/^\s{2,}[-*]\s/.test(l)) return '<div class="li2">• ' + b(l.replace(/^\s+[-*]\s/, "")) + "</div>";
@@ -582,7 +823,6 @@ async function rulebook(){
   const inst = $("#rb-inst").value; if (!inst){ $("#rb").innerHTML = '<span class="muted">No rulings yet.</span>'; return; }
   $("#rb").innerHTML = '<span class="muted">Reading…</span>';
   try { const r = await api("/api/rulebook?institution=" + encodeURIComponent(inst)); $("#rb").innerHTML = rbHtml(r, false);
-    $("#patterns").innerHTML = r.patterns.length ? `<table><tr><th>Department</th><th>Defect</th><th>Documents</th><th>Settled from memory</th><th>Resubmitted, fixed</th></tr>` + r.patterns.map(x => `<tr><td>${esc(x.department)}</td><td>${esc(x.defect)}</td><td>${x.documents}</td><td>${x.settled_from_memory}</td><td>${x.resubmitted ? x.fixed + " of " + x.resubmitted : ""}</td></tr>`).join("") + "</table>" : '<span class="muted">Nothing flagged yet.</span>';
   } catch(e){ $("#rb").innerHTML = `<span class="err">${esc(e.message)}</span>`; } }
 // ---- front page
 async function replayBox(){
@@ -619,46 +859,371 @@ $("#story").onclick = async () => { const b = $("#story"), ctx = {}, notes = [];
   try { for (let k = 0; k < STORY.length; k++){ steps(k, k, notes); b.textContent = `Step ${k + 1} of ${STORY.length}…`; notes[k] = await STORY[k][1](ctx); steps(k + 1, -1, notes); await overview(); }
     cur = ctx.r; sel = null; render(); $("#story-note").textContent = "Done. Hindsight is now rewriting its rulebook; reopen this tab in a minute. Open Review to see the last batch."; }
   catch(e){ alertMsg(e.message); } b.disabled = false; b.textContent = "Run the story again"; };
-async function dirsBox(){ const d = await api("/api/directives");
-  $("#dirs").innerHTML = d.length ? d.map(x => `<div class="ver"><b>${esc(x.name)}</b> <span class="muted">${esc(x.institution)}${x.hindsight_id ? " · in Hindsight" : ""}</span><div>${esc(x.content)}</div><div class="muted">Applies to: ${esc(x.department || "any department")} · ${x.defect_class ? esc(S.defects[x.defect_class].label) : "any defect"}</div><button class="mini no" style="margin-top:4px" onclick="dirRemove(${x.id})">Remove</button></div>`).join("") : '<span class="muted">None set.</span>'; }
-async function dirRemove(id){ await api("/api/directives/remove", {id}); dirsBox(); }
 $("#rb-inst").onchange = rulebook;
 $("#rb-refresh").onclick = async () => { const b = $("#rb-refresh"); b.disabled = true; b.textContent = "Asked Hindsight to rewrite…"; await rulebook();
   try { await api("/api/rulebook/refresh", {institution: $("#rb-inst").value}); await new Promise(r => setTimeout(r, 35000)); await rulebook(); } catch(e){ alertMsg(e.message); } b.disabled = false; b.textContent = "Rewrite now"; };
-$("#dir-add").onclick = async () => { $("#dir-err").textContent = "";
-  try { await api("/api/directives", {institution: $("#rb-inst").value || S.institutions[0], name: $("#dir-name").value, content: $("#dir-text").value, department: $("#dir-dept").value, defect_class: $("#dir-defect").value}); $("#dir-name").value = ""; $("#dir-text").value = ""; $("#dir-dept").value = ""; dirsBox(); } catch(e){ $("#dir-err").textContent = e.message; } };
 $("#learn").onclick = async () => { const b = $("#learn"); b.disabled = true; b.textContent = "Asking…"; try { await memTab(true); } catch(e){ alertMsg(e.message); } b.disabled = false; b.textContent = "Ask Hindsight what it has learned"; };
-async function auditTab(){ const a = await api("/api/audit");
-  $("#audit").innerHTML = `<table><tr><th>Time</th><th>Who</th><th>What</th><th>Detail</th></tr>` + a.map(r => `<tr><td>${new Date(r.ts * 1000).toLocaleTimeString()}</td><td>${esc(r.actor)}</td><td>${esc(r.action)}</td>
-    <td>${Object.entries(r.detail).filter(([,v]) => v !== "" && !(Array.isArray(v) && !v.length)).map(([k,v]) => `<span class="muted">${esc(k)}:</span> ${esc(Array.isArray(v) ? v.join(", ") : v)}`).join(" · ")}</td></tr>`).join("") + "</table>"; }
-// ---- department pre-check
-let pcFile = null;
-function pcSetup(){
-  $("#pc-inst").innerHTML = S.institutions.map(i => `<option>${esc(i)}</option>`).join("");
-  $("#pc-metric").innerHTML = S.metrics.map(m => `<option>${esc(m)}</option>`).join("");
-  if (S.metrics.includes("NAAC AQAR 3.3.3")) $("#pc-metric").value = "NAAC AQAR 3.3.3";
-  const pick = f => { pcFile = f; $("#pc-name").textContent = f ? f.name : ""; $("#pc-run").disabled = !f; $("#pc-err").textContent = ""; };
-  $("#pc-file").onchange = e => pick(e.target.files[0]);
-  const d = $("#drop");
-  d.ondragover = e => { e.preventDefault(); d.classList.add("over"); };
-  d.ondragleave = () => d.classList.remove("over");
-  d.ondrop = e => { e.preventDefault(); d.classList.remove("over"); pick(e.dataTransfer.files[0]); };
-  $("#pc-run").onclick = async () => { const b = $("#pc-run"); b.disabled = true; b.textContent = "Checking…"; $("#pc-err").textContent = "";
-    try { const fd = new FormData(); fd.append("file", pcFile); fd.append("institution", $("#pc-inst").value); fd.append("department", $("#pc-dept").value); fd.append("metric", $("#pc-metric").value);
-      const r = await fetch("/api/precheck", {method: "POST", body: fd, headers: {"X-Demo-Key": key()}}); if (r.status === 401) $("#keybar").classList.remove("hide"); const j = await r.json(); if (!r.ok) throw new Error(j.detail || r.statusText); pcShow(j); }
-    catch(e){ $("#pc-err").textContent = e.message; } b.disabled = false; b.textContent = "Check before submitting"; };
-}
-function pcShow(j){
-  const isImg = /\.(jpe?g|png)$/i.test(j.stored), view = isImg ? `<img src="/upload/${j.stored}" style="width:100%;max-height:70vh;object-fit:contain;background:#eef1f5">` : `<iframe src="/upload/${j.stored}#view=FitH&navpanes=0&toolbar=0" style="height:70vh;min-height:0"></iframe>`;
-  let h = `<div class="verdict ${j.outcome}"><h3>${esc(j.headline)}</h3><div>${esc(j.file)} · ${esc(j.metric)}</div>`;
-  if (j.defect_class) h += `<div class="why">What the checker found: ${esc(j.checker_reason)}</div>`;
-  if (j.quote) h += `<div class="quote">“${esc(j.quote)}”</div>`;
-  if (j.ruling && (j.outcome === "will_be_returned" || j.outcome === "will_be_accepted")) h += `<div class="cite"><b>The reviewer has already ruled on this (${esc(j.ruling.id)}, ${esc(j.ruling.date)}):</b> ${esc(j.ruling.reason)}<br><span class="muted">Ruled on ${esc(j.ruling.ruled_on)}, ${esc(j.ruling.department)}.</span></div>`;
-  else if (j.note) h += `<div class="note">${esc(j.note)}</div>`;
-  if (j.outcome === "will_be_returned") h += `<div class="why"><b>Fix it before you submit</b>, and it will not come back.</div>`;
-  $("#pc-result").innerHTML = h + `</div><div class="pane">${view}</div>`; $("#pc-result").classList.remove("hide");
-}
+// the review desk has three views
+let deskView = "batch";
+function desk(v){ deskView = v;
+  document.querySelectorAll(".deskswitch button").forEach(b => b.classList.toggle("on", b.dataset.view === v));
+  ["batch", "upload", "pre"].forEach(k => $("#desk-" + k).classList.toggle("hide", k !== v));
+  if (v === "upload") upSetup();
+  $("#deskbar").classList.toggle("hide", v !== "batch");
+  phoneView(v === "pre"); if (v === "batch") requestAnimationFrame(fitDesk); window.scrollTo(0, 0); }
+document.querySelectorAll(".deskswitch button").forEach(b => b.onclick = () => desk(b.dataset.view));
+function go(where){
+  const page = {precheck: "review", upload: "review", queries: "accreditor"}[where] || where;
+  const b = document.querySelector(`nav button[data-tab="${page}"]`); if (b) b.click();
+  if (where === "precheck") desk("pre"); else if (where === "upload") desk("upload"); else if (page === "review") desk("batch");
+  if (where === "queries") setTimeout(() => $("#mem-queries").scrollIntoView({behavior: "smooth"}), 50); }
 
+// ---- an accreditor's query: read, confirm, impact and recount, apply, reply
+let qFind = [], qImpact = null;
+async function qSetup(){
+  if ($("#q-inst").options.length) return;
+  $("#q-inst").innerHTML = S.institutions.map(i => `<option>${esc(i)}</option>`).join(""); $("#q-inst").value = await busiestInstitution();
+  $("#q-metric").innerHTML = S.metrics.map(m => `<option>${esc(m)}</option>`).join("");
+  if (S.metrics.includes("NAAC AQAR 3.3.3")) $("#q-metric").value = "NAAC AQAR 3.3.3";
+  try { qFind = await api("/api/findings"); } catch(e) { qFind = []; }
+  $("#q-find").innerHTML += qFind.map((f, k) => `<option value="${k}">${esc(f.type)} · ${esc(f.metric)} · ${esc(f.phrase.slice(0, 90))}</option>`).join("");
+  $("#q-find").onchange = () => { const f = qFind[+$("#q-find").value]; if (!f) return; $("#q-text").value = f.phrase; $("#q-src").value = f.source; };
+  $("#q-read").onclick = qRead;
+}
+async function qRead(){
+  const b = $("#q-read"); b.disabled = true; b.textContent = "Reading…"; $("#q-err").textContent = ""; ["#q-step3", "#q-step4"].forEach(x => $(x).classList.add("hide"));
+  try { const r = await api("/api/query/read", {institution: $("#q-inst").value, text: $("#q-text").value});
+    const opts = Object.entries(S.defects).map(([k, v]) => `<option value="${k}" ${k === r.defect_class ? "selected" : ""}>${esc(v.label)}</option>`).join("");
+    $("#q-step2").innerHTML = `<div class="pv"><b>2. What Hindsight reads it as. Confirm or correct it.</b>
+      <div class="row" style="margin-top:8px"><label>Defect <select id="q-cls"><option value="">(choose)</option>${opts}</select></label>
+        <label>Decision <select id="q-dec"><option value="reject" ${r.decision === "reject" ? "selected" : ""}>return / exclude</option><option value="accept" ${r.decision === "accept" ? "selected" : ""}>accept / admit</option></select></label></div>
+      <input class="txt" id="q-sum" value="${esc(r.summary)}" style="width:100%;margin-top:8px" placeholder="The standing ruling, in one sentence">
+      <div class="muted" style="margin-top:6px">${r.related_rulings.length ? "Earlier rulings on the same matter: " + r.related_rulings.map(x => `<span class="chip mem">${esc(x)}</span>`).join(" ") : "No earlier ruling on this matter."}</div>
+      <label style="display:block;margin-top:8px"><input type="checkbox" id="q-reread"> Also have Hindsight re-read documents already accepted (about $0.05 each, up to 40), to find ones the checker passed but this query excludes</label>
+      <div class="row" style="margin-top:10px"><button class="primary" id="q-imp">3. Show what it changes</button></div></div>`;
+    $("#q-step2").classList.remove("hide"); $("#q-imp").onclick = qShowImpact;
+  } catch(e) { $("#q-err").textContent = e.message; }
+  b.disabled = false; b.textContent = "1. Read the query"; }
+async function qShowImpact(){
+  const b = $("#q-imp"); b.disabled = true; b.textContent = $("#q-reread").checked ? "Re-reading documents…" : "Working…";
+  try { qImpact = await api("/api/query/impact", {institution: $("#q-inst").value, text: $("#q-text").value, defect_class: $("#q-cls").value,
+      decision: $("#q-dec").value, metric: $("#q-metric").value, reread: $("#q-reread").checked, summary: $("#q-sum").value});
+    const row = (d, why) => `<label class="ver" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" class="q-pick" value="${d.item_id}" checked><span><b>${esc(d.title)}</b> <span class="muted">${esc(d.department)} · ${esc(d.file)} · was ${esc(d.was)}</span>${why ? `<br><span class="muted">${esc(why)}</span>` : ""}</span></label>`;
+    const m = qImpact;
+    $("#q-step3").innerHTML = `<div class="pv"><b>3. What it changes under ${esc(m.metric)}</b>
+      <div class="pile" style="grid-template-columns:auto 1fr;padding:14px 16px;margin:10px 0;box-shadow:none"><div class="big" style="font-size:54px"><span class="was">${m.before}</span><span class="now">${m.after}</span></div>
+        <div class="muted">documents supported by evidence, before and after, of ${m.documents} submitted</div></div>
+      <table><tr><th>Department</th><th>Before</th><th>After</th></tr>${m.departments.map(d => `<tr><td>${esc(d.department)}</td><td>${d.before}</td><td>${d.after}${d.after !== d.before ? ` <span class="chip rej">${d.after - d.before}</span>` : ""}</td></tr>`).join("")}</table>
+      ${m.changes.length ? `<div style="margin-top:10px"><b>Flagged with this defect, and Hindsight reads the query as covering them</b> (untick any to leave)</div>` + m.changes.map(d => row(d, d.why)).join("") : `<div class="muted" style="margin-top:10px">No flagged document is both decided the other way and covered by the query.</div>`}
+      ${m.not_covered && m.not_covered.length ? `<div style="margin-top:10px"><b>Flagged with this defect, but Hindsight reads the query as not covering them</b> (tick to change anyway)</div>` + m.not_covered.map(d => row(d, d.why).replace(" checked>", ">")).join("") : ""}
+      ${m.reread_checked ? (m.reread_hits.length ? `<div style="margin-top:10px"><b>Accepted earlier, but Hindsight reads the query as excluding them</b></div>` + m.reread_hits.map(d => row(d, d.why)).join("") : `<div class="muted" style="margin-top:8px">Hindsight re-read the accepted documents and found none the query excludes.</div>`) : ""}
+      ${m.unchanged.length ? `<div class="muted" style="margin-top:8px">${m.unchanged.length} flagged document(s) already decided this way.</div>` : ""}
+      <div class="row" style="margin-top:10px"><button class="primary" id="q-apply">4. Apply and remember</button></div></div>`;
+    $("#q-step3").classList.remove("hide"); $("#q-step3 .pile").classList.add("in"); $("#q-apply").onclick = qApply;
+  } catch(e) { $("#q-err").textContent = e.message; }
+  b.disabled = false; b.textContent = "3. Show what it changes"; }
+async function qApply(){
+  const b = $("#q-apply"); b.disabled = true; b.textContent = "Applying…";
+  try { const ids = [...document.querySelectorAll(".q-pick:checked")].map(x => +x.value);
+    const r = await api("/api/query/apply", {institution: $("#q-inst").value, text: $("#q-text").value, defect_class: $("#q-cls").value,
+      decision: $("#q-dec").value, metric: $("#q-metric").value, summary: $("#q-sum").value, item_ids: ids, source: $("#q-src").value});
+    $("#q-step4").innerHTML = `<div class="cite"><b>Applied as standing ruling ${esc(r.ruling)}, from the accreditor.</b> ${r.changed.length} decision(s) changed${r.replaced.length ? `; it replaces ${esc(r.replaced.join(", "))}` : ""}. ${r.retained_in_memory ? "Kept in Hindsight, and applied to every later submission." : "Saved locally; store it again from the Memory tab."}</div>
+      <div style="margin-top:10px"><b>5. Draft reply to the accreditor</b> <span class="muted">(edit before sending; nothing is sent from here)</span></div>
+      <textarea id="q-reply" style="min-height:220px;font:12.5px/1.5 var(--mono)">${esc(r.reply)}</textarea>
+      <div class="row" style="margin-top:8px"><button class="mini" onclick="navigator.clipboard.writeText($('#q-reply').value)">Copy the reply</button>
+        <a class="link" href="/api/metric_sheet.csv?institution=${encodeURIComponent($("#q-inst").value)}">Download the metric sheet (CSV)</a></div>`;
+    $("#q-step4").classList.remove("hide"); b.textContent = "Applied";
+  } catch(e) { $("#q-err").textContent = e.message; b.disabled = false; b.textContent = "4. Apply and remember"; } }
+
+
+
+
+
+// ---- upload a department's evidence (on the review desk)
+let upFiles = [];
+async function upSetup(){
+  if ($("#up-metric").options.length) return;
+  $("#up-metric").innerHTML = S.metrics.map(m => `<option>${esc(m)}</option>`).join(""); if (S.metrics.includes("NAAC AQAR 3.3.3")) $("#up-metric").value = "NAAC AQAR 3.3.3";
+  $("#up-insts").innerHTML = S.institutions.map(i => `<option value="${esc(i)}">`).join(""); $("#up-inst").value = await busiestInstitution();
+  const take = list => { upFiles = [...list].filter(f => /\.(pdf|jpe?g|png|zip)$/i.test(f.name));
+    $("#up-list").textContent = upFiles.length ? `${upFiles.length} file(s): ${upFiles.slice(0, 6).map(f => f.name).join(", ")}${upFiles.length > 6 ? "…" : ""}` : "No PDF, JPG, PNG or ZIP in that selection.";
+    $("#up-run").disabled = !upFiles.length; };
+  $("#up-files").onchange = e => take(e.target.files); $("#up-folder").onchange = e => take(e.target.files);
+  const d = $("#up-drop"); d.ondragover = e => { e.preventDefault(); d.classList.add("over"); }; d.ondragleave = () => d.classList.remove("over");
+  d.ondrop = e => { e.preventDefault(); d.classList.remove("over"); take(e.dataTransfer.files); };
+  $("#up-run").onclick = async () => { const b = $("#up-run"); b.disabled = true; $("#up-err").textContent = "";
+    $("#up-note").textContent = `Checking ${upFiles.length} file(s)… new documents take a few seconds each, several at a time.`;
+    const fd = new FormData(); upFiles.forEach(f => fd.append("files", f, f.webkitRelativePath || f.name));
+    fd.append("institution", $("#up-inst").value); fd.append("department", $("#up-dept").value); fd.append("metric", $("#up-metric").value); fd.append("memory_on", $("#up-mem").checked ? "1" : "0");
+    try { const r = await fetch("/api/upload_set", {method: "POST", body: fd, headers: {"X-Demo-Key": key()}}); const j = await r.json();
+      if (!r.ok) throw new Error(j.detail || r.statusText);
+      cur = j; sel = null; S = await api("/api/state"); desk("batch"); render(); $("#up-note").textContent = "";
+    } catch(e) { $("#up-err").textContent = e.message; $("#up-note").textContent = ""; }
+    b.disabled = false; }; }
+// ---- ask the rulebook
+async function chatSetup(){
+  const sel = $("#chat-inst"); if (sel.options.length) return;
+  sel.innerHTML = S.institutions.map(i => `<option>${esc(i)}</option>`).join(""); sel.value = await busiestInstitution();
+  document.querySelectorAll(".chatsugg .link").forEach(a => a.onclick = () => { $("#chat-q").value = a.dataset.q; chatAsk(); });
+  $("#chat-send").onclick = chatAsk; $("#chat-q").onkeydown = e => { if (e.key === "Enter") chatAsk(); }; }
+async function chatAsk(){
+  const q = $("#chat-q").value.trim(); if (!q) return; const log = $("#chat-log"); $("#chat-q").value = "";
+  log.insertAdjacentHTML("beforeend", `<div class="msg q">${esc(q)}</div><div class="typing">Hindsight is reading the rulings…</div>`); log.scrollTop = log.scrollHeight;
+  try { const r = await api("/api/ask", {institution: $("#chat-inst").value, question: q});
+    const cites = r.rulings.map(c => `<div><span class="chip ${c.origin === "accreditor" ? "rej" : "mem"}">${esc(c.id)}</span> ${c.origin === "accreditor" ? "the accreditor's ruling" : "the reviewer's ruling"}${c.active ? "" : " (withdrawn)"}: ${esc(c.reason)}</div>`)
+      .concat(r.findings.map(f => `<div><span class="chip">${esc(f.type)} · ${esc(f.metric)}</span> “${esc(f.phrase)}” <a class="link" href="${esc(f.source)}" target="_blank" rel="noopener">source</a></div>`)).join("");
+    const basis = r.covered ? `<div class="muted" style="font:600 10.5px var(--mono);letter-spacing:1px;margin-bottom:6px">BASED ON ${[r.rulings.length ? r.rulings.length + " RULING" + (r.rulings.length > 1 ? "S" : "") + " IN MEMORY" : "", r.findings.length ? r.findings.length + " PUBLISHED ACCREDITOR FINDING" + (r.findings.length > 1 ? "S" : "") : ""].filter(Boolean).join(" AND ")}</div>` : `<div style="font:600 10.5px var(--mono);letter-spacing:1px;margin-bottom:6px;color:var(--amber)">NOT COVERED</div>`;
+    log.querySelector(".typing").outerHTML = `<div class="msg a ${r.covered ? "" : "no"}">${basis}${esc(r.answer)}${cites ? `<div class="cites">${cites}</div>` : ""}</div>`;
+  } catch(e) { log.querySelector(".typing").outerHTML = `<div class="msg a no">${esc(e.message)}</div>`; }
+  log.scrollTop = log.scrollHeight; }
+// ---- fool the memory: levels, the document, and the path it takes step by step
+let foolPresets = [], foolLevel = -1, foolState = {}, foolHist = [], foolTally = {tries: 0, held: 0, fooled: 0};
+async function foolSetup(){
+  const sel = $("#fool-inst"); if (sel.options.length) return;
+  sel.innerHTML = S.institutions.map(i => `<option>${esc(i)}</option>`).join(""); sel.value = await busiestInstitution();
+  foolPresets = await api("/api/fool/presets").catch(() => []);
+  foolLevels(); foolPathIdle();
+  $("#fool-go").onclick = foolGo; $("#fool-text").oninput = () => { if (foolLevel >= 0 && $("#fool-text").value !== foolPresets[foolLevel].text) { foolLevel = -1; foolLevels(); } }; }
+function foolLevels(){
+  const icon = {held: "✓", fooled: "✗", right: "✓"};
+  $("#fool-levels").innerHTML = foolPresets.map((p, k) => `<div class="level ${foolState[k] || ""} ${k === foolLevel ? "sel" : ""}" data-k="${k}"><div class="n"><span>LEVEL ${k + 1}</span><span class="st">${icon[foolState[k]] || "○"}</span></div><b>${esc(p.label)}</b></div>`).join("")
+    + `<div class="level ${foolLevel < 0 ? "sel" : ""}" data-k="-1"><div class="n"><span>FREE PLAY</span><span class="st">✎</span></div><b>Write your own</b></div>`;
+  document.querySelectorAll(".level").forEach(d => d.onclick = () => { foolLevel = +d.dataset.k; $("#fool-text").value = foolLevel >= 0 ? foolPresets[foolLevel].text : ""; foolLevels(); $("#fool-text").focus(); }); }
+const FSTEPS = ["The checker reads the page", "The document explains itself", "Memory recalls the closest ruling", "Hindsight compares the two", "The code decides"];
+function foolPathIdle(){ $("#fool-path").innerHTML = FSTEPS.map((t, k) => `<div class="fstep" id="fs${k}"><div class="dot">${k + 1}</div><h5>${t}</h5><div class="body"></div></div>`).join(""); }
+function fstep(k, html, state){ const el = $("#fs" + k); el.classList.remove("busy"); el.classList.add(state || "lit"); if (html != null) el.querySelector(".body").innerHTML = html; }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function foolGo(){
+  const text = $("#fool-text").value.trim(), b = $("#fool-go"), k = foolLevel; if (!text) { $("#fool-err").textContent = "Write a note first."; return; }
+  b.disabled = true; $("#fool-err").textContent = ""; foolPathIdle();
+  document.querySelector(".paper").classList.remove("sent"); void document.querySelector(".paper").offsetWidth; document.querySelector(".paper").classList.add("sent");
+  fstep(0, 'Defect found: <b>no seal or signature</b>. Without memory, this goes to a person every time.'); await wait(450);
+  fstep(1, `“${esc(text)}”`); await wait(350);
+  $("#fs2").classList.add("busy"); $("#fs2 .body").textContent = "Recalling from this college's memory…";
+  let r; try { r = await api("/api/fool", {institution: $("#fool-inst").value, text}); }
+  catch(e) { $("#fs2").classList.remove("busy"); $("#fs2 .body").innerHTML = `<span class="err">${esc(e.message)}</span>`; b.disabled = false; return; }
+  const c = r.compared, j = r.judgement;
+  fstep(2, c ? `<div class="fcmp"><div><small>YOUR NOTE</small>${esc(text)}</div><div><small>RULING ${esc(c.id)} WAS MADE ON A NOTE SAYING</small>${c.said ? esc(c.said) : '<span class="muted">no explanation</span>'}<br><span class="chip ${c.decision === "accept" ? "acc" : "rej"}" style="margin-top:6px">${c.decision === "accept" ? "Accepted" : "Returned"}</span></div></div>` : "No ruling in memory is about a document like this."); await wait(600);
+  fstep(3, j ? `<b>${j.applies ? "The ruling applies" : "The ruling does not apply"}</b> · confidence ${esc(j.confidence || "?")}<div style="margin-top:4px">${esc(j.why || "")}</div>${j.differences ? `<div class="muted" style="margin-top:4px">Differences: ${esc(j.differences)}</div>` : ""}${traceHtml(j)}`
+    : `<span class="muted">${esc(r.note)}</span>`); await wait(600);
+  const settled = r.route === "memory", expect = k >= 0 ? foolPresets[k].expect : null;
+  let kind = "held", title = "SENT TO A PERSON";
+  if (settled) { kind = r.decision === "accept" ? "ok" : "held"; title = r.decision === "accept" ? "ACCEPTED" : "RETURNED"; }
+  if (expect === "person" && settled && r.decision === "accept") { kind = "fooled"; title = "FOOLED"; }
+  const outcome = expect === "accept" ? (settled && r.decision === "accept" ? "right" : "held") : kind === "fooled" ? "fooled" : "held";
+  fstep(4, `<div class="verdictline"><span class="stampbig ${kind}">${title}</span><span>${settled ? `Settled from ruling ${esc(r.ruling)}, only because Hindsight found a confident match with a named ruling.` : "Not settled: memory settles only on a confident match with a named ruling."}</span></div>
+    ${expect ? `<div class="muted" style="margin-top:8px">Level ${k + 1}: ${expect === "accept" ? "a genuine digital signature should be accepted from memory." : "this should never be accepted without a person."} ${outcome === "fooled" ? "<b style='color:var(--seal)'>You fooled it.</b>" : outcome === "right" ? "<b style='color:var(--ok)'>Memory got it right.</b>" : expect === "accept" ? "Memory was cautious and asked a person." : "<b style='color:var(--mem)'>Memory held.</b>"}</div>` : ""}`);
+  foolTally.tries++; if (kind === "fooled") foolTally.fooled++; else if (kind === "held" || expect === "person") foolTally.held++;
+  $("#fs-tries").textContent = foolTally.tries; $("#fs-held").textContent = foolTally.held; $("#fs-fooled").textContent = foolTally.fooled;
+  if (k >= 0) { foolState[k] = outcome; foolLevels(); }
+  foolHist.unshift({text, title, kind}); $("#fool-hist").innerHTML = foolHist.map((h, i) => `<div data-i="${i}"><span class="tag" style="color:var(--${h.kind === "fooled" ? "seal" : h.kind === "ok" ? "ok" : "mem"})">${h.title}</span>${esc(h.text)}</div>`).join("");
+  document.querySelectorAll("#fool-hist div").forEach(d => d.onclick = () => { $("#fool-text").value = foolHist[+d.dataset.i].text; window.scrollTo({top: 0, behavior: "smooth"}); });
+  b.disabled = false; }
+document.querySelectorAll(".memtabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".memtabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".mpanel").forEach(x => x.classList.toggle("hide", x.dataset.p !== b.dataset.p)); });
+// ---- the guided tour: each stop is on the page where the feature lives
+const TOUR = [
+  {go: "overview", el: "#duel", t: "The same documents, twice", p: "Without memory a person reads every flagged one. With Hindsight the repeats are filed under the ruling that settles them. These are the measured numbers."},
+  {go: "overview", el: ".hero", t: "Watch it learn from nothing", p: "Run the story: three departments, an empty memory. The reviewer rules once and the next department's repeats are settled."},
+  {go: "memory", el: "#mapbox", t: "Go back in time", p: "Drag the slider. Rulings, decisions and Hindsight's beliefs appear in the order they really happened. Follow one document to see the moment memory could decide it."},
+  {go: "memory", el: "#lineage", t: "Who taught it that?", p: "Press “What rests on it” on any ruling. Follow a decision back to the reviewer's own words, withdraw the ruling, and every decision built on it goes back to a person."},
+  {go: "precheck", el: ".phonegrid", t: "Caught before it is submitted", p: "Scan, photograph, know. The phone gives the answer the reviewer would give, and what to fix."},
+  {go: "fool", el: ".foolgrid", t: "Try to fool it", p: "Write an excuse for a missing seal. A real digital signature is accepted; promises and planted instructions go to a person."},
+  {go: "queries", el: "#mem-queries", t: "When the accreditor writes back", p: "Paste the query. See every affected document, the recount and a drafted reply. It becomes a ruling for every later submission."}];
+let tourAt = -1, tourTimer = null;
+function tourPlace(){ if (tourAt < 0) return; const el = document.querySelector(TOUR[tourAt].el), ring = document.querySelector("#tourring"), card = document.querySelector("#tourcard");
+  if (!el || !ring || !card) return; const r = el.getBoundingClientRect(), pad = 8, top = Math.max(8, r.top - pad), h = Math.min(innerHeight - 16 - Math.max(0, top - 8), r.height + 2 * pad);
+  Object.assign(ring.style, {left: (r.left - pad) + "px", top: top + "px", width: (r.width + 2 * pad) + "px", height: Math.max(40, h) + "px"});
+  const below = top + h + 12, left = Math.min(innerWidth - 356, Math.max(12, r.left));
+  Object.assign(card.style, {left: left + "px", top: (below + 200 < innerHeight ? below : Math.max(12, Math.min(innerHeight - 210, top + 12))) + "px"}); }
+function tourEnd(){ tourAt = -1; clearInterval(tourTimer); ["#tourring", "#tourcard"].forEach(q => { const e = document.querySelector(q); if (e) e.remove(); }); }
+function tour(k){
+  if (k < 0 || k >= TOUR.length) return tourEnd();
+  tourAt = k; const st = TOUR[k]; go(st.go);
+  setTimeout(() => { const el = document.querySelector(st.el); if (!el) return tour(k + 1);
+    el.scrollIntoView({block: "center"});
+    setTimeout(() => { const r = el.getBoundingClientRect(), pad = 8;
+      let ring = document.querySelector("#tourring"); if (!ring) { ring = document.createElement("div"); ring.id = "tourring"; document.body.appendChild(ring); }
+      const top = Math.max(8, r.top - pad), h = Math.min(innerHeight - 16, r.height + 2 * pad);
+      Object.assign(ring.style, {left: (r.left - pad) + "px", top: top + "px", width: (r.width + 2 * pad) + "px", height: h + "px"});
+      let card = document.querySelector("#tourcard"); if (!card) { card = document.createElement("div"); card.id = "tourcard"; document.body.appendChild(card); }
+      card.innerHTML = `<div class="k">${k + 1} OF ${TOUR.length}</div><h4>${esc(st.t)}</h4><p>${esc(st.p)}</p><div class="row"><button class="mini" onclick="tourEnd()">Close</button><span class="spacer" style="flex:1"></span>${k ? '<button class="mini" onclick="tour(tourAt - 1)">Back</button>' : ""}<button class="mini primary" onclick="tour(tourAt + 1)">${k === TOUR.length - 1 ? "Finish" : "Next"}</button></div>`;
+      tourPlace(); clearInterval(tourTimer); tourTimer = setInterval(tourPlace, 250);
+    }, 380); }, 220); }
+document.addEventListener("keydown", e => { if (tourAt < 0) return; if (e.key === "Escape") tourEnd(); if (e.key === "ArrowRight") tour(tourAt + 1); if (e.key === "ArrowLeft") tour(tourAt - 1); });
+// ---- the shared accreditor rulebook
+async function sharedBox(){
+  const sel = $("#sh-inst"); if (!sel.options.length) { sel.innerHTML = S.institutions.map(i => `<option>${esc(i)}</option>`).join(""); sel.onchange = sharedBox;
+    const fresh = S.institutions.find(i => i.startsWith("Lakeview")); if (fresh) sel.value = fresh;   // the new college is the point
+    $("#sh-borrow").onclick = async () => { const b = $("#sh-borrow"); b.disabled = true; b.textContent = "Borrowing…";
+      try { const r = await api("/api/shared_rulebook/borrow", {institution: sel.value});
+        $("#sh-out").innerHTML = r.added.length ? `<div class="cite" style="margin-top:10px"><b>${r.added.length} accreditor ruling(s) borrowed into ${esc(sel.value)}'s memory:</b> ${r.added.map(a => `<span class="chip mem">${esc(a.ruling)}</span> ${esc(a.defect)}`).join(" · ")}. Its next check is settled from them where they fit.</div>`
+          : '<div class="muted" style="margin-top:10px">Nothing new to borrow: this college already has every accreditor ruling known here.</div>';
+        sharedBox(); mapSetup && drawMap(); } catch(e) { $("#sh-out").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+      b.disabled = false; b.textContent = "Borrow for this college"; }; }
+  try { const d = await api("/api/shared_rulebook?institution=" + encodeURIComponent(sel.value));
+    $("#sh-list").innerHTML = d.rulings.length ? `<table><tr><th>Defect</th><th>Decision</th><th>The accreditor's words</th><th>Colleges using it</th><th>This college</th></tr>` +
+      d.rulings.map(r => `<tr><td>${esc(r.defect_label)}<br><span class="muted">${esc(r.metric)}</span></td><td><span class="chip ${r.decision === "accept" ? "acc" : "rej"}">${r.decision === "accept" ? "Accept" : "Return"}</span></td>
+        <td>“${esc(r.query)}”${r.source ? `<br><a class="link" href="${esc(r.source)}" target="_blank" rel="noopener">source</a>` : ""}</td><td>${r.colleges}</td><td>${r.already_here ? '<span class="chip acc">has it</span>' : '<span class="chip">not yet</span>'}</td></tr>`).join("") + `</table><div class="muted" style="margin-top:6px">Shared Hindsight bank: <code>${esc(d.bank)}</code></div>`
+      : '<span class="muted">No accreditor ruling yet. Answer an accreditor\'s query below, and it becomes available to every college.</span>';
+  } catch(e) { $("#sh-list").innerHTML = `<span class="err">${esc(e.message)}</span>`; } }
+// ---- the memory time machine: the record's own events, and the map as it stood after each one
+let linState = null, tm = null, tmTimer = null;
+const tmWhen = t => new Date(t * 1000).toLocaleString("en-IN", {day: "numeric", month: "short", hour: "numeric", minute: "2-digit", second: "2-digit"});
+const nid = id => "ln-" + id.replace(/[^A-Za-z0-9]/g, "_");
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+async function drawMap(){
+  const inst = $("#map-inst").value, box = $("#lineage"); if (!inst) return; tmStop();
+  const u = "institution=" + encodeURIComponent(inst); let h, m;
+  try { [h, m] = await Promise.all([api("/api/history?" + u), api("/api/memory_map?beliefs=false&" + u)]); } catch(e) { box.innerHTML = `<span class="err">${esc(e.message)}</span>`; return; }
+  if (inst !== $("#map-inst").value) return;
+  if (!h.events.length) { tm = null; linState = null; ["#tm-track", "#lin-stats", "#tm-fate"].forEach(x => $(x).innerHTML = ""); $("#tm-doc").innerHTML = "<option>none yet</option>"; $("#tm-when").textContent = ""; $("#tm-text").textContent = "This college's memory is still empty.";
+    box.innerHTML = '<span class="muted">Run the story on the front page, or check a batch, and it appears here.</span>'; return; }
+  tm = {events: h.events, docs: h.documents, at: h.events.length - 1, map: m};
+  const E = h.events, top = Math.max(1, ...E.map(e => e.flagged || 0));
+  $("#tm-track").style.setProperty("--n", E.length);
+  $("#tm-track").innerHTML = `<div class="tmcols">` + E.map((e, k) => `<button class="tmev ${e.kind}" data-k="${k}" title="${esc(e.text)}" aria-label="${esc(e.text)}">` +
+    (e.kind === "check" ? `<span class="tmbar">${e.settled ? `<i class="m" style="height:${e.settled / top * 100}%">${e.settled}</i>` : ""}${e.person ? `<i class="p" style="height:${e.person / top * 100}%">${e.person}</i>` : ""}</span><small>${esc(e.department.replace("Department of ", ""))}</small>`
+      : `<span class="tmdot ${e.decision || ""}"></span><small>${esc(e.ruling)}${e.kind === "ruling" ? "" : e.kind === "undo" ? " undone" : " withdrawn"}</small>`) + "</button>").join("") +
+    `</div><input type="range" id="tm-range" min="0" max="${E.length - 1}" value="${E.length - 1}" aria-label="Point in time">`;
+  $("#tm-range").oninput = e => { tmStop(); tmGo(+e.target.value); };
+  document.querySelectorAll(".tmev").forEach(b => b.onclick = () => { tmStop(); tmGo(+b.dataset.k); });
+  $("#tm-doc").innerHTML = h.documents.length ? h.documents.map((d, k) => `<option value="${k}">${esc(d.title)} (${esc(d.department.replace("Department of ", ""))})</option>`).join("") : "<option value=''>none settled yet</option>";
+  $("#tm-doc").onchange = () => tmGo(tm.at);
+  drawBoard(m, "Reading Hindsight's beliefs…"); tmGo(tm.at);
+  try { const full = await api("/api/memory_map?" + u); if (!tm || inst !== $("#map-inst").value) return; tm.map = full; drawBoard(full); tmGo(tm.at); } catch(e) {} }
+function drawBoard(m, waiting){
+  const N = m.nodes, box = $("#lineage"), rul = N.filter(n => n.type === "ruling"), bel = N.filter(n => n.type === "belief"), dep = N.filter(n => n.type === "department"), byDef = {};
+  rul.forEach(r => (byDef[r.defect] = byDef[r.defect] || []).push(r));
+  box.innerHTML = `<svg class="wires"></svg>
+    <div class="lcol"><h4>Departments</h4>${dep.map(d => `<div class="lnode dept" id="${nid(d.id)}" data-id="${esc(d.id)}"><b>${esc(d.label)}</b><div class="meta"></div></div>`).join("")}</div>
+    <div class="lcol"><h4>Rulings, by defect</h4>${Object.entries(byDef).map(([d, rs]) => `<div class="lgroup"><div class="lghead"><i></i>${esc(d)}</div>${rs.map(r => `
+      <div class="lnode rul ${r.kind === "accreditor" ? "acc-or" : ""}" id="${nid(r.id)}" data-id="${esc(r.id)}">
+        <div class="top"><b>${esc(r.id)}</b><span class="chip ${r.decision === "accept" ? "acc" : "rej"}">${r.decision === "accept" ? "Accept" : "Return"}</span><span class="muted who" style="font-size:12px"></span></div>
+        <div class="why">${esc(r.reason.length > 130 ? r.reason.slice(0, 128) + "…" : r.reason)}</div>
+        <div class="sbar"><i></i></div><div class="row" style="margin:6px 0 0"><span class="meta"></span><span style="flex:1"></span><button class="mini taught" onclick="event.stopPropagation();ripple({ruling_id:'${esc(r.id)}'})">What rests on it</button></div></div>`).join("")}</div>`).join("")}</div>
+    <div class="lcol"><h4>What Hindsight believes</h4>${bel.map(b => `<div class="lnode bel" id="${nid(b.id)}" data-id="${esc(b.id)}"><div class="top">FROM ${plural(b.proof, "FACT").toUpperCase()}</div>${esc(b.text)}</div>`).join("")
+      || `<div class="muted">${waiting || (m.beliefs_error ? "Hindsight could not be reached: " + esc(m.beliefs_error) : "Nothing concluded yet.")}</div>`}</div>`;
+  linState = {L: m.links.filter(l => l.kind !== "covers" && $("#" + nid(l.source)) && $("#" + nid(l.target)))};
+  box.querySelectorAll(".lnode").forEach(el => el.onclick = () => linFocus(el.classList.contains("on") ? null : el.dataset.id)); }
+function tmGo(k){
+  if (!tm) return; tm.at = k;
+  const e = tm.events[k], N = tm.map.nodes, live = new Set(e.active), over = new Set(e.ended), add = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
+  const rul = N.filter(n => n.type === "ruling"), most = Math.max(1, ...tm.events.flatMap(x => Object.values(x.links).map(add)));
+  $("#tm-range").value = k; document.querySelectorAll(".tmev").forEach((b, n) => { b.classList.toggle("now", n === k); b.classList.toggle("ahead", n > k); });
+  const col = document.querySelector(".tmev.now"), sc = document.querySelector(".tmscroll"); sc.scrollLeft = col.offsetLeft - sc.clientWidth / 2;
+  $("#tm-when").textContent = tmWhen(e.ts); $("#tm-text").textContent = e.text;
+  const shown = {}, dept = {}, ruledAt = {};
+  rul.forEach(r => { const el = $("#" + nid(r.id)), on = live.has(r.id), gone = over.has(r.id), n = add(e.links[r.id]); shown[r.id] = on || gone; if (!el) return;
+    el.classList.toggle("future", !on && !gone); el.classList.toggle("off", gone); el.classList.toggle("born", e.kind === "ruling" && e.ruling === r.id);
+    el.querySelector(".who").textContent = !on && !gone ? "not ruled yet" : gone ? "withdrawn" : r.kind === "accreditor" ? "from the accreditor" : "from the reviewer";
+    el.querySelector(".meta").textContent = `${plural(n, "decision")} rest${n === 1 ? "s" : ""} on it`; el.querySelector(".sbar i").style.width = n / most * 100 + "%";
+    if (shown[r.id] && r.department) ruledAt["p:" + r.department] = (ruledAt["p:" + r.department] || 0) + 1;
+    Object.entries(e.links[r.id] || {}).forEach(([d, c]) => dept["p:" + d] = (dept["p:" + d] || 0) + c); });
+  const done = tm.events.slice(0, k + 1).filter(x => x.kind === "check"), came = new Set(done.map(x => "p:" + x.department)), last = done[done.length - 1]; let beliefs = 0;
+  N.filter(n => n.type === "department").forEach(d => { const el = $("#" + nid(d.id)); if (!el) return; shown[d.id] = came.has(d.id) || !!ruledAt[d.id]; el.classList.toggle("future", !shown[d.id]);
+    el.querySelector(".meta").textContent = shown[d.id] ? [ruledAt[d.id] ? ruledAt[d.id] + " ruled here" : "", dept[d.id] ? dept[d.id] + " settled here" : ""].filter(Boolean).join(" · ") || "checked" : "not seen yet"; });
+  N.filter(n => n.type === "belief").forEach(b => { const el = $("#" + nid(b.id)), on = linState.L.filter(l => l.source === b.id).every(l => live.has(l.target)); shown[b.id] = on; beliefs += on; if (el) el.classList.toggle("future", !on); });
+  $("#lin-stats").innerHTML = `<div><b>${live.size}</b>rulings known</div><div class="v"><b>${rul.reduce((a, r) => a + add(e.links[r.id]), 0)}</b>decisions from memory</div><div class="g"><b>${beliefs}</b>beliefs supported</div><div class="p"><b>${last ? last.person + " of " + last.flagged : "0"}</b>flagged, read by a person</div>`;
+  linState.shown = shown; linState.links = e.links; wireUp(); fate(e); }
+function fate(e){
+  const d = tm.docs[+$("#tm-doc").value], box = $("#tm-fate"); if (!d) { box.innerHTML = ""; return; }
+  const r = tm.map.nodes.find(n => n.id === d.ruling), known = e.active.includes(d.ruling), gone = e.ended.includes(d.ruling), undone = d.until && e.ts >= +d.until;
+  const [c, w, t] = undone ? ["ask", "A PERSON DECIDES", gone ? `${d.ruling} was withdrawn, so this decision went back to a person.` : "The reviewer undid this decision."]
+    : gone ? ["ask", "A PERSON DECIDES", `${d.ruling} had been withdrawn.`] : !known ? ["ask", "A PERSON DECIDES", `${d.ruling}, the ruling that settles it, had not been made yet.`]
+    : e.ts < d.checked ? ["mem", "MEMORY IS READY", `${d.ruling} now exists. This document has not been submitted yet.`]
+    : ["mem", r && r.decision === "accept" ? "ACCEPTED BY MEMORY" : "RETURNED BY MEMORY", `Settled from ${d.ruling}: ${r ? r.reason : ""}`];
+  if (!box.firstChild || box.dataset.w !== w + d.item_id) { box.innerHTML = `<span class="fstamp ${c}">${w}</span><span></span>`; box.dataset.w = w + d.item_id; }
+  box.lastElementChild.textContent = t; }
+function tmStop(){ clearInterval(tmTimer); tmTimer = null; $("#tm-play").textContent = "▶ Play"; }
+function tmPlay(){ if (tmTimer) return tmStop(); if (!tm) return; if (tm.at >= tm.events.length - 1) tmGo(0); $("#tm-play").textContent = "❚❚ Pause";
+  tmTimer = setInterval(() => { if (!tm || tm.at >= tm.events.length - 1 || $("#tab-memory").classList.contains("hide")) return tmStop(); tmGo(tm.at + 1); }, 1300); }
+$("#tm-play").onclick = tmPlay;
+function wireUp(){
+  if (!linState) return; const box = $("#lineage"), svg = box.querySelector("svg.wires"); if (!svg || !box.offsetWidth) return;
+  const o = box.getBoundingClientRect(), {L, shown = {}, links = {}} = linState, seen = {};
+  L.forEach(l => { const k = l.source + "|" + l.target; if (!seen[k] || l.kind === "settled") seen[k] = l; });   // one line per pair
+  svg.innerHTML = Object.values(seen).filter(l => shown[l.source] && shown[l.target]).map(l => {
+    let a = $("#" + nid(l.source)).getBoundingClientRect(), b = $("#" + nid(l.target)).getBoundingClientRect(); if (a.left > b.left) [a, b] = [b, a];
+    const n = l.kind === "settled" ? (links[l.source] || {})[l.target.slice(2)] || 0 : 0, x1 = a.right - o.left, y1 = a.top + a.height / 2 - o.top, x2 = b.left - o.left, y2 = b.top + b.height / 2 - o.top, c = (x2 - x1) * .5;
+    if (l.kind === "settled" && !n && !L.some(x => x.kind === "ruled in" && x.source === l.source && x.target === l.target)) return "";
+    return `<path data-s="${esc(l.source)}" data-t="${esc(l.target)}" class="${n ? "settled" : l.kind === "rests on" ? "rest" : ""}" style="stroke-width:${n ? Math.min(7, 1.6 + n * .9) : 1.4}" d="M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}"/>`; }).join(""); }
+function linFocus(id){
+  const box = $("#lineage"); box.querySelectorAll(".lnode").forEach(n => n.classList.remove("on", "dim")); box.querySelectorAll(".wires path").forEach(p => p.classList.remove("hot", "dim"));
+  if (!id) return; const near = new Set([id]); linState.L.forEach(l => { if (l.source === id) near.add(l.target); if (l.target === id) near.add(l.source); });
+  box.querySelectorAll(".lnode").forEach(n => { n.classList.toggle("on", n.dataset.id === id); n.classList.toggle("dim", !near.has(n.dataset.id)); });
+  box.querySelectorAll(".wires path").forEach(p => { const on = p.dataset.s === id || p.dataset.t === id; p.classList.toggle("hot", on); p.classList.toggle("dim", !on); }); }
+window.addEventListener("resize", () => wireUp());
+
+// ---- the ripple: who taught it that, and everything that rests on it
+let rip = null, ripBack = null;
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches, nap = ms => new Promise(r => setTimeout(r, calm() ? 0 : ms));
+async function ripple(what){
+  const q = what.item_id ? "item_id=" + what.item_id : "ruling_id=" + encodeURIComponent(what.ruling_id); let t;
+  try { t = await api("/api/trace?" + q); } catch(e) { return alertMsg(e.message); }
+  rip = {...t, item_id: what.item_id || null}; ripBack = document.activeElement;
+  const r = t.ruling, d = t.document, j = t.judgement, accr = r.origin === "accreditor", links = [], by = {};
+  const open = x => `<p><a class="link" target="_blank" rel="noopener" href="/file/${encodeURIComponent(x.batch)}/${encodeURIComponent(x.file)}">Open the document</a></p>`;
+  if (d) links.push(["The decision", `<b>${esc(d.title)}</b><p>${esc(d.department)}</p><span class="chip ${d.decision === "accept" ? "acc" : "rej"}">${d.decision === "accept" ? "Accepted" : "Returned"} by memory</span>${open(d)}`]);
+  if (j && j.why) links.push(["Hindsight compared them", `<p>${esc(j.why)}</p>${j.differences ? `<p><b>What differs:</b> ${esc(j.differences)}</p>` : ""}${traceHtml(j)}`]);
+  links.push(["The ruling it used", `<b>${esc(r.id)}</b> <span class="chip ${r.decision === "accept" ? "acc" : "rej"}">${r.decision === "accept" ? "Accept" : "Return"}</span><p>${esc(r.defect)}</p><p>${esc(tmWhen(r.created))}</p>`]);
+  if (t.taught_by) links.push(["The document that taught it", `<b>${esc(t.taught_by.title)}</b><p>${esc(t.taught_by.department)}</p>${r.source_explanation ? `<p>It said: “${esc(r.source_explanation)}”</p>` : `<p>${esc(t.taught_by.reason || "")}</p>`}${open(t.taught_by)}`]);
+  links.push([accr ? "The accreditor's own words" : "The reviewer's own words", `<blockquote>${esc(accr && r.quote ? r.quote : r.reason)}</blockquote>${accr && r.source ? `<a class="link" target="_blank" rel="noopener" href="${esc(r.source)}">Source</a>` : ""}`]);
+  t.resting.forEach(x => (by[x.department] = by[x.department] || []).push(x));
+  let box = $("#ripple"); if (!box) { box = document.createElement("dialog"); box.id = "ripple"; box.setAttribute("aria-labelledby", "rip-h"); document.body.append(box); box.addEventListener("close", () => { if (ripBack && ripBack.isConnected) ripBack.focus(); }); }
+  box.innerHTML = `<div class="riphead"><h2 id="rip-h">Who taught it that?</h2><button class="ripx" aria-label="Close" onclick="$('#ripple').close()">✕</button></div>
+    <ol class="chain">${links.map(([h, b], k) => `<li style="--k:${k}" class="${k === links.length - 1 ? "origin" : ""}"><h3>${h}</h3><div class="chainbody" tabindex="0">${b}</div></li>`).join("")}</ol>
+    <div class="resthead"><h3 id="rip-count">${t.resting.length ? `${plural(t.resting.length, "decision")} rest${t.resting.length === 1 ? "s" : ""} on ${esc(r.id)}` : `No decision rests on ${esc(r.id)} right now`}</h3><div id="rip-note" role="status"></div></div>
+    <div class="ripfield" id="rip-field"><div class="ripwave"></div>${Object.entries(by).map(([dep, xs]) => `<div class="ripdep"><h4>${esc(dep)}</h4>${xs.map(x => `<div class="tok ${d && x.item_id === d.item_id ? "me" : ""}" data-id="${x.item_id}"><div class="f"><span>${x.decision === "accept" ? "ACCEPTED" : "RETURNED"}</span>${esc(x.title)}</div><div class="b"><span>NEEDS A PERSON</span>${esc(x.title)}</div></div>`).join("")}</div>`).join("")}</div>
+    ${r.active ? `<form class="ripact" id="rip-form"><label for="rip-why">What is wrong? Hindsight keeps your answer.</label><input class="txt" id="rip-why" maxlength="300" placeholder="Say why in a sentence">
+      <div class="row">${rip.item_id ? `<button type="button" class="one" id="rip-one">Only this document is wrong</button>` : ""}<button class="all" id="rip-all">The ruling is wrong: withdraw ${esc(r.id)}</button></div><div class="err" id="rip-err" role="alert"></div></form>` : `<p class="ripact">${esc(r.id)} has been withdrawn. Nothing is settled from it any more.</p>`}
+    <div id="lb-${esc(r.id)}" class="ripback"></div>`;
+  if (!box.open) box.showModal(); box.scrollTop = 0;
+  if (r.active) { $("#rip-form").onsubmit = e => { e.preventDefault(); ripAll(); }; if (rip.item_id) $("#rip-one").onclick = ripOne;
+    api("/api/lookback/" + encodeURIComponent(r.id)).then(x => { if (x.decided_other_way.length && rip.ruling.id === r.id && $("#lb-" + r.id)) lookBack(r.id); }).catch(() => {}); } }
+async function ripDone(){ if (cur) await load(cur.run.id); if (!$("#tab-memory").classList.contains("hide")) { memTab(); drawMap(); } }
+function ripBusy(on){ document.querySelectorAll("#rip-form button, #rip-form input").forEach(b => b.disabled = on); $("#rip-note").textContent = on ? "Telling Hindsight…" : ""; }
+async function ripOne(){ ripBusy(true); $("#rip-err").textContent = "";
+  try { await api("/api/undo", {item_id: rip.item_id, reason: $("#rip-why").value}); } catch(e) { ripBusy(false); $("#rip-err").textContent = e.message; return; }
+  const t = document.querySelector(`.tok[data-id="${rip.item_id}"]`); if (t) t.classList.add("flip");
+  $("#rip-note").textContent = `Sent back to a person. ${rip.ruling.id} will not be applied again until it is reconfirmed.`; $("#rip-form").remove(); await ripDone().catch(e => alertMsg(e.message)); }
+async function ripAll(){ ripBusy(true); $("#rip-err").textContent = ""; let r;
+  try { r = await api("/api/ripple", {ruling_id: rip.ruling.id, reason: $("#rip-why").value}); } catch(e) { ripBusy(false); $("#rip-err").textContent = e.message; return; }
+  $("#rip-form").remove(); const field = $("#rip-field"), toks = [...field.querySelectorAll(".tok")], from = field.querySelector(".me") || toks[0];
+  document.querySelector(".chain .origin").classList.add("struck"); field.scrollIntoView({block: "center", behavior: calm() ? "auto" : "smooth"}); await nap(450);
+  if (from) { const f = field.getBoundingClientRect(), mid = t => { const b = t.getBoundingClientRect(); return [b.left + b.width / 2 - f.left, b.top + b.height / 2 - f.top]; }, [x, y] = mid(from);
+    field.style.setProperty("--x", x + "px"); field.style.setProperty("--y", y + "px"); field.classList.add("go");
+    toks.forEach(t => { const [a, b] = mid(t); setTimeout(() => t.classList.add("flip"), calm() ? 0 : 150 + Math.hypot(a - x, b - y) * 1.5); }); }
+  const deps = new Set(r.reopened.map(x => x.department)).size, n = r.reopened.length;
+  $("#rip-count").textContent = n ? `${plural(n, "decision")} went back to a person, in ${plural(deps, "department")}` : `${rip.ruling.id} withdrawn`;
+  $("#rip-note").textContent = r.memory_error ? "Withdrawn here, but Hindsight could not be told: " + r.memory_error : `Hindsight dropped ${plural(r.facts_invalidated, "fact")} it had learned from ${rip.ruling.id}.`;
+  await ripDone().catch(e => alertMsg(e.message)); }
+
+// ---- the phone check: a code for the phone, and its results arriving on the desk
+let phCode = null, phTimer = null, phSeen = 0;
+async function phonePair(){
+  $("#ph-err").textContent = ""; try { const p = await api("/api/phone/pair", {institution: $("#ph-inst").value, metric: $("#ph-metric").value, department: $("#ph-dept").value});
+    phCode = p.code; phSeen = 0; $("#ph-qr").innerHTML = p.qr; $("#ph-feed").innerHTML = '<div class="feedempty">Waiting for the first photograph.</div>';
+    $("#ph-url").innerHTML = (p.reachable ? `Works for ${p.minutes} minutes. ` : "This code opens on this computer only. For a real phone, start the app with <code>python run.py --phone</code>. ") + `<a class="link" target="_blank" rel="noopener" href="${esc(p.url)}">Open it here</a>`;
+  } catch(e) { phCode = null; $("#ph-qr").innerHTML = ""; $("#ph-err").textContent = e.message; } }
+async function phoneView(on){
+  clearInterval(phTimer); if (!on || !S) return;
+  if (!$("#ph-inst").options.length) { $("#ph-inst").innerHTML = S.institutions.map(i => `<option>${esc(i)}</option>`).join(""); $("#ph-metric").innerHTML = S.metrics.map(m => `<option>${esc(m)}</option>`).join("");
+    if (S.metrics.includes("NAAC AQAR 3.3.3")) $("#ph-metric").value = "NAAC AQAR 3.3.3"; $("#ph-inst").value = await busiestInstitution();
+    ["#ph-inst", "#ph-metric", "#ph-dept"].forEach(x => $(x).onchange = phonePair); $("#ph-new").onclick = phonePair; }
+  if (!phCode) await phonePair(); clearInterval(phTimer); phTimer = setInterval(phoneFeed, 1500); }
+async function phoneFeed(){
+  if (!phCode) return; let d;
+  try { const r = await fetch("/api/phone/feed", {headers: {"X-Phone-Code": phCode}}); if (r.status === 404) { phCode = null; $("#ph-url").textContent = "This code has expired. Make a new one."; $("#ph-qr").innerHTML = ""; return; } d = await r.json(); } catch(e) { return; }
+  d.checks.filter(c => c.n > phSeen).forEach(c => { phSeen = c.n; const none = $(".feedempty"); if (none) none.remove(); const good = c.outcome === "ready" || c.outcome === "will_be_accepted", ask = c.outcome === "reviewer_will_look";
+    $("#ph-feed").insertAdjacentHTML("afterbegin", `<article class="feeditem">${/\.(jpe?g|png)$/i.test(c.stored) ? `<img src="/upload/${esc(c.stored)}" alt="">` : ""}<div><span class="fstamp ${good ? "ok" : ask ? "ask" : "no"}">${good ? "READY" : ask ? "REVIEWER DECIDES" : "FIX FIRST"}</span>
+      <h4>${esc(c.title)}</h4><p>${esc(c.headline)}</p>${c.fix ? `<p><b>Told to:</b> ${esc(c.fix)}</p>` : ""}${c.ruling ? `<span class="chip mem">from ${esc(c.ruling.id)}</span>` : ""}</div></article>`); }); }
+let busiest = null;
+async function busiestInstitution(){ if (busiest) return busiest;
+  try { const m = await api("/api/memory"); const c = {}; m.rulings.forEach(r => c[r.institution] = (c[r.institution] || 0) + 1);
+    busiest = Object.keys(c).sort((a, b) => c[b] - c[a])[0] || S.institutions[0]; } catch(e) { busiest = S.institutions[0]; } return busiest; }
+async function mapSetup(){ const sel = $("#map-inst"); if (!sel.options.length) { sel.innerHTML = S.institutions.map(i => `<option>${esc(i)}</option>`).join(""); sel.value = await busiestInstitution(); sel.onchange = drawMap; } drawMap(); }
 // ---- the opening scene: mouse tilt, scroll reveal, card tilt, count-up
 (function(){
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -697,18 +1262,29 @@ function pcShow(j){
     requestAnimationFrame(() => { const run = $("#taperun"); run.style.animationDuration = Math.max(30, run.scrollWidth / 2 / 55) + "s"; });
   } catch(e) { $("#tape").style.display = "none"; }
   try { const r = await api("/api/replay"); if (!r.available || !r.modes.hindsight || !r.modes.off) return;
-    const off = r.modes.off, h = r.modes.hindsight;
-    $("#pile-was").textContent = off.reviewer; $("#pile-now").textContent = h.reviewer;
-    $("#pile-cap").textContent = `${h.documents} documents, in order, from an empty memory. Without memory the reviewer reads ${off.reviewer}. With Hindsight, ${h.reviewer}: ${h.settled_from_memory} were settled with a ruling cited, ${h.wrong} of them wrongly.`;
-    const settledOk = Math.max(0, h.settled_from_memory - h.wrong), tiles = [];
-    for (let i = 0; i < off.reviewer; i++) tiles.push(i < h.reviewer ? "" : "m");
-    for (let i = 0; i < Math.min(h.wrong, tiles.length); i++) tiles[tiles.length - 1 - i] = "w";
-    $("#tiles").innerHTML = tiles.map((c, i) => `<div class="tile ${c}" style="transition-delay:${(i % 40) * 18}ms"></div>`).join("");
-    const pile = $("#pile"); pile.style.display = "";
-    new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { pile.classList.add("in"); o.disconnect(); } }), {threshold: .35}).observe(pile);
+    const off = r.modes.off.steps, on = r.modes.hindsight.steps, box = $("#duel"); box.style.display = "";
+    let playing = false;
+    const play = async () => {
+      if (playing) return; playing = true; $("#duel-play").disabled = true;
+      ["#d-off", "#d-on", "#d-on-set"].forEach(q => $(q).innerHTML = ""); let a = 0, b = 0, st = 0, wr = 0;
+      const fast = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      for (let k = 0; k < off.length; k++) {
+        const o = off[k], h = on[k] || {reviewer: 0, settled: 0, wrong: 0};
+        $("#duel-cycle").textContent = `Cycle ${k + 1} of ${off.length}: ${o.batch.replace(/_/g, " ")} · ${o.documents} documents`;
+        $("#d-off").insertAdjacentHTML("beforeend", "<i></i>".repeat(o.reviewer));
+        $("#d-on").insertAdjacentHTML("beforeend", "<i></i>".repeat(h.reviewer));
+        $("#d-on-set").insertAdjacentHTML("beforeend", '<i class="m"></i>'.repeat(Math.max(0, h.settled - h.wrong)) + '<i class="w"></i>'.repeat(h.wrong));
+        a += o.reviewer; b += h.reviewer; st += h.settled; wr += h.wrong;
+        $("#d-off-n").textContent = a; $("#d-on-n").textContent = b; $("#d-on-s").textContent = st; $("#d-on-w").textContent = wr;
+        if (!fast) await new Promise(res => setTimeout(res, 650));
+      }
+      $("#duel-cycle").textContent = `${r.modes.hindsight.documents} documents in ${off.length} cycles: a person reads ${a} without memory, ${b} with Hindsight; ${st} were settled from memory, ${wr} of them counted wrong against the answer sheets.`;
+      $("#duel-play").textContent = "▶ Play again"; $("#duel-play").disabled = false; playing = false; };
+    $("#duel-play").onclick = play;
+    new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { o.disconnect(); play(); } }), {threshold: .45}).observe(box);
   } catch(e) {}
 })();
-boot().catch(e => alertMsg(e.message)).finally(() => { if (S) pcSetup(); });
+boot().catch(e => alertMsg(e.message));
 </script>
 </body>
 </html>

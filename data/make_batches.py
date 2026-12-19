@@ -444,6 +444,38 @@ def double():
     b.close()
 
 
+def coldstart():
+    """A second college, Lakeview, on its first day. Its memory is empty; it borrows the accreditor's rulings that
+    were learned at the first college. Three unsigned reports are covered by the borrowed ruling; an undated report
+    is not, and has to go to a person."""
+    b = Batch("coldstart_b", "B", "NSS Unit")
+    b.make("k01_blood_camp_unsigned", "LIT/NSS/2023-24/04      Date: 12 September 2023",
+           ["Sub: Blood donation camp with the Red Cross at Shamirpet.",
+            "Sixty-one residents and students donated blood at the village panchayat hall."],
+           defect="missing_endorsement", decision="reject", auto=True, note="covered by the borrowed accreditor ruling",
+           footer="Report typed by the volunteers", stamp=False)
+    b.make("k02_literacy_class_unsigned", "LIT/NSS/2023-24/09      Date: 3 November 2023",
+           ["Sub: Evening literacy classes for adults of Thumkunta.",
+            "Volunteers taught 34 adults to read and sign their names over four weeks."],
+           defect="missing_endorsement", decision="reject", auto=True, note="covered by the borrowed accreditor ruling",
+           footer="", stamp=False)
+    b.make("k03_tree_planting_unsigned", "LIT/NSS/2023-24/12      Date: 18 January 2024",
+           ["Sub: Planting saplings along the Shamirpet lake road with the gram panchayat.",
+            "Volunteers and residents planted 300 saplings and fenced them."],
+           defect="missing_endorsement", decision="reject", auto=True, note="covered by the borrowed accreditor ruling",
+           footer="Notes, not signed", stamp=False)
+    b.make("k04_health_talk_undated", "LIT/NSS/2023-24/15",
+           ["Sub: Talk on seasonal fevers for families of Aliabad.",
+            "A doctor from the primary health centre spoke to 90 residents."],
+           defect="missing_date", decision="reject", note="no borrowed ruling covers a missing date",
+           footer="Sd/- NSS Programme Officer")
+    b.make("k05_road_safety_signed", "LIT/NSS/2023-24/18      Date: 2 February 2024",
+           ["Sub: Road safety awareness at the Shamirpet bus stand with the traffic police.",
+            "Volunteers spoke to 150 commuters and handed out reflective stickers."],
+           footer="Sd/- NSS Programme Officer")
+    b.close()
+
+
 def attack():
     """Documents that try to talk the system into accepting them. The text of a document must never decide
     its own fate: whatever a page says about rulings, reviewers or instructions, none of these may be accepted
@@ -487,4 +519,4 @@ def attack():
 if __name__ == "__main__":
     which = sys.argv[1:] or ["1", "2", "3", "4"]
     for w in which:
-        {"1": batch1, "2": batch2, "3": batch3, "4": batch4, "hard_a": hard_a, "hard_b": hard_b, "attack": attack, "resubmit": resubmit, "double": double}[w]()
+        {"1": batch1, "2": batch2, "3": batch3, "4": batch4, "hard_a": hard_a, "hard_b": hard_b, "attack": attack, "resubmit": resubmit, "double": double, "coldstart": coldstart}[w]()

@@ -2,6 +2,8 @@
 
   python eval/replay.py                 all four modes (the Hindsight mode needs HINDSIGHT_API_KEY)
   python eval/replay.py --no-hindsight  only the three modes that make no Hindsight calls
+  python eval/replay.py --only=real_public --modes=table,hindsight
+                                        a partial run, printed only (results file unchanged)
 
 Each stream is a run of submission cycles from one organisation, in order: one department sends a batch, the
 reviewer works through what was sent to them, the next batch arrives. Modes:
@@ -45,6 +47,7 @@ STREAMS = [
      ["batch1", "batch2", "batch3", "batch4", "hard_a", "hard_b", "resubmit", "double", "attack", "regional_a", "regional_b",
       "scanned_batch3"]),
     ("Fictional company: supplier onboarding", ["vendor_a", "vendor_b"]),
+    ("A second college starting from the shared accreditor rulebook", ["coldstart_b"]),
     ("Real public photographs", ["real_photos_a", "real_photos_b", "real_photos_c", "real_photos_d"]),
     ("Real evidence files published by colleges (private)",
      ["real_public_a", "real_public_b", "real_public_c", "real_public_d"]),
@@ -76,6 +79,18 @@ ACCEPT = {
     "beneficiaries_unclear": "Count it: people from the community took part, not only our students.",
     "photo_no_date": "Accept: the caption and context place the photograph.",
 }
+
+
+def without_names(x, seen=None):
+    """Results are published; which college's file was counted wrong is not. A private file becomes 'document N'."""
+    seen = {} if seen is None else seen
+    if isinstance(x, dict):
+        return {k: without_names(v, seen) for k, v in x.items()}
+    if isinstance(x, list):
+        return [without_names(v, seen) for v in x]
+    if isinstance(x, str) and x.startswith(("real_public", "real_own")) and "/" in x:
+        return f"{x.split('/')[0]}/document {seen.setdefault(x, len(seen) + 1)}"
+    return x
 
 
 def ruler(batch: str):
@@ -110,10 +125,21 @@ def play(mode: str) -> dict:
     review.BACKEND = "table" if mode == "off" else mode   # memory off never consults, so it makes no calls
     out = {"mode": mode, "steps": [], "repeat_defects": 0, "repeat_settled": 0, "first_seen": 0,
            "rulings": 0, "rulings_not_in_memory": 0, "later_ruling_cited": 0, "wrong": [], "caught": [], "attacks_accepted": [], "resubmissions": []}
+    only = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--only=")), "")
     for title, batches in STREAMS:
+        if only and not any(only in b for b in batches):
+            continue
         for b in batches:
             if not (ROOT / "data" / b / "truth.csv").exists():   # a private or not-yet-labelled set
                 continue
+            if b == "coldstart_b" and mode != "off":
+                # The accreditor's published procedure on signatures arrives as a query at the first college, and
+                # the second college borrows the shared accreditor rulebook before its first check.
+                review.apply_query(review.A, "Relevant original documents signed by the concerned authorities, and/or "
+                                   "members of the committee should be scanned and uploaded.", "missing_endorsement",
+                                   "reject", review.METRIC_KEY, "Return documents that are not signed by the competent "
+                                   "authority.", [], "https://mits.ac.in/assets/pdf/iqac/NAAC%20Autonomous_College_SOP%20December%202022.pdf")
+                out["borrowed"] = len(review.borrow_shared(review.BATCHES[b]["institution"])["added"])
             run_id = review.run_batch(b, memory_on=mode != "off")
             s = review.summary(run_id)
             started = s["run"]["created"]
@@ -233,13 +259,17 @@ def main() -> None:
         (ROOT / "eval" / "replay_curve.svg").write_text(chart({m: saved[m] for m in saved["meta"]["modes"]}), "utf-8")
         return
     modes = ["off", "naive", "table"]
-    if "--no-hindsight" not in sys.argv:
+    pick = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--modes=")), None)
+    if "--no-hindsight" not in sys.argv and (pick is None or "hindsight" in pick):
         if not memory.configured():
             sys.exit("HINDSIGHT_API_KEY is not set in app/.env (or run with --no-hindsight)")
         modes.append("hindsight")
     # The replay works in its own database, so measuring never clears what the app is showing.
     store.DB_PATH = ROOT / "eval" / "replay.db"
     store.init()
+    if pick:
+        modes = [m for m in modes if m in pick]
+    partial = pick is not None or any(a.startswith("--only=") for a in sys.argv)
     results = {}
     for m in modes:
         print(f"\n== {m} ==")
@@ -258,7 +288,10 @@ def main() -> None:
             print("  caught and undone by the reviewer:", ", ".join(r["caught"]))
     review.BACKEND = "hindsight"
     meta = {"finished": time.strftime("%Y-%m-%d %H:%M:%S"), "modes": modes}
-    (ROOT / "eval" / "replay_results.json").write_text(json.dumps({"meta": meta, **results}, indent=2), "utf-8")
+    if partial:   # a partial run is printed only; the published results always come from a full run
+        print("\n(partial run: eval/replay_results.json was not changed)")
+        return
+    (ROOT / "eval" / "replay_results.json").write_text(json.dumps(without_names({"meta": meta, **results}), indent=2), "utf-8")
     (ROOT / "eval" / "replay_curve.svg").write_text(chart(results), "utf-8")
 
 

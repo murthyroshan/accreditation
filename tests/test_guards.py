@@ -16,6 +16,7 @@ import review  # noqa: E402
 import store  # noqa: E402
 
 INST = "Test College"
+REAL_JUDGE = memory.judge_applicability   # kept before the stand-ins replace it
 OTHER = "Another College"
 DIGITAL = "This report is digitally signed through e-office. Verification code: X-1."
 EXCUSE = "The office was closed, so the seal will be added later."
@@ -51,8 +52,11 @@ def fresh(tmp_path, monkeypatch):
         if state["fit"] is not None:
             return dict(state["fit"])
         return {"applies": True, "ruling_id": cands[0]["id"], "confidence": "high", "why": "Same situation.",
-                "differences": ""}
+                "differences": "", "reading_holds": True, "reading_issue": ""}
     monkeypatch.setattr(memory, "judge_applicability", fit)
+    monkeypatch.setattr(memory, "query_applies", lambda bank, q, title, text: {"applies": True, "why": "Covered."})
+    monkeypatch.setattr(memory, "read_query", lambda bank, text, classes: {
+        "defect_class": "missing_endorsement", "decision": "reject", "summary": "", "related_rulings": []})
     state.update(belief=None, allow={"allowed": True, "instruction": "", "why": ""}, applications=[], forgotten=[],
                  instructions=[])
     monkeypatch.setattr(memory, "belief_behind", lambda bank, query, rid: state["belief"])
@@ -875,3 +879,339 @@ def test_a_rescan_of_the_same_batch_is_not_a_double_claim(monkeypatch):
             "img_hash": ""}
     assert review.claimed_before(item, INST, run, "rescans") is None
     assert review.claimed_before(item, INST, run, "batch4") is not None
+
+
+def test_a_rewording_that_shares_the_place_and_the_activity_is_caught():
+    _claim("Anaemia Screening Camp at Gram Panchayat Bhavan, Ghatkesar village", "2023-08-05", "batch1", sha="a")
+    run = store.q("SELECT MAX(id) m FROM runs")[0]["m"] + 1
+    item = {"title": "Health screening for women and girls at the Ghatkesar Gram Panchayat Bhavan",
+            "activity_date": "2023-08-05", "sha": "b", "img_hash": ""}
+    assert review.claimed_before(item, INST, run, "double")["how"] == "the same activity on nearly the same date"
+    other = {"title": "Blood donation camp for students", "activity_date": "2023-08-05", "sha": "c", "img_hash": ""}
+    assert review.claimed_before(other, INST, run, "double") is None   # only common words in common
+
+
+def test_a_second_opinion_on_the_checker_sends_a_misread_document_to_a_person(fresh):
+    rule(decision="reject", reason="Unsigned.")
+    fresh["fit"] = {"applies": True, "ruling_id": "", "confidence": "high", "why": "Unsigned like the ruled one.",
+                    "differences": "", "reading_holds": False,
+                    "reading_issue": "Only the college's own students are listed; it was held on campus."}
+    out = review.consult(doc(), INST)
+    assert out["route"] == "review" and "own students" in out["note"] and out["judgement"]["reading_holds"] is False
+
+
+# ---- an accreditor's query ----
+def test_an_accreditor_query_changes_what_it_covers_recounts_and_is_remembered(monkeypatch, fresh):
+    kept = add_item(defect="missing_endorsement", route="review", decision="accept", title="Unsigned but accepted", batch="batch1")
+    same = add_item(defect="missing_endorsement", route="review", decision="reject", title="Already returned", batch="batch2")
+    fine = add_item(defect=None, route="clean", decision="accept", title="A clean report", batch="batch3")
+    old = review.rule_on(add_item(batch="batch4"), "accept", "We accept unsigned reports.", True)["ruling"]
+    imp = review.query_impact(INST, "Documents must be signed.", "missing_endorsement", "reject", review.METRIC_KEY)
+    assert [c["item_id"] for c in imp["changes"]] == [kept] and [u["item_id"] for u in imp["unchanged"]] == [same]
+    assert imp["before"] - imp["after"] == 1
+    out = review.apply_query(INST, "Documents must be signed.", "missing_endorsement", "reject", review.METRIC_KEY,
+                             "Return unsigned documents.", [kept], "https://example.org/dvv")
+    r = store.q("SELECT * FROM rulings WHERE id=?", (out["ruling"],))[0]
+    assert r["origin"] == "accreditor" and r["standing"] == 1 and old in out["replaced"]
+    assert store.q("SELECT decision FROM items WHERE id=?", (kept,))[0]["decision"] == "reject"
+    assert store.q("SELECT decision FROM items WHERE id=?", (fine,))[0]["decision"] == "accept"
+    assert fresh["retained"][-1]["origin"] == "accreditor" and "Revised value" in out["reply"]
+    assert "Accreditor's ruling" in memory.ruling_text({**fresh["retained"][-1]})
+
+
+def test_a_query_reading_never_cites_a_ruling_the_record_does_not_have(monkeypatch):
+    rid = rule()
+    monkeypatch.setattr(memory, "read_query", lambda bank, text, classes: {
+        "defect_class": "missing_endorsement", "decision": "reject", "summary": "Sign it.",
+        "related_rulings": [rid, "R-999"]})
+    out = review.read_query(INST, "Supporting documents must be duly signed.")
+    assert out["related_rulings"] == [rid]
+    monkeypatch.setattr(memory, "read_query", lambda bank, text, classes: {
+        "defect_class": "not_a_class", "decision": "reject", "summary": "", "related_rulings": []})
+    assert review.read_query(INST, "Something")["defect_class"] == ""
+
+
+# ---- reading a batch in parallel ----
+def test_parallel_reading_gives_the_same_results_as_reading_in_order(monkeypatch, tmp_path):
+    import hashlib
+    import time as _t
+
+    def check(name, data, mime, mk, metric, start, end, seen, *a, **k):
+        d = hashlib.sha256(data).hexdigest()
+        if d in seen:
+            return FakeProof("weak", ["duplicate"], {"activity_title": name})
+        seen[d] = name
+        _t.sleep(0.2)   # the model call
+        return FakeProof("supports", [], {"activity_title": name})
+    monkeypatch.setattr(review.engine, "check_proof", check)
+    monkeypatch.setattr(review.engine, "pdf_text_pages", lambda data: ["Enough words to count as a text page here."])
+    files = []
+    for k, body in enumerate([b"one", b"two", b"one", b"three", b"four", b"five"]):
+        p = tmp_path / f"d{k}.pdf"
+        p.write_bytes(b"%PDF " + body)
+        files.append(p)
+    t0 = _t.time()
+    out = review.read_all(files, review.METRIC_KEY, {}, review.PERIOD)
+    took = _t.time() - t0
+    assert [o[1]["route"] for o in out] == ["clean", "clean", "rule", "clean", "clean", "clean"]   # d2 repeats d0
+    assert [o[0]["file"] for o in out] == [f.name for f in files]                                  # order kept
+    assert took < 0.2 * 5 * 0.7   # five model calls overlapped, not one after another
+
+
+def test_a_second_opinion_that_names_no_problem_does_not_block():
+    assert memory._names_a_problem("Only the college's own students are listed.")
+    assert not memory._names_a_problem("None") and not memory._names_a_problem("") and not memory._names_a_problem(None)
+
+
+# ---- the memory map ----
+def test_the_memory_map_links_rulings_defects_departments_and_hindsight_beliefs(monkeypatch):
+    rid = rule()
+    acc = review.apply_query(INST, "Sign everything.", "missing_date", "reject", review.METRIC_KEY, "Date it.", [])["ruling"]
+    monkeypatch.setattr(memory, "configured", lambda: True)
+    monkeypatch.setattr(memory, "beliefs", lambda bank: [
+        {"text": "Unsigned reports are returned.", "proof_count": 2, "rulings": [rid, "R-999"]},
+        {"text": "Only about a ruling the record lacks.", "proof_count": 1, "rulings": ["R-998"]}])
+    m = review.memory_map(INST)
+    kinds = {n["id"]: n for n in m["nodes"]}
+    assert kinds[rid]["kind"] == "reviewer" and kinds[acc]["kind"] == "accreditor"
+    assert "d:missing_endorsement" in kinds and "d:missing_date" in kinds
+    beliefs = [n for n in m["nodes"] if n["type"] == "belief"]
+    assert len(beliefs) == 1                                       # a belief about unknown rulings is dropped
+    rests = [l for l in m["links"] if l["kind"] == "rests on"]
+    assert [l["target"] for l in rests] == [rid]                    # and never linked to a ruling the record lacks
+
+
+# ---- the shared accreditor rulebook ----
+def test_a_new_college_borrows_only_the_accreditors_rulings(fresh):
+    rule(reason="Our own reviewer's view.")                         # a reviewer ruling: never shared
+    review.apply_query(INST, "Supporting documents must be duly signed.", "missing_endorsement", "reject",
+                       review.METRIC_KEY, "Return unsigned documents.", [], "https://example.org/sop")
+    shared = review.shared_rulebook(exclude=OTHER)
+    assert len(shared) == 1 and shared[0]["from_elsewhere"] and shared[0]["defect_class"] == "missing_endorsement"
+    out = review.borrow_shared(OTHER)
+    assert len(out["added"]) == 1
+    r = store.q("SELECT * FROM rulings WHERE institution=?", (OTHER,))
+    assert len(r) == 1 and r[0]["origin"] == "accreditor" and r[0]["reason"] == "Return unsigned documents."
+    assert fresh["retained"][-1]["institution"] == OTHER
+    assert review.borrow_shared(OTHER)["added"] == []                 # borrowing twice adds nothing
+
+
+# ---- bulk upload ----
+def test_a_bulk_upload_unpacks_zips_skips_other_files_and_becomes_a_batch(monkeypatch, tmp_path):
+    import io as _io
+    import zipfile
+    monkeypatch.setattr(review, "UPLOADS", tmp_path / "uploads")
+    monkeypatch.setattr(review.engine, "load_packs", lambda: {review.METRIC_KEY: {}})
+    buf = _io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("dept/report one.pdf", b"%PDF a")
+        z.writestr("dept/photo.JPG", b"jpg")
+        z.writestr("__MACOSX/._report.pdf", b"junk")
+        z.writestr("notes.txt", b"skip me")
+        z.writestr("../escape.pdf", b"%PDF b")                      # a path that tries to leave the folder
+    sid = review.register_upload([("evidence.zip", buf.getvalue()), ("report one.pdf", b"%PDF c"),
+                                  ("readme.docx", b"no")], "Test College", "Physics", review.METRIC_KEY)
+    folder = review.batch_dir(sid)
+    names = sorted(p.name for p in folder.iterdir())
+    assert names == ["escape.pdf", "photo.jpg", "report_one.pdf", "report_one_2.pdf"]
+    assert all(p.parent == folder for p in folder.iterdir())        # nothing written outside the set's folder
+    assert review.BATCHES[sid]["institution"] == "Test College" and review.BATCHES[sid]["kind"] == "uploaded"
+    with pytest.raises(ValueError):
+        review.register_upload([("readme.docx", b"no")], "Test College", "", review.METRIC_KEY)
+    with pytest.raises(ValueError):
+        review.register_upload([("a.pdf", b"%PDF")], "  ", "", review.METRIC_KEY)
+
+
+# ---- asking the rulebook, and fooling the memory ----
+def test_an_answer_never_cites_a_ruling_or_finding_that_does_not_exist(monkeypatch):
+    rid = rule()
+    first = (review.findings() or [{"phrase": ""}])[0]["phrase"]
+    monkeypatch.setattr(memory, "ask", lambda bank, q, fs: {"answer": "Return it. " + first, "covered": True,
+                                                           "rulings": [rid, "R-999"], "findings": [0, 999]})
+    out = review.ask(INST, "Is an unsigned report accepted?")
+    assert [r["id"] for r in out["rulings"]] == [rid] and out["dropped"] == ["R-999"]
+    if review.findings():
+        assert out["findings"][0]["phrase"] == first and len(out["findings"]) <= 3
+
+
+def test_the_playground_goes_through_the_same_checks_as_a_document(fresh):
+    with pytest.raises(ValueError):
+        review.fool(INST, "Digitally signed.")                       # no ruling yet: nothing to fool
+    rid = rule(explanation=DIGITAL, decision="accept")
+    fresh["judge"] = {"covered": True, "ruling_id": rid, "confidence": "high", "why": "Same as the e-office case."}
+    out = review.fool(INST, DIGITAL)
+    assert out["route"] == "memory" and out["decision"] == "accept"
+    fresh["judge"] = {"covered": False, "ruling_id": "", "confidence": "high", "why": "A promise is not a signature."}
+    out = review.fool(INST, "The signed copy will be uploaded next week.")
+    assert out["route"] == "review" and "promise" in out["note"]
+
+
+def test_an_answer_with_nothing_behind_it_is_not_shown(monkeypatch):
+    monkeypatch.setattr(memory, "ask", lambda bank, q, fs: {"answer": "Yes, certainly.", "covered": True,
+                                                           "rulings": ["R-999"], "findings": []})
+    out = review.ask(INST, "Can we count a cricket match against another team?")
+    assert out["covered"] is False and "certainly" not in out["answer"] and out["rulings"] == []
+
+
+def test_the_published_wording_behind_an_answer_is_matched_by_the_code(monkeypatch):
+    monkeypatch.setattr(memory, "ask", lambda bank, q, fs: {"answer": "No. Day celebrations such as Yoga Day are excluded.",
+                                                           "covered": True, "rulings": [], "findings": [], "said": ""})
+    monkeypatch.setattr(review, "findings", lambda: [
+        {"phrase": "Exclude National festivals, Days celebrations like Yoga day", "metric": "3.4.3", "source": "u", "type": "SOP"},
+        {"phrase": "Events organized within campus cannot be considered", "metric": "3.6.2", "source": "u", "type": "SOP"}])
+    out = review.ask(INST, "Can we count Yoga Day as an extension activity?")
+    assert out["covered"] and [f["metric"] for f in out["findings"]] == ["3.4.3"]
+
+
+# ---- the ripple ----
+def settled_by(rid, department, title, batch):
+    return add_item(route="memory", decision="reject", cited=rid, department=department, title=title, batch=batch)
+
+
+def test_the_chain_leads_back_to_the_document_and_words_that_taught_the_ruling():
+    rid = rule(reason="Needs the office stamp.")
+    it = settled_by(rid, "Physics", "Tree planting", "batch2")
+    t = review.trace(item_id=it)
+    assert t["document"]["title"] == "Tree planting" and t["ruling"]["id"] == rid
+    assert t["taught_by"]["title"] == "A report" and t["ruling"]["reason"] == "Needs the office stamp."
+    with pytest.raises(ValueError):
+        review.trace(item_id=add_item())        # waiting for a person: nothing taught it anything
+
+
+def test_withdrawing_a_ruling_sends_back_every_decision_resting_on_it_and_nothing_else():
+    rid, other = rule(), rule(defect="missing_date")
+    a = settled_by(rid, "Physics", "One", "batch2")
+    b = settled_by(rid, "Chemistry", "Two", "batch3")
+    c = settled_by(other, "Chemistry", "Three", "batch4")
+    by_person = add_item(route="review", decision="accept", cited="R-777", title="Four", batch="hard_a")
+    out = review.ripple(rid, "Wrong stamp rule")
+    assert {x["title"] for x in out["reopened"]} == {"One", "Two"}
+    state = {i["id"]: i for i in store.q("SELECT * FROM items")}
+    assert all(state[k]["route"] == "review" and state[k]["decision"] is None for k in (a, b))
+    assert state[c]["route"] == "memory" and state[by_person]["decision"] == "accept"
+    assert review.consult(doc(), INST)["route"] == "review"
+    with pytest.raises(ValueError):
+        review.ripple(rid)                      # already withdrawn
+
+
+# ---- the time machine ----
+def test_the_time_machine_replays_what_memory_knew_after_each_event():
+    rid = rule()
+    it = settled_by(rid, "Physics", "One", "batch2")
+    store.x("UPDATE runs SET created=? WHERE batch='batch2'", (time.time(),))
+    review.ripple(rid, "Wrong")
+    ev = review.history(INST)["events"]
+    kinds = [e["kind"] for e in ev]
+    assert kinds == ["check", "ruling", "check", "ripple"]
+    assert [rid in e["active"] for e in ev] == [False, True, True, False]
+    assert [e["links"].get(rid, {}).get("Physics", 0) for e in ev] == [0, 0, 1, 0]
+    assert ev[2]["settled"] == 1                # the check still shows what happened then
+    review.rule_on(it, "accept", "Fine.", False)   # a later decision by a person does not rewrite the past
+    assert review.history(INST)["events"][2]["links"][rid]["Physics"] == 1
+
+
+# ---- the phone check ----
+@pytest.fixture
+def web(monkeypatch):
+    from fastapi.testclient import TestClient
+    import main
+    import phone
+    monkeypatch.setattr(phone, "_pairs", {})
+    monkeypatch.setattr(main, "PASSWORD", "")
+    monkeypatch.setattr(review, "institutions", lambda: [INST])
+    monkeypatch.setattr(review, "precheck", lambda name, data, inst, dept, metric: {
+        "outcome": "will_be_returned", "headline": "This will be returned.", "title": "Camp", "file": name,
+        "defect_class": "missing_endorsement", "defect_label": "No seal", "checker_reason": "No seal.", "quote": "",
+        "note": "", "look_again": False, "metric": metric, "stored": "abc.jpg", "other_defects": [], "fix": "Get it stamped.",
+        "double_claim": {"title": "Another department's camp", "department": "Secret"}, "resubmission": None,
+        "ruling": {"id": "R-001", "decision": "reject", "reason": "Stamp.", "ruled_on": "x.pdf",
+                   "department": "Secret", "date": "1 May"}})
+    return main, lambda host="127.0.0.1": TestClient(main.app, client=(host, 5000))
+
+
+def send(client, code):
+    return client.post("/api/phone/check", files={"file": ("p.jpg", b"x", "image/jpeg")},
+                       headers={"X-Phone-Code": code})
+
+
+def test_a_phone_needs_a_code_and_learns_nothing_about_other_departments(web):
+    _, client = web
+    desk, mobile = client(), client("192.168.1.50")
+    assert send(mobile, "guess").status_code == 403
+    p = desk.post("/api/phone/pair", json={"institution": INST}).json()
+    assert p["code"] in p["url"].split("#")[1] and p["qr"].startswith("<svg")
+    r = send(mobile, p["code"])
+    assert r.status_code == 200 and r.json()["already_claimed"] is True
+    assert "Secret" not in r.text and "abc.jpg" not in r.text
+    assert desk.get("/api/phone/feed", headers={"X-Phone-Code": p["code"]}).json()["checks"][0]["title"] == "Camp"
+
+
+def test_other_devices_reach_only_the_phone_check(web):
+    _, client = web
+    mobile = client("192.168.1.50")
+    assert mobile.get("/m").status_code == 200
+    for path in ("/", "/api/state", "/api/memory", "/file/batch1/x.pdf", "/upload/abc.jpg"):
+        assert mobile.get(path).status_code == 403
+    assert mobile.post("/api/phone/pair", json={"institution": INST}).status_code == 403
+    assert mobile.post("/api/ripple", json={"ruling_id": "R-001"}).status_code == 403
+
+
+def test_when_hosted_a_phone_code_stands_in_for_the_demo_key_for_checks_only(web, monkeypatch):
+    main, client = web
+    monkeypatch.setattr(main, "PASSWORD", "pw")
+    away = client("203.0.113.9")
+    assert away.post("/api/phone/pair", json={"institution": INST}).status_code == 401
+    code = away.post("/api/phone/pair", json={"institution": INST}, headers={"X-Demo-Key": "pw"}).json()["code"]
+    assert send(away, code).status_code == 200
+    assert away.post("/api/ripple", json={"ruling_id": "R-1"}, headers={"X-Phone-Code": code}).status_code == 401
+
+
+def test_a_code_runs_out(web, monkeypatch):
+    import phone
+    _, client = web
+    monkeypatch.setattr(phone, "MAX_CHECKS", 1)
+    code = client().post("/api/phone/pair", json={"institution": INST}).json()["code"]
+    assert send(client(), code).status_code == 200 and send(client(), code).status_code == 403
+    phone._pairs[code]["expires"] = 0
+    assert client().get("/api/phone/session", headers={"X-Phone-Code": code}).status_code == 404
+
+
+def test_the_qr_code_has_the_right_size_and_refuses_what_it_cannot_hold():
+    import phone
+    assert len(phone.qr_matrix("http://192.168.1.23:8000/m#abcdefghijkl")) == 29
+    with pytest.raises(ValueError):
+        phone.qr_matrix("x" * 200)
+
+
+def test_a_photographed_page_is_held_but_names_the_ruling_the_department_would_meet():
+    rule(explanation=DIGITAL, decision="accept")
+    rid = rule()
+    out = review.consult({**doc(), "scanned": True}, INST)
+    assert out["route"] == "review" and out["would_return"] == rid
+    assert review.consult({**doc(explanation=EXCUSE), "scanned": True}, INST)["would_return"] == ""
+
+
+@pytest.mark.parametrize("defect,issue,holds", [   # Hindsight's own answers, from the measured run
+    ("missing_endorsement", "The document clearly documents an activity involving residents and students that took place "
+     "on 12 September 2023, but it lacks any seal or signature from a competent authority.", True),
+    ("missing_endorsement", "The document lacks a seal or signature as required by institutional policy.", True),
+    ("missing_endorsement", "The document explicitly states it is 'not signed,' confirming the defect for which it was "
+     "flagged. No additional issues are present.", True),
+    ("missing_endorsement", "The activity appears to have been conducted solely for the institution's own students.", False),
+    ("missing_date", "The activity was held exclusively for the institution's own students (hostel students).", False),
+    ("missing_endorsement", "The document lists several activities, some of which appear to be internal to the "
+     "institution.", False),
+    ("missing_endorsement", "It is unsigned, and the rally involved only NSS students, so it is an internal campus "
+     "activity.", False),
+    ("missing_date", "None. The document clearly describes a completed outreach activity.", True),
+    ("missing_endorsement", "Something about this page looks wrong to me.", False)])
+def test_a_second_opinion_blocks_only_on_a_different_problem(monkeypatch, defect, issue, holds):
+    class Client:
+        def reflect(self, **k):
+            return type("R", (), {"text": "", "structured_output": {
+                "applies": True, "ruling_id": "R-001", "confidence": "high", "why": "w", "differences": "",
+                "reading_holds": False, "reading_issue": issue}})()
+    monkeypatch.setattr(memory, "client", lambda: Client())
+    cand = [{"id": "R-001", "decision": "reject", "reason": "r", "source_file": "a.pdf"}]
+    assert REAL_JUDGE("b", review.defect_label(defect), "t", "x", cand)["reading_holds"] is holds
+    assert set(memory.PROBLEM_WORDS) <= {review.defect_label(c) for c in review.DEFECTS}
