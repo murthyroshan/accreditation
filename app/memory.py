@@ -13,6 +13,7 @@ import json
 import os
 import re
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -47,14 +48,83 @@ def configured() -> bool:
     return bool(os.environ.get("HINDSIGHT_API_KEY"))
 
 
+# ---------------- what Hindsight is doing right now, for the screen ----------------
+_live: list[dict] = []
+_live_lock = threading.Lock()
+_OPS = {"retain": "learn", "recall": "recall", "reflect": "judge", "refresh_mental_model": "write"}
+
+
+def live(limit: int = 24) -> list[dict]:
+    """The latest real calls to Hindsight: what was asked, whether it has answered, and how long it took."""
+    with _live_lock:
+        return [dict(e) for e in _live[-limit:]]
+
+
+def _announce(op: str, about: str) -> dict:
+    with _live_lock:
+        e = {"n": (_live[-1]["n"] + 1) if _live else 1, "op": op, "about": " ".join(about.split())[:140], "ms": None,
+             "got": "", "at": time.time()}
+        _live.append(e)
+        del _live[:-60]
+    return e
+
+
+def _about(name: str, k: dict) -> str:
+    if name == "reflect":
+        q = k.get("query", "")
+        m = re.search(r"document, '([^']+)'", q) or re.search(r'evidence:\n"([^"]+)"', q)
+        return m.group(1) if m else "what the reviewer has been doing" if "patterns are in the record" in q else "the rulings so far"
+    return str(k.get("content") or k.get("query") or k.get("name") or "")
+
+
+def _got(name: str, r) -> str:
+    if name == "recall":
+        n = len(getattr(r, "results", None) or [])
+        return f"{n} memor{'y' if n == 1 else 'ies'}"
+    out = getattr(r, "structured_output", None) or {}
+    if "answer" in out:
+        return "answered"
+    if "pick" in out:
+        return "noticed something" if isinstance(out["pick"], int) and out["pick"] >= 0 else "nothing to raise"
+    if "applies" in out or "covered" in out:
+        fits = out.get("applies") if "applies" in out else out.get("covered")
+        return f"fits {out.get('ruling_id') or 'a ruling'}" if fits else "no ruling fits"
+    return ""
+
+
+class _Announced:
+    """The Hindsight client, with each call that matters put on the live list while it runs."""
+
+    def __init__(self, inner):
+        self._inner = inner
+
+    def __getattr__(self, name):
+        fn = getattr(self._inner, name)
+        if name not in _OPS:
+            return fn
+
+        def call(*a, **k):
+            e, t = _announce(_OPS[name], _about(name, k)), time.time()
+            try:
+                r = fn(*a, **k)
+                e["got"] = _got(name, r)
+                return r
+            except Exception:
+                e["got"] = "failed"
+                raise
+            finally:
+                e["ms"] = round((time.time() - t) * 1000)
+        return call
+
+
 def client():
     global _client
     if _client is None:
         if not configured():
             raise MemoryUnavailable("Set HINDSIGHT_API_KEY in app/.env")
         from hindsight_client import Hindsight
-        _client = Hindsight(base_url=(os.environ.get("HINDSIGHT_BASE_URL") or DEFAULT_BASE_URL).rstrip("/"),
-                            api_key=os.environ["HINDSIGHT_API_KEY"], timeout=120.0)
+        _client = _Announced(Hindsight(base_url=(os.environ.get("HINDSIGHT_BASE_URL") or DEFAULT_BASE_URL).rstrip("/"),
+                            api_key=os.environ["HINDSIGHT_API_KEY"], timeout=120.0))
     return _client
 
 
@@ -274,7 +344,9 @@ def _reading_holds(out: dict, defect_label: str) -> bool:
     issue = out.get("reading_issue")
     if out.get("reading_holds") is not False or not _names_a_problem(issue):
         return True
-    named = {label for label, words in PROBLEM_WORDS.items() if re.search(words, issue, re.I)}
+    # "No additional problems, such as missing dates, were found" names dates only to rule them out
+    said = re.sub(r"\b(there (are|is) )?no (other|additional|further|new)\b[^.;]*", " ", issue, flags=re.I)
+    named = {label for label, words in PROBLEM_WORDS.items() if re.search(words, said, re.I)}
     return named == {defect_label}   # anything else named, or nothing recognised: a person looks
 
 
@@ -442,6 +514,36 @@ def belief_behind(bank: str, query: str, ruling_id: str) -> dict | None:
     return best
 
 
+NOTICE_SCHEMA = {"type": "object",
+                 "properties": {"pick": {"type": "integer"}, "headline": {"type": "string"},
+                                "why": {"type": "string"}, "proposal": {"type": "string"}},
+                 "required": ["pick", "headline", "why", "proposal"]}
+
+
+@on_memory_thread
+def notice(bank: str, patterns: list[str]) -> dict:
+    """Nobody asked: Hindsight looks over what the reviewer has been doing and says which pattern is worth acting on,
+    if any. The patterns come from the record, so it can choose and explain but not invent one."""
+    lines = "\n".join(f"{k}. {p}" for k, p in enumerate(patterns))
+    resp = client().reflect(
+        bank_id=bank, budget="low", response_schema=NOTICE_SCHEMA,
+        query=("You keep the memory of a reviewer who checks accreditation evidence. These patterns are in the record:\n"
+               f"{lines}\n"
+               "Choose the one most useful to raise with the reviewer now and give its number as pick. Deciding the same "
+               "way again and again for the same reason is worth raising: the reviewer can make it a rule and stop being "
+               "asked. Set pick to -1 only when, in every pattern, the reasons given are about different problems, so "
+               "that no single sentence would fit them all. headline: what you noticed, under 14 words, speaking to the "
+               "reviewer as 'you', with no numbers and no department names, because the record shows those beside it. "
+               "why: one sentence, naming what the cases have in common. proposal: if the pattern is "
+               "about making a rule, the rule itself in one sentence, starting with 'Return' or 'Accept', the way "
+               "the reviewer writes, with no case names; if it "
+               "is about a ruling that keeps being undone, what is wrong with it; if it is about a department, a short "
+               "polite note to that department saying what to fix before it submits again."))
+    out = getattr(resp, "structured_output", None) or {}
+    return {"pick": out.get("pick") if isinstance(out.get("pick"), int) else -1,
+            **{k: " ".join(str(out.get(k) or "").split())[:400] for k in ("headline", "why", "proposal")}}
+
+
 ASK_SCHEMA = {"type": "object",
               "properties": {"answer": {"type": "string"},
                              "covered": {"type": "boolean"},
@@ -514,7 +616,7 @@ def invalidate_ruling(bank: str, ruling_id: str, reason: str) -> int:
     from hindsight_client.hindsight_client import _run_async
     from hindsight_client_api.models.update_memory_request import UpdateMemoryRequest
     c = client()
-    n = 0
+    e, t, n = _announce("forget", f"everything learned from {ruling_id}"), time.time(), 0
     for m in getattr(c.list_memories(bank_id=bank, document_id=f"ruling-{ruling_id}", limit=50), "items", None) or []:
         d = _d(m)
         if d.get("fact_type") == "observation" or d.get("state") == "invalidated":
@@ -522,6 +624,7 @@ def invalidate_ruling(bank: str, ruling_id: str, reason: str) -> int:
         _run_async(c.memory.update_memory(bank_id=bank, memory_id=d["id"],
                                           update_memory_request=UpdateMemoryRequest(state="invalidated", reason=reason)))
         n += 1
+    e["ms"], e["got"] = round((time.time() - t) * 1000), f"{n} fact{'' if n == 1 else 's'} dropped"
     return n
 
 

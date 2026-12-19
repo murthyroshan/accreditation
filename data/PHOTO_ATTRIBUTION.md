@@ -2,7 +2,7 @@
 
 Real photographs from Wikimedia Commons, used unmodified under the licence shown for each.
 They are split alphabetically by original file name: the first 8 form set A, the rest set B.
-The hand labels in each `truth.csv` were written before any ruling was made.
+The labels in each `truth.csv` were written before any ruling was made.
 
 | File | Title | Author | Licence | Source |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@ The hand labels in each `truth.csv` were written before any ruling was made.
 
 Collected the same way: openly licensed photographs from Wikimedia Commons, used unmodified (resized by Commons
 to its 1280-pixel thumbnail). Activities and images that are not evidence (emblems, a building, convocation,
-a sports day, a certificate) are spread across both sets. The hand labels were written blind, by two labellers.
+a sports day, a certificate) are spread across both sets. The labels were written blind, by two separate AI agents.
 
 | Set | File | Title | Author | Licence | Source |
 |---|---|---|---|---|---|

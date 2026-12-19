@@ -1,0 +1,15 @@
+{
+  "about": "Totals over the evidence files in real_public_sources.csv, from their answer sheets. No college or file is identified. The files were collected, not randomly sampled, and the labels were made by AI agents following LABELLING_RUBRIC.md.",
+  "files": 51,
+  "colleges": 41,
+  "defects": {
+    "missing_endorsement": 16,
+    "not_for_community": 11,
+    "none": 8,
+    "proposal_not_conducted": 5,
+    "date_outside_period": 4,
+    "not_valid_evidence": 3,
+    "missing_date": 2,
+    "beneficiaries_unclear": 2
+  }
+}

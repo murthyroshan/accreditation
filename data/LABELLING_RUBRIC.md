@@ -2,7 +2,8 @@
 
 Every real document gets one row in its set's `truth.csv`:
 `file, defect_class, expected_decision, may_auto_settle, note`.
-Two people label the same documents independently, without seeing each other's sheet or the tool's output.
+Two labellers work on the same documents independently, without seeing each other's sheet or the tool's output.
+For the sets here both labellers were separate AI agents; no person has checked these labels against the files.
 Where they disagree, a third reading settles it, and the agreement rate is reported.
 
 Label only what can be seen in the document. Do not guess, and never look at what the tool decided first.

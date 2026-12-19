@@ -10,7 +10,7 @@ Runs each sequence on its own empty memory bank:
 
 For each sequence: check the first batch and apply the reviewer's rulings (rulings.csv), which are retained in
 Hindsight. Every later batch is checked with memory OFF and with memory ON, and any rulings for that batch
-are then applied before the next one. Every automatic settlement is compared with the hand-written answer
+are then applied before the next one. Every automatic settlement is compared with the answer
 sheet (truth.csv).
 
 Prints the numbers exactly as measured and writes eval/results.json.
@@ -85,7 +85,7 @@ def sequence(out: dict, batches: list[str], title: str) -> None:
               f"Wrong settlements: {s_on['wrong_settles']} of {s_on['auto_settles_checked']} checked.")
         counted.append(s_off)
         apply_rulings(out, b, s_on)
-    # how often the checker's defect class agrees with the hand label
+    # how often the checker's defect class agrees with the label
     for s in counted:
         t = review.truth(s["run"]["batch"])
         for i in s["items"]:
@@ -95,7 +95,7 @@ def sequence(out: dict, batches: list[str], title: str) -> None:
             agree += (i["defect_class"] or "none") == t[i["file"]]["defect_class"]
     out["sequences"].append({"title": title, "batches": batches, "steps": steps,
                              "checker_class_matches_hand_label": agree, "documents_hand_labelled": total})
-    print(f"  Checker's defect class matched the hand label on {agree} of {total} documents.")
+    print(f"  Checker's defect class matched the label on {agree} of {total} documents.")
 
 
 def main() -> None:

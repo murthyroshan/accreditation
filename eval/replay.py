@@ -16,7 +16,7 @@ reviewer works through what was sent to them, the next batch arrives. Modes:
              document's own explanation against earlier exception rulings
 
 The reviewer is simulated, and this matters when reading the results. Every document sent to the reviewer is
-decided as the hand-written answer sheet (truth.csv) says. Where the batch has a hand-written ruling
+decided as the answer sheet (truth.csv) says. Where the batch has a prepared ruling
 (rulings.csv), its reason and reach are used. Otherwise the reason is a fixed sentence for the defect, and the
 ruling stands for the whole organisation, except when the checker itself was unsure (low confidence,
 unreadable, a quote it could not find): those are ruled for that one document only.

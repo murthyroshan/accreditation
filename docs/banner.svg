@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" role="img" aria-label="Accreditation. Rule once, never again. A report is returned for having no seal, Hindsight learns ruling R-001, and the next report is settled from it.">
+  <defs>
+    <radialGradient id="v" cx="88%" cy="18%" r="60%"><stop offset="0" stop-color="#4b3fc4" stop-opacity=".85"/><stop offset="1" stop-color="#4b3fc4" stop-opacity="0"/></radialGradient>
+    <radialGradient id="r" cx="4%" cy="108%" r="62%"><stop offset="0" stop-color="#c23f28" stop-opacity=".75"/><stop offset="1" stop-color="#c23f28" stop-opacity="0"/></radialGradient>
+    <pattern id="g" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#fff" stroke-opacity=".045"/></pattern>
+    <filter id="s" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-opacity=".55"/></filter>
+  </defs>
+  <style>
+    .serif{font-family:Georgia,"Palatino Linotype",Palatino,serif}.sans{font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}.mono{font-family:Consolas,Menlo,monospace}
+    .a,.b,.sa,.sb,.ta,.tb,.k0,.k1,.ca,.cb,.cc{animation-duration:12s;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+    .a{animation-name:a}.b{animation-name:b}
+    @keyframes a{0%{transform:translate(-40px,420px) rotate(-14deg);opacity:0}6%,40%{transform:none;opacity:1}47%,100%{transform:translate(-160px,60px) rotate(-10deg);opacity:0}}
+    @keyframes b{0%,47%{transform:translate(-40px,420px) rotate(-14deg);opacity:0}54%,90%{transform:none;opacity:1}97%,100%{transform:translate(210px,120px) rotate(8deg) scale(.4);opacity:0}}
+    .sa,.sb{transform-box:fill-box;transform-origin:center}.sa{animation-name:sa}.sb{animation-name:sb}
+    @keyframes sa{0%,15%{transform:scale(3);opacity:0}18%,100%{transform:scale(1);opacity:1}}
+    @keyframes sb{0%,72%{transform:scale(3);opacity:0}75%,100%{transform:scale(1);opacity:1}}
+    .ta,.tb{stroke-dasharray:260;stroke-dashoffset:260}.ta{animation-name:ta}.tb{animation-name:tb}
+    @keyframes ta{0%,22%{stroke-dashoffset:260;opacity:1}33%,38%{stroke-dashoffset:0;opacity:1}43%,100%{stroke-dashoffset:0;opacity:0}}
+    @keyframes tb{0%,59%{stroke-dashoffset:-260;opacity:1}70%,88%{stroke-dashoffset:0;opacity:1}93%,100%{stroke-dashoffset:0;opacity:0}}
+    .ticks{transform-origin:1050px 190px;animation:spin 40s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+    .k0{animation-name:k0}.k1{animation-name:k1}@keyframes k0{0%,32%{opacity:1}34%,100%{opacity:0}}@keyframes k1{0%,32%{opacity:0}34%,98%{opacity:1}100%{opacity:0}}
+    .ca{animation-name:ca}.cb{animation-name:cb}.cc{animation-name:cc}
+    @keyframes ca{0%,4%{opacity:0}8%,30%{opacity:1}33%,100%{opacity:0}}@keyframes cb{0%,33%{opacity:0}36%,55%{opacity:1}58%,100%{opacity:0}}@keyframes cc{0%,58%{opacity:0}62%,95%{opacity:1}99%,100%{opacity:0}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}.a,.ca,.cb,.k0,.ta{opacity:0}.tb{stroke-dashoffset:0}}
+  </style>
+  <rect width="1200" height="460" rx="22" fill="#0c1018"/><rect width="1200" height="460" rx="22" fill="url(#g)"/><rect width="1200" height="460" rx="22" fill="url(#v)"/><rect width="1200" height="460" rx="22" fill="url(#r)"/>
+  <g class="serif"><text x="64" y="108" font-size="30" fill="#f0a892">Accreditation</text><text x="60" y="206" font-size="92" fill="#fff" letter-spacing="-2">Rule once.</text><text x="60" y="300" font-size="92" font-style="italic" fill="#ffb39c" letter-spacing="-2">Never again.</text></g>
+  <g class="sans" font-size="21" fill="#c9cfdd"><text x="64" y="356">A reviewer answers a question once. Hindsight</text><text x="64" y="385">settles the next repeat, with the ruling cited.</text></g>
+  <path class="ta" d="M846 300C930 340 910 190 968 190" fill="none" stroke="#a79dff" stroke-width="5" stroke-linecap="round"/><path class="tb" d="M846 300C930 340 910 190 968 190" fill="none" stroke="#a79dff" stroke-width="5" stroke-linecap="round"/>
+  <g><circle class="ticks" cx="1050" cy="190" r="96" fill="none" stroke="#7a6ff0" stroke-width="11" stroke-dasharray="2.4 7.65"/><circle cx="1050" cy="190" r="80" fill="#1a1640" stroke="#a79dff" stroke-width="2.5"/>
+    <g text-anchor="middle"><text class="serif k0" x="1050" y="192" font-size="30" fill="#fff">empty</text><text class="serif k1" x="1050" y="192" font-size="32" font-weight="700" fill="#fff">R-001</text><text class="sans" x="1050" y="220" font-size="16" fill="#c7c1ff">Hindsight</text></g></g>
+  <g class="a"><g filter="url(#s)" transform="rotate(-4 760 210)"><rect x="654" y="70" width="212" height="278" rx="7" fill="#fffdf8"/><text class="sans" x="674" y="102" font-size="13" font-weight="600" fill="#6d7180">NSS UNIT</text><text class="serif" x="674" y="128" font-size="20" font-weight="700" fill="#131926">Eye camp</text><path d="M674 152h170M674 170h150M674 188h106" stroke="#e9e2d2" stroke-width="8" stroke-linecap="round"/><text class="serif" x="674" y="236" font-size="18" font-style="italic" fill="#c23f28">No office stamp.</text>
+    <g class="sa"><rect x="714" y="272" width="136" height="42" rx="6" fill="#fffdf8" stroke="#c23f28" stroke-width="4"/><text class="mono" x="782" y="300" text-anchor="middle" font-size="20" font-weight="700" fill="#c23f28">RETURNED</text></g></g></g>
+  <g class="b"><g filter="url(#s)" transform="rotate(-4 760 210)"><rect x="654" y="70" width="212" height="278" rx="7" fill="#fffdf8"/><text class="sans" x="674" y="102" font-size="13" font-weight="600" fill="#6d7180">COMPUTER SCIENCE</text><text class="serif" x="674" y="128" font-size="20" font-weight="700" fill="#131926">Coding camp</text><path d="M674 152h170M674 170h150M674 188h106" stroke="#e9e2d2" stroke-width="8" stroke-linecap="round"/><rect x="732" y="226" width="112" height="40" rx="7" fill="none" stroke="#d5a59d" stroke-width="2" stroke-dasharray="6 5"/><text class="sans" x="788" y="251" text-anchor="middle" font-size="14" fill="#b5604f">No seal</text>
+    <g class="sb"><rect x="676" y="278" width="176" height="42" rx="6" fill="#fffdf8" stroke="#4b3fc4" stroke-width="4"/><text class="mono" x="764" y="306" text-anchor="middle" font-size="19" font-weight="700" fill="#4b3fc4">SETTLED R-001</text></g></g></g>
+  <g class="serif" font-size="24" fill="#fff" text-anchor="middle"><text class="ca" x="915" y="418">The reviewer rules once, and says why.</text><text class="cb" x="915" y="418">Hindsight learns the ruling and its reason.</text><text class="cc" x="915" y="418">It recalls it, judges that it fits, and settles.</text></g>
+</svg>

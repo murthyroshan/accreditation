@@ -16,5 +16,7 @@ services:
         sync: false
       - key: APP_PASSWORD
         sync: false
+      - key: DEMO_SEED          # the free plan forgets its disk on every restart: open with the saved demo
+        value: "1"
       - key: DAILY_ACTION_LIMIT
         value: "400"

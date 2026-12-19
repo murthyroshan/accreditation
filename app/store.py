@@ -98,3 +98,27 @@ def next_ruling_id() -> str:
     n = int(meta_get("ruling_seq", "0")) + 1
     meta_set("ruling_seq", str(n))
     return f"R-{n:03d}"
+
+
+# ---------------- the saved demo: a hosted copy that restarts with an empty disk opens with something in it ----------------
+SEED = Path(__file__).parent / "demo_seed.json"
+SEEDED = ("meta", "runs", "items", "rulings", "audit")
+
+
+def save_seed() -> None:
+    SEED.write_text(json.dumps({t: q(f"SELECT * FROM {t}") for t in SEEDED}, ensure_ascii=False, indent=0), "utf-8")
+
+
+def load_seed() -> bool:
+    """Fill an untouched database with the saved demo. Its memory lives in the Hindsight bank it was recorded with,
+    so this is only for the account that holds that bank (DEMO_SEED=1). A database anyone has used is left alone."""
+    if not SEED.exists() or q("SELECT 1 FROM meta LIMIT 1") or q("SELECT 1 FROM runs LIMIT 1"):
+        return False
+    for table, rows in json.loads(SEED.read_text("utf-8")).items():
+        if table not in SEEDED:
+            continue
+        have = {r["name"] for r in q(f"PRAGMA table_info({table})")}
+        for r in rows:
+            cols = [c for c in r if c in have]
+            x(f"INSERT INTO {table}({','.join(cols)}) VALUES({','.join('?' * len(cols))})", tuple(r[c] for c in cols))
+    return True

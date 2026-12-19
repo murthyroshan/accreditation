@@ -59,24 +59,23 @@
 <circle cx="598.3" cy="214.2" r="5" fill="#c23f28" stroke="#fff"/>
 <circle cx="689.3" cy="201.1" r="5" fill="#c23f28" stroke="#fff"/>
 <circle cx="719.7" cy="199.4" r="5" fill="#c23f28" stroke="#fff"/>
-<polyline points="52.0,237.1 82.3,233.8 112.7,230.5 143.0,227.3 173.4,224.0 203.7,217.4 234.1,217.4 264.4,214.2 294.8,214.2 325.1,212.5 355.5,207.6 385.8,194.5 416.2,191.2 446.5,189.6 476.9,188.0 507.2,179.8 537.6,176.5 567.9,174.9 598.3,171.6 628.6,165.0 659.0,163.4 689.3,158.5 719.7,153.6 750.0,147.0" fill="none" stroke="#2a3345" stroke-width="2.4"/>
+<polyline points="52.0,237.1 82.3,233.8 112.7,230.5 143.0,227.3 173.4,224.0 203.7,217.4 234.1,217.4 264.4,214.2 294.8,214.2 325.1,212.5 355.5,207.6 385.8,194.5 416.2,191.2 446.5,189.6 476.9,188.0 507.2,179.8 537.6,174.9 567.9,171.6 598.3,166.7 628.6,160.1 659.0,158.5 689.3,153.6 719.7,148.6 750.0,142.1" fill="none" stroke="#2a3345" stroke-width="2.4"/>
 <circle cx="173.4" cy="224.0" r="5" fill="#c23f28" stroke="#fff"/>
 <circle cx="294.8" cy="214.2" r="5" fill="#c23f28" stroke="#fff"/>
-<circle cx="537.6" cy="176.5" r="5" fill="#c23f28" stroke="#fff"/>
-<circle cx="567.9" cy="174.9" r="5" fill="#c23f28" stroke="#fff"/>
-<circle cx="598.3" cy="171.6" r="5" fill="#c23f28" stroke="#fff"/>
-<circle cx="689.3" cy="158.5" r="5" fill="#c23f28" stroke="#fff"/>
-<circle cx="719.7" cy="153.6" r="5" fill="#c23f28" stroke="#fff"/>
-<polyline points="52.0,237.1 82.3,233.8 112.7,232.2 143.0,227.3 173.4,225.6 203.7,222.3 234.1,222.3 264.4,219.1 294.8,217.4 325.1,215.8 355.5,210.9 385.8,197.8 416.2,194.5 446.5,192.9 476.9,186.3 507.2,178.1 537.6,174.9 567.9,171.6 598.3,168.3 628.6,161.7 659.0,158.5 689.3,151.9 719.7,147.0 750.0,140.5" fill="none" stroke="#4b3fc4" stroke-width="2.4"/>
-<circle cx="173.4" cy="225.6" r="5" fill="#c23f28" stroke="#fff"/>
-<circle cx="537.6" cy="174.9" r="5" fill="#c23f28" stroke="#fff"/>
 <circle cx="567.9" cy="171.6" r="5" fill="#c23f28" stroke="#fff"/>
-<circle cx="598.3" cy="168.3" r="5" fill="#c23f28" stroke="#fff"/>
-<circle cx="689.3" cy="151.9" r="5" fill="#c23f28" stroke="#fff"/>
-<circle cx="719.7" cy="147.0" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="598.3" cy="166.7" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="689.3" cy="153.6" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="719.7" cy="148.6" r="5" fill="#c23f28" stroke="#fff"/>
+<polyline points="52.0,237.1 82.3,233.8 112.7,232.2 143.0,227.3 173.4,225.6 203.7,222.3 234.1,222.3 264.4,219.1 294.8,217.4 325.1,215.8 355.5,210.9 385.8,197.8 416.2,194.5 446.5,192.9 476.9,191.2 507.2,183.0 537.6,178.1 567.9,174.9 598.3,169.9 628.6,163.4 659.0,161.7 689.3,155.2 719.7,150.3 750.0,143.7" fill="none" stroke="#4b3fc4" stroke-width="2.4"/>
+<circle cx="173.4" cy="225.6" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="294.8" cy="217.4" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="567.9" cy="174.9" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="598.3" cy="169.9" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="689.3" cy="155.2" r="5" fill="#c23f28" stroke="#fff"/>
+<circle cx="719.7" cy="150.3" r="5" fill="#c23f28" stroke="#fff"/>
 <rect x="52" y="321" width="14" height="4" fill="#a86408"/><text x="72" y="326" fill="#131926">Memory off: 127 to the reviewer, nothing settled</text>
 <rect x="432" y="321" width="14" height="4" fill="#9aa0ad"/><text x="452" y="326" fill="#131926">Lookup table, no checks: 30 to the reviewer, 38 wrong of 96 settled</text>
-<rect x="52" y="339" width="14" height="4" fill="#2a3345"/><text x="72" y="344" fill="#131926">Lookup table, same checks: 58 to the reviewer, 21 wrong of 68 settled</text>
-<rect x="432" y="339" width="14" height="4" fill="#4b3fc4"/><text x="452" y="344" fill="#131926">Hindsight (the product): 62 to the reviewer, 18 wrong of 64 settled</text>
+<rect x="52" y="339" width="14" height="4" fill="#2a3345"/><text x="72" y="344" fill="#131926">Lookup table, same checks: 61 to the reviewer, 18 wrong of 65 settled</text>
+<rect x="432" y="339" width="14" height="4" fill="#4b3fc4"/><text x="452" y="344" fill="#131926">Hindsight (the product): 60 to the reviewer, 17 wrong of 66 settled</text>
 <circle cx="630" cy="309" r="5" fill="#c23f28"/><text x="640" y="313" fill="#6d7180">a cycle with a wrong settlement</text>
 </svg>

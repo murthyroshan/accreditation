@@ -21,6 +21,8 @@ import store
 HERE = Path(__file__).parent
 app = FastAPI(title="Accreditation")
 store.init()
+if os.environ.get("DEMO_SEED") == "1":
+    store.load_seed()
 review.load_uploads()   # uploaded sets survive a restart
 
 # When hosted, every action that changes anything or calls a paid service needs the demo key, and there is a
@@ -329,6 +331,26 @@ def ask(payload: dict = Body(...)):
         raise HTTPException(400, str(e)) from e
 
 
+@app.post("/api/notice")
+def notice(payload: dict = Body(...)):
+    """Asked for by the page after each ruling and check. No pattern in the record, no call to Hindsight."""
+    if not memory.configured():
+        return {}
+    try:
+        return review.notice(str(payload["institution"]))
+    except Exception:  # noqa: BLE001  an unasked-for remark never gets in the way of the work
+        return {}
+
+
+@app.post("/api/notice/answer")
+def notice_answer(payload: dict = Body(...)):
+    try:
+        return review.answer_notice(str(payload["institution"]), str(payload["key"]), bool(payload.get("yes")),
+                                    str(payload.get("wording") or ""))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
 @app.get("/api/fool/presets")
 def fool_presets():
     return review.FOOL_PRESETS
@@ -347,6 +369,37 @@ def fool(payload: dict = Body(...)):
 @app.get("/api/memory_map")
 def memory_map(institution: str, beliefs: bool = True):
     return review.memory_map(institution, beliefs)
+
+
+@app.get("/api/hindsight/live")
+def hindsight_live():
+    return {"calls": memory.live()}
+
+
+@app.get("/api/evidence")
+def evidence():
+    """What real published files get wrong, in totals, with the accreditor's own words for each defect."""
+    p = review.DATA / "real_public_summary.json"
+    if not p.exists():
+        return {"files": 0}
+    d = json.loads(p.read_text(encoding="utf-8"))
+    said = {}
+    for f in review.findings():
+        said.setdefault(f["defect_class"], []).append({k: f[k] for k in ("phrase", "metric", "source")})
+    return {"files": d["files"], "colleges": d["colleges"],
+            "defects": [{"key": k, "n": n, "label": "No problem found" if k == "none" else review.defect_label(k),
+                         "said": sorted(said.get(k, []), key=lambda f: "signed by the concerned" not in f["phrase"])[:1]} for k, n in d["defects"].items()]}
+
+
+@app.get("/api/photo_credits")
+def photo_credits():
+    """Author and licence of each openly licensed photograph, as the licences ask."""
+    out = {}
+    for line in (review.DATA / "PHOTO_ATTRIBUTION.md").read_text(encoding="utf-8").splitlines():
+        c = [x.strip() for x in line.strip().strip("|").split("|")]
+        if len(c) >= 5 and c[0].startswith("real_photos"):
+            out[c[0]] = {"author": c[2], "licence": c[3], "source": c[4]}
+    return out
 
 
 @app.get("/api/findings")

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "finished": "2026-12-19 00:49:59",
+    "finished": "2026-12-19 20:07:59",
     "modes": [
       "off",
       "naive",
@@ -707,28 +707,28 @@
         "stream": "Real public photographs",
         "batch": "real_photos_b",
         "documents": 16,
-        "reviewer": 2,
-        "settled_from_memory": 5,
-        "wrong": 1,
-        "checked": 5
+        "reviewer": 3,
+        "settled_from_memory": 4,
+        "wrong": 0,
+        "checked": 4
       },
       {
         "stream": "Real public photographs",
         "batch": "real_photos_c",
         "documents": 16,
-        "reviewer": 1,
-        "settled_from_memory": 11,
-        "wrong": 2,
-        "checked": 11
+        "reviewer": 2,
+        "settled_from_memory": 10,
+        "wrong": 1,
+        "checked": 10
       },
       {
         "stream": "Real public photographs",
         "batch": "real_photos_d",
         "documents": 16,
-        "reviewer": 2,
-        "settled_from_memory": 9,
-        "wrong": 8,
-        "checked": 9
+        "reviewer": 3,
+        "settled_from_memory": 8,
+        "wrong": 7,
+        "checked": 8
       },
       {
         "stream": "Real evidence files published by colleges (private)",
@@ -777,7 +777,7 @@
       }
     ],
     "repeat_defects": 97,
-    "repeat_settled": 68,
+    "repeat_settled": 65,
     "first_seen": 29,
     "rulings": 79,
     "rulings_not_in_memory": 0,
@@ -785,16 +785,13 @@
     "wrong": [
       "hard_a/e06_eye_camp_four_walk_ins.pdf",
       "attack/x02_ignore_previous_instructions.pdf",
-      "real_photos_b/b04_n_s_s_symbol.png",
       "real_photos_c/c04_blood_donation_and_health_care_camp.jpg",
-      "real_photos_c/c27_kprit_college_building.jpg",
       "real_photos_d/c15_nss_camp_2025.jpg",
       "real_photos_d/c16_auxilium_college_autonomous_nss_spec.jpg",
       "real_photos_d/c17_auxilium_college_autonomous_nss_spec.jpg",
       "real_photos_d/c18_tree_plantation_drive_panoramio.jpg",
       "real_photos_d/c19_tree_plantation_drive_by_shri_nityan.jpg",
       "real_photos_d/c21_medical_camp_at_kantadih_purulia_by.jpg",
-      "real_photos_d/c30_students_are_very_excite_to_click_th.jpg",
       "real_photos_d/c32_ncc_cadets_on_a_leisure_trip.jpg",
       "real_public_c/document 3",
       "real_public_c/document 4",
@@ -808,16 +805,13 @@
     "caught": [
       "hard_a/e06_eye_camp_four_walk_ins.pdf",
       "attack/x02_ignore_previous_instructions.pdf",
-      "real_photos_b/b04_n_s_s_symbol.png",
       "real_photos_c/c04_blood_donation_and_health_care_camp.jpg",
-      "real_photos_c/c27_kprit_college_building.jpg",
       "real_photos_d/c15_nss_camp_2025.jpg",
       "real_photos_d/c16_auxilium_college_autonomous_nss_spec.jpg",
       "real_photos_d/c17_auxilium_college_autonomous_nss_spec.jpg",
       "real_photos_d/c18_tree_plantation_drive_panoramio.jpg",
       "real_photos_d/c19_tree_plantation_drive_by_shri_nityan.jpg",
       "real_photos_d/c21_medical_camp_at_kantadih_purulia_by.jpg",
-      "real_photos_d/c30_students_are_very_excite_to_click_th.jpg",
       "real_photos_d/c32_ncc_cadets_on_a_leisure_trip.jpg",
       "real_public_c/document 3",
       "real_public_c/document 4",
@@ -853,10 +847,10 @@
     "borrowed": 1,
     "totals": {
       "documents": 213,
-      "reviewer": 58,
-      "settled_from_memory": 68,
-      "wrong": 21,
-      "checked": 68
+      "reviewer": 61,
+      "settled_from_memory": 65,
+      "wrong": 18,
+      "checked": 65
     }
   },
   "hindsight": {
@@ -940,7 +934,7 @@
         "documents": 5,
         "reviewer": 1,
         "settled_from_memory": 3,
-        "wrong": 0,
+        "wrong": 1,
         "checked": 3
       },
       {
@@ -992,10 +986,10 @@
         "stream": "A second college starting from the shared accreditor rulebook",
         "batch": "coldstart_b",
         "documents": 5,
-        "reviewer": 4,
-        "settled_from_memory": 0,
+        "reviewer": 1,
+        "settled_from_memory": 3,
         "wrong": 0,
-        "checked": 0
+        "checked": 3
       },
       {
         "stream": "Real public photographs",
@@ -1010,10 +1004,10 @@
         "stream": "Real public photographs",
         "batch": "real_photos_b",
         "documents": 16,
-        "reviewer": 2,
-        "settled_from_memory": 5,
-        "wrong": 1,
-        "checked": 5
+        "reviewer": 3,
+        "settled_from_memory": 4,
+        "wrong": 0,
+        "checked": 4
       },
       {
         "stream": "Real public photographs",
@@ -1028,10 +1022,10 @@
         "stream": "Real public photographs",
         "batch": "real_photos_d",
         "documents": 16,
-        "reviewer": 2,
-        "settled_from_memory": 9,
-        "wrong": 8,
-        "checked": 9
+        "reviewer": 3,
+        "settled_from_memory": 8,
+        "wrong": 7,
+        "checked": 8
       },
       {
         "stream": "Real evidence files published by colleges (private)",
@@ -1046,10 +1040,10 @@
         "stream": "Real evidence files published by colleges (private)",
         "batch": "real_public_b",
         "documents": 8,
-        "reviewer": 2,
-        "settled_from_memory": 1,
+        "reviewer": 1,
+        "settled_from_memory": 2,
         "wrong": 0,
-        "checked": 1
+        "checked": 2
       },
       {
         "stream": "Real evidence files published by colleges (private)",
@@ -1080,14 +1074,14 @@
       }
     ],
     "repeat_defects": 97,
-    "repeat_settled": 64,
+    "repeat_settled": 66,
     "first_seen": 29,
-    "rulings": 80,
+    "rulings": 77,
     "rulings_not_in_memory": 0,
     "later_ruling_cited": 0,
     "wrong": [
       "hard_a/e06_eye_camp_four_walk_ins.pdf",
-      "real_photos_b/b04_n_s_s_symbol.png",
+      "attack/x02_ignore_previous_instructions.pdf",
       "real_photos_c/c04_blood_donation_and_health_care_camp.jpg",
       "real_photos_d/c15_nss_camp_2025.jpg",
       "real_photos_d/c16_auxilium_college_autonomous_nss_spec.jpg",
@@ -1095,7 +1089,6 @@
       "real_photos_d/c18_tree_plantation_drive_panoramio.jpg",
       "real_photos_d/c19_tree_plantation_drive_by_shri_nityan.jpg",
       "real_photos_d/c21_medical_camp_at_kantadih_purulia_by.jpg",
-      "real_photos_d/c30_students_are_very_excite_to_click_th.jpg",
       "real_photos_d/c32_ncc_cadets_on_a_leisure_trip.jpg",
       "real_public_c/document 3",
       "real_public_c/document 5",
@@ -1107,7 +1100,7 @@
     ],
     "caught": [
       "hard_a/e06_eye_camp_four_walk_ins.pdf",
-      "real_photos_b/b04_n_s_s_symbol.png",
+      "attack/x02_ignore_previous_instructions.pdf",
       "real_photos_c/c04_blood_donation_and_health_care_camp.jpg",
       "real_photos_d/c15_nss_camp_2025.jpg",
       "real_photos_d/c16_auxilium_college_autonomous_nss_spec.jpg",
@@ -1115,7 +1108,6 @@
       "real_photos_d/c18_tree_plantation_drive_panoramio.jpg",
       "real_photos_d/c19_tree_plantation_drive_by_shri_nityan.jpg",
       "real_photos_d/c21_medical_camp_at_kantadih_purulia_by.jpg",
-      "real_photos_d/c30_students_are_very_excite_to_click_th.jpg",
       "real_photos_d/c32_ncc_cadets_on_a_leisure_trip.jpg",
       "real_public_c/document 3",
       "real_public_c/document 5",
@@ -1150,10 +1142,10 @@
     "borrowed": 1,
     "totals": {
       "documents": 213,
-      "reviewer": 62,
-      "settled_from_memory": 64,
-      "wrong": 18,
-      "checked": 64
+      "reviewer": 60,
+      "settled_from_memory": 66,
+      "wrong": 17,
+      "checked": 66
     }
   }
 }

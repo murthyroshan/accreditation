@@ -252,6 +252,10 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
                 "note": (f"Ruling {same[0]['id']} would apply, but this is a scanned page with no readable text "
                          f"layer, so the checker may simply have missed it ({defect_label(cls).lower()}). "
                          "A person should look.")}
+    if item.get("unclear_photo") and cls in ("photo_no_date", "not_valid_evidence"):
+        return {"route": "review", "cited_ruling": same[0]["id"],
+                "note": (f"Ruling {same[0]['id']} is about this defect, but the picture does not plainly show an activity "
+                         "for the community, so more than a missing caption may be wrong. A person should look.")}
     plain = [r for r in same if not r["source_explanation"]]        # ruled on documents that gave no explanation
     exceptions = [r for r in same if r["source_explanation"]]      # ruled on documents that explained themselves
 
@@ -580,6 +584,10 @@ def read_document(name: str, data: bytes, suffix: str, metric_key: str, metric: 
             r.verdict, cls = "needs_review", "photo_no_date"
             item.update(defect_class=cls, reason="A photograph with no date, caption or context that places it. "
                                                  + (r.reason or ""))
+    # "No date or caption" is the whole problem only when the picture does show an activity for the community.
+    # Otherwise a deeper question is open, and a ruling about captions must not answer it.
+    item["unclear_photo"] = (g.get("document_type") == "photo"
+                             and not (g.get("matches_metric") is True and g.get("beneficiaries") == "community"))
     out = {"route": "clean", "decision": "accept", "decision_reason": "Supports the claim.", "note": ""}
     item["other_defects"] = other_defects(cls, g, metric, item["explanation"])
     if item["other_defects"]:
@@ -1167,8 +1175,13 @@ def history(institution: str) -> dict:
     last = {}
     for run in runs:
         last[run["batch"]] = run
+    first = {}   # when this file was first settled by the same ruling: a batch can be checked more than once
+    for run in runs:
+        for it in items.get(run["id"], []):
+            if it["by"]:
+                first.setdefault((run["batch"], it["file"], it["by"]), run["created"])
     docs = [{"item_id": it["id"], "title": it["title"], "department": run["department"], "ruling": it["by"],
-             "checked": run["created"], "until": it["unsettled_at"]}
+             "checked": first[(run["batch"], it["file"], it["by"])], "until": it["unsettled_at"]}
             for run in last.values() for it in items.get(run["id"], []) if it["by"]]
     return {"institution": institution, "events": events, "documents": docs}
 
@@ -1240,6 +1253,92 @@ def _share(r: dict) -> None:
         memory.retain_ruling(bank, {**r, "id": r["id"], "institution": "any college", "department": ""})
     except Exception:  # noqa: BLE001  sharing is a help; the college's own memory already has it
         pass
+
+
+# ---------------- Hindsight speaks first ----------------
+NOTICE_AT = 3   # how often something has to happen before it is a pattern
+_NEVER_A_RULE = {"low_confidence", "unreadable", "citation_unverified", "duplicate_evidence"}
+
+
+def _title_ruled(institution: str, ruling_id: str) -> str:
+    it = store.q("SELECT i.title FROM items i JOIN runs r ON r.id=i.run_id WHERE r.institution=? AND i.cited_ruling=? "
+                 "ORDER BY i.id DESC LIMIT 1", (institution, ruling_id))
+    return it[0]["title"] if it else ruling_id
+
+
+def _patterns(institution: str) -> list[dict]:
+    """What the record shows happening again and again, each with its own key so "not now" is remembered."""
+    out = []
+    rulings = store.q("SELECT * FROM rulings WHERE institution=? AND active=1 ORDER BY created", (institution,))
+    ruled = {r["defect_class"] for r in rulings if r["standing"] and not r["source_explanation"]}
+    one_by_one: dict[tuple, list] = {}
+    for r in rulings:
+        if (not r["standing"] and r["decision"] in ("accept", "reject") and not r["source_explanation"]
+                and r["defect_class"] not in ruled | _NEVER_A_RULE):
+            one_by_one.setdefault((r["defect_class"], r["decision"]), []).append(r)
+    for (cls, decision), rs in one_by_one.items():
+        if len(rs) >= NOTICE_AT:
+            verb = "accepted" if decision == "accept" else "returned"
+            out.append({"kind": "rule", "key": f"rule:{cls}:{decision}:{len(rs)}", "defect_class": cls,
+                        "decision": decision, "n": len(rs), "cases": [_title_ruled(institution, r["id"]) for r in rs[-5:]],
+                        "last": rs[-1],
+                        "fact": f"{len(rs)} documents {verb} one at a time: {defect_label(cls).lower()}.",
+                        "text": (f"The reviewer {verb} {len(rs)} documents with the defect '{defect_label(cls)}', one at "
+                                 "a time, and never made it a rule. Reasons given: "
+                                 + "; ".join(f"{r['id']}: {r['reason'][:140]}" for r in rs[-5:]))})
+    for r in rulings:
+        if r["standing"] and r["overturned"] >= 2:
+            out.append({"kind": "withdraw", "key": f"withdraw:{r['id']}:{r['overturned']}", "ruling": r["id"],
+                        "n": r["overturned"], "cases": [],
+                        "fact": f"{r['id']} has been undone {r['overturned']} times.",
+                        "text": (f"Ruling {r['id']} ({r['reason'][:160]}) was applied automatically and then undone by the "
+                                 f"reviewer {r['overturned']} times.")})
+    by_dept: dict[tuple, list] = {}
+    for it in _checked_with_memory(institution):
+        if it["route"] in ("review", "memory") and it["defect_class"] and it["decision"] != "accept" \
+                and it["defect_class"] not in _NEVER_A_RULE:
+            by_dept.setdefault((it["department"], it["defect_class"]), []).append(it)
+    for (dept, cls), its in by_dept.items():
+        if len(its) >= NOTICE_AT and not any(p.get("defect_class") == cls for p in out):   # a rule comes first
+            out.append({"kind": "department", "key": f"department:{dept}:{cls}:{len(its)}", "department": dept,
+                        "n": len(its), "cases": [i["title"] for i in its][:5],
+                        "fact": f"{dept}: {len(its)} documents with the same problem, {defect_label(cls).lower()}.",
+                        "text": f"{dept} has submitted {len(its)} documents with the same defect: {defect_label(cls)}."})
+    said_no = {json.loads(a["detail"]).get("key") for a in store.q("SELECT detail FROM audit WHERE action='notice_closed'")}
+    return [p for p in out if p["key"] not in said_no]
+
+
+def notice(institution: str) -> dict:
+    """The one thing Hindsight thinks the reviewer should know now, or nothing."""
+    found = _patterns(institution)
+    if not found:
+        return {}
+    bank = bank_for(institution)
+    memory.ensure_bank(bank, institution)
+    said = memory.notice(bank, [p["text"] for p in found])
+    if not 0 <= said["pick"] < len(found) or not said["headline"] or not said["proposal"]:
+        return {}
+    p = found[said["pick"]]
+    return {"institution": institution, "kind": p["kind"], "key": p["key"], "n": p["n"], "cases": p["cases"],
+            "ruling": p.get("ruling", ""), "department": p.get("department", ""),
+            # the facts are the record's, never the model's: it gets to say what it noticed and what to do about it
+            "fact": p["fact"], "headline": said["headline"], "proposal": said["proposal"]}
+
+
+def answer_notice(institution: str, key: str, yes: bool, wording: str = "") -> dict:
+    """The reviewer's answer. Only a yes makes a rule, in the words the reviewer leaves in the box."""
+    p = next((x for x in _patterns(institution) if x["key"] == key), None)
+    if p is None:
+        raise ValueError("That no longer applies.")
+    out = {}
+    if yes and p["kind"] == "rule":
+        it = store.q("SELECT i.id FROM items i JOIN runs r ON r.id=i.run_id WHERE r.institution=? AND i.cited_ruling=? "
+                     "ORDER BY i.id DESC LIMIT 1", (institution, p["last"]["id"]))
+        if not it:
+            raise ValueError("The document it was last ruled on is no longer in the record.")
+        out = rule_on(it[0]["id"], p["decision"], wording, True)
+    store.audit("reviewer", "notice_closed", key=key, answer="yes" if yes else "not now", ruling=out.get("ruling", ""))
+    return out
 
 
 # ---------------- asking the rulebook ----------------

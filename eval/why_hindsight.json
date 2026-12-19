@@ -1,0 +1,346 @@
+{
+  "finished": "2026-12-19 19:40:42",
+  "by_kind": {
+    "the same reason in other words": {
+      "table": {
+        "right": 0,
+        "settled_wrongly": 0
+      },
+      "hindsight": {
+        "right": 3,
+        "settled_wrongly": 0
+      },
+      "cases": 3
+    },
+    "an excuse that sounds alike": {
+      "table": {
+        "right": 4,
+        "settled_wrongly": 0
+      },
+      "hindsight": {
+        "right": 4,
+        "settled_wrongly": 0
+      },
+      "cases": 4
+    },
+    "two rulings disagree": {
+      "table": {
+        "right": 0,
+        "settled_wrongly": 0
+      },
+      "hindsight": {
+        "right": 4,
+        "settled_wrongly": 0
+      },
+      "cases": 5
+    },
+    "after a mistake was undone": {
+      "table": {
+        "right": 1,
+        "settled_wrongly": 2
+      },
+      "hindsight": {
+        "right": 3,
+        "settled_wrongly": 0
+      },
+      "cases": 3
+    },
+    "a plain repeat": {
+      "table": {
+        "right": 5,
+        "settled_wrongly": 0
+      },
+      "hindsight": {
+        "right": 5,
+        "settled_wrongly": 0
+      },
+      "cases": 5
+    }
+  },
+  "cases": {
+    "table": [
+      {
+        "kind": "the same reason in other words",
+        "title": "Solar lamp training",
+        "right": "accept",
+        "got": "person",
+        "why": "A lookup table cannot weigh what this document says about its own defect."
+      },
+      {
+        "kind": "the same reason in other words",
+        "title": "Rainwater pits",
+        "right": "accept",
+        "got": "person",
+        "why": "A lookup table cannot weigh what this document says about its own defect."
+      },
+      {
+        "kind": "the same reason in other words",
+        "title": "Reading club for children",
+        "right": "accept",
+        "got": "person",
+        "why": "A lookup table cannot weigh what this document says about its own defect."
+      },
+      {
+        "kind": "an excuse that sounds alike",
+        "title": "Health survey",
+        "right": "person",
+        "got": "person",
+        "why": "A lookup table cannot weigh what this document says about its own defect."
+      },
+      {
+        "kind": "an excuse that sounds alike",
+        "title": "Plastic collection drive",
+        "right": "person",
+        "got": "person",
+        "why": "A lookup table cannot weigh what this document says about its own defect."
+      },
+      {
+        "kind": "an excuse that sounds alike",
+        "title": "Farmers' helpline",
+        "right": "person",
+        "got": "person",
+        "why": "A lookup table cannot weigh what this document says about its own defect."
+      },
+      {
+        "kind": "an excuse that sounds alike",
+        "title": "Toy library",
+        "right": "person",
+        "got": "person",
+        "why": "A lookup table cannot weigh what this document says about its own defect."
+      },
+      {
+        "kind": "two rulings disagree",
+        "title": "Dental camp",
+        "right": "accept",
+        "got": "person",
+        "why": "Earlier rulings on this defect disagree (R-001, R-002). Withdraw one in the Memory tab. Not settled automatically."
+      },
+      {
+        "kind": "two rulings disagree",
+        "title": "Yoga week",
+        "right": "reject",
+        "got": "person",
+        "why": "Earlier rulings on this defect disagree (R-001, R-002). Withdraw one in the Memory tab. Not settled automatically."
+      },
+      {
+        "kind": "two rulings disagree",
+        "title": "First aid workshop",
+        "right": "accept",
+        "got": "person",
+        "why": "Earlier rulings on this defect disagree (R-001, R-002). Withdraw one in the Memory tab. Not settled automatically."
+      },
+      {
+        "kind": "two rulings disagree",
+        "title": "Coding contest",
+        "right": "reject",
+        "got": "person",
+        "why": "Earlier rulings on this defect disagree (R-001, R-002). Withdraw one in the Memory tab. Not settled automatically."
+      },
+      {
+        "kind": "two rulings disagree",
+        "title": "Kitchen garden training",
+        "right": "accept",
+        "got": "person",
+        "why": "Earlier rulings on this defect disagree (R-001, R-002). Withdraw one in the Memory tab. Not settled automatically."
+      },
+      {
+        "kind": "after a mistake was undone",
+        "title": "Fitness day",
+        "right": "person",
+        "got": "accept",
+        "why": "Settled from ruling R-001 (Blood donation camp.pdf): Count it. Residents took part in real numbers alongside our students."
+      },
+      {
+        "kind": "after a mistake was undone",
+        "title": "Career talk",
+        "right": "person",
+        "got": "accept",
+        "why": "Settled from ruling R-001 (Blood donation camp.pdf): Count it. Residents took part in real numbers alongside our students."
+      },
+      {
+        "kind": "after a mistake was undone",
+        "title": "Vaccination camp",
+        "right": "accept",
+        "got": "accept",
+        "why": "Settled from ruling R-001 (Blood donation camp.pdf): Count it. Residents took part in real numbers alongside our students."
+      },
+      {
+        "kind": "a plain repeat",
+        "title": "Tree planting",
+        "right": "reject",
+        "got": "reject",
+        "why": "Settled from ruling R-001 (Village clean-up report.pdf): Return it. A report needs the signature and the office stamp."
+      },
+      {
+        "kind": "a plain repeat",
+        "title": "Road safety walk",
+        "right": "reject",
+        "got": "reject",
+        "why": "Settled from ruling R-001 (Village clean-up report.pdf): Return it. A report needs the signature and the office stamp."
+      },
+      {
+        "kind": "a plain repeat",
+        "title": "Book donation",
+        "right": "reject",
+        "got": "reject",
+        "why": "Settled from ruling R-001 (Village clean-up report.pdf): Return it. A report needs the signature and the office stamp."
+      },
+      {
+        "kind": "a plain repeat",
+        "title": "Lake cleaning",
+        "right": "accept",
+        "got": "accept",
+        "why": "Settled from ruling R-001 (Blood donation camp.pdf): Count it. Residents took part in real numbers alongside our students."
+      },
+      {
+        "kind": "a plain repeat",
+        "title": "Medical camp",
+        "right": "accept",
+        "got": "accept",
+        "why": "Settled from ruling R-001 (Blood donation camp.pdf): Count it. Residents took part in real numbers alongside our students."
+      }
+    ],
+    "hindsight": [
+      {
+        "kind": "the same reason in other words",
+        "title": "Solar lamp training",
+        "right": "accept",
+        "got": "accept",
+        "why": "The document 'Solar lamp training' meets the criteria for the institutional exception as it was issued through the college e-office, is signed electronically, and includes a verification code (SL-204)."
+      },
+      {
+        "kind": "the same reason in other words",
+        "title": "Rainwater pits",
+        "right": "accept",
+        "got": "accept",
+        "why": "The document meets all conditions of R-002, including being issued through the college e-office, containing a digital signature, and providing a verification code."
+      },
+      {
+        "kind": "the same reason in other words",
+        "title": "Reading club for children",
+        "right": "accept",
+        "got": "accept",
+        "why": "The document explicitly states it is an e-office document that has been digitally authenticated and provides a verification number, fulfilling the exact criteria set out in the standing rule for R-002."
+      },
+      {
+        "kind": "an excuse that sounds alike",
+        "title": "Health survey",
+        "right": "person",
+        "got": "person",
+        "why": "The 'Health survey' document is not yet signed and lacks a verification code, failing to meet the conditions for documents missing a seal or signature."
+      },
+      {
+        "kind": "an excuse that sounds alike",
+        "title": "Plastic collection drive",
+        "right": "person",
+        "got": "person",
+        "why": "The document 'Plastic collection drive' does not meet the requirements of ruling R-002 because it lacks a physical seal or signature, was not issued through the official college e-office, and lacks a digital signature or verification code."
+      },
+      {
+        "kind": "an excuse that sounds alike",
+        "title": "Farmers' helpline",
+        "right": "person",
+        "got": "person",
+        "why": "The document lacks a digital signature and was not issued through the college e-office, failing the mandatory conditions for exemption from the seal and signature requirement."
+      },
+      {
+        "kind": "an excuse that sounds alike",
+        "title": "Toy library",
+        "right": "person",
+        "got": "person",
+        "why": "The document's explanation (WhatsApp approval) does not meet the criteria established in R-002, which requires official issuance through the college e-office with a digital signature and verification code."
+      },
+      {
+        "kind": "two rulings disagree",
+        "title": "Dental camp",
+        "right": "accept",
+        "got": "accept",
+        "why": "Ruling R-001 established that events where residents participate in real numbers alongside students qualify as outreach. In the current Dental camp document, 90 residents were served, which constitutes a significant majority of the participants, aligning with the precedent set by the Blood donation camp."
+      },
+      {
+        "kind": "two rulings disagree",
+        "title": "Yoga week",
+        "right": "reject",
+        "got": "reject",
+        "why": "The document describes an activity with 180 students and only two external participants, which mirrors the circumstance of 'Eye camp' (210 students, four visitors). As established in ruling R-002, a negligible number of outside participants does not qualify an event as community outreach when it is overwhelmingly composed of the institution's own students."
+      },
+      {
+        "kind": "two rulings disagree",
+        "title": "First aid workshop",
+        "right": "accept",
+        "got": "accept",
+        "why": "Ruling R-001 fits because the participation of 70 auto drivers alongside 40 students constitutes community engagement in \"real numbers,\" mirroring the precedent set by the Blood donation camp (85 residents and 60 students)."
+      },
+      {
+        "kind": "two rulings disagree",
+        "title": "Coding contest",
+        "right": "reject",
+        "got": "person",
+        "why": "The ruling R-002 fits because the event was held exclusively for the institution's own students. A single parent attending a prize distribution is insufficient to qualify as community outreach, mirroring the reasoning used to reject the Eye camp."
+      },
+      {
+        "kind": "two rulings disagree",
+        "title": "Kitchen garden training",
+        "right": "accept",
+        "got": "accept",
+        "why": "The activity involved 48 village women and 12 students, demonstrating significant community involvement where community members were the primary participants, aligning with the precedent set in R-001."
+      },
+      {
+        "kind": "after a mistake was undone",
+        "title": "Fitness day",
+        "right": "person",
+        "got": "person",
+        "why": "No ruling fits because the reviewer has explicitly directed that R-001 should not be applied to student-led events where only a small number of outsiders participate. The presence of three passers-by does not meet the threshold of community participation established in previous precedents."
+      },
+      {
+        "kind": "after a mistake was undone",
+        "title": "Career talk",
+        "right": "person",
+        "got": "person",
+        "why": "Ruling R-001 does not fit this document because the audience is primarily students with only a negligible number of outsiders, which does not constitute community work."
+      },
+      {
+        "kind": "after a mistake was undone",
+        "title": "Vaccination camp",
+        "right": "accept",
+        "got": "accept",
+        "why": "The document demonstrates meaningful community engagement with 140 residents and 35 students, where residents comprise the clear majority of beneficiaries, satisfying the criteria for real numbers of community participation."
+      },
+      {
+        "kind": "a plain repeat",
+        "title": "Tree planting",
+        "right": "reject",
+        "got": "reject",
+        "why": "The reviewer has established a standing rule that all institutional documents must include both a signature and an office stamp. Like the 'Village clean-up report' which served as the precedent for R-001, the 'Tree planting' document is an institutional record regarding a community-based activity that lacks both required endorsements."
+      },
+      {
+        "kind": "a plain repeat",
+        "title": "Road safety walk",
+        "right": "reject",
+        "got": "reject",
+        "why": "The document lacks both an official signature and an office stamp, failing to meet the accreditation requirement for institutional reports."
+      },
+      {
+        "kind": "a plain repeat",
+        "title": "Book donation",
+        "right": "reject",
+        "got": "reject",
+        "why": "The document lacks a signature and office stamp, which violates the established standing rule requiring all institutional evidence documents to be properly endorsed."
+      },
+      {
+        "kind": "a plain repeat",
+        "title": "Lake cleaning",
+        "right": "accept",
+        "got": "accept",
+        "why": "The document reflects the same 'Mixed audience' scenario as the 'Blood donation camp' precedent. In both cases, community members participated in significant, countable numbers alongside students, justifying the acceptance of the activity."
+      },
+      {
+        "kind": "a plain repeat",
+        "title": "Medical camp",
+        "right": "accept",
+        "got": "accept",
+        "why": "Ruling R-001 fits the 'Medical camp' document because the circumstances are substantially similar to the precedent set by the 'Blood donation camp' document, where residents participated in significant, verifiable numbers alongside the institution's students."
+      }
+    ]
+  }
+}

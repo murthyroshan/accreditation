@@ -1203,6 +1203,10 @@ def test_a_photographed_page_is_held_but_names_the_ruling_the_department_would_m
      "institution.", False),
     ("missing_endorsement", "It is unsigned, and the rally involved only NSS students, so it is an internal campus "
      "activity.", False),
+    ("missing_endorsement", "The document lacks any seal or signature, which is the primary defect identified. No "
+     "additional problems, such as missing dates or scope issues, were found.", True),
+    ("missing_endorsement", "No additional signature was found, and the event was held exclusively for hostel "
+     "students.", False),
     ("missing_date", "None. The document clearly describes a completed outreach activity.", True),
     ("missing_endorsement", "Something about this page looks wrong to me.", False)])
 def test_a_second_opinion_blocks_only_on_a_different_problem(monkeypatch, defect, issue, holds):
@@ -1215,3 +1219,101 @@ def test_a_second_opinion_blocks_only_on_a_different_problem(monkeypatch, defect
     cand = [{"id": "R-001", "decision": "reject", "reason": "r", "source_file": "a.pdf"}]
     assert REAL_JUDGE("b", review.defect_label(defect), "t", "x", cand)["reading_holds"] is holds
     assert set(memory.PROBLEM_WORDS) <= {review.defect_label(c) for c in review.DEFECTS}
+
+
+def test_a_photo_is_settled_as_undated_only_when_it_shows_a_community_activity():
+    rid = rule(defect="photo_no_date")
+    out = review.consult({**doc("photo_no_date"), "unclear_photo": True}, INST)
+    assert out["route"] == "review" and rid in out["note"]
+    assert review.consult({**doc("photo_no_date"), "unclear_photo": False}, INST)["route"] == "memory"
+
+
+def test_hindsight_calls_are_announced_while_they_run(monkeypatch):
+    seen = []
+
+    class Inner:
+        def recall(self, **k):
+            seen.append(memory.live()[-1])              # announced before the answer is back
+            return type("R", (), {"results": [1, 2]})()
+
+        def retain(self, **k):
+            raise RuntimeError("down")
+
+        def list_memories(self, **k):
+            return "quiet"
+    c = memory._Announced(Inner())
+    c.recall(bank_id="b", query="a report with no seal")
+    assert seen[0]["op"] == "recall" and seen[0]["ms"] is None
+    assert memory.live()[-1]["got"] == "2 memories" and memory.live()[-1]["ms"] is not None
+    with pytest.raises(RuntimeError):
+        c.retain(bank_id="b", content="x")
+    assert memory.live()[-1]["got"] == "failed"
+    assert c.list_memories() == "quiet"
+
+
+def test_the_evidence_wall_names_no_college_or_file(web):
+    _, client = web
+    d = client().get("/api/evidence").json()
+    assert d["files"] == sum(x["n"] for x in d["defects"]) == 51
+    text = (review.DATA / "real_public_summary.json").read_text(encoding="utf-8")
+    import csv as _csv
+    with open(review.DATA / "real_public_sources.csv", encoding="utf-8-sig") as f:
+        assert not [r for r in _csv.DictReader(f) if r["file"] in text or r["college"] in text]
+
+
+# ---- Hindsight speaks first ----
+def test_hindsight_speaks_only_about_a_pattern_the_record_shows(monkeypatch):
+    asked = []
+    said = {"pick": 0, "headline": "You keep returning these.", "why": "No caption.", "proposal": "Return undated photos."}
+    monkeypatch.setattr(memory, "notice", lambda bank, patterns: asked.append(patterns) or dict(said))
+    for _ in range(2):
+        rule(defect="photo_no_date", standing=False)
+    assert review.notice(INST) == {} and not asked             # twice is not a pattern, and nothing was asked
+    rule(defect="photo_no_date", standing=False)
+    n = review.notice(INST)
+    assert n["kind"] == "rule" and n["n"] == 3 and n["fact"].startswith("3 documents returned") and "why" not in n
+    said["pick"] = 7
+    assert review.notice(INST) == {}                           # it named a pattern that is not there
+
+
+def test_only_a_yes_makes_a_rule_and_not_now_is_remembered(monkeypatch):
+    monkeypatch.setattr(memory, "notice", lambda bank, patterns: {"pick": 0, "headline": "h", "why": "w", "proposal": "p"})
+    for _ in range(3):
+        rule(defect="photo_no_date", standing=False)
+    key = review.notice(INST)["key"]
+    review.answer_notice(INST, key, False)
+    assert review.notice(INST) == {} and review.consult(doc("photo_no_date"), INST)["route"] == "review"
+    rule(defect="photo_no_date", standing=False)               # it happened again, so it may be raised again
+    out = review.answer_notice(INST, review.notice(INST)["key"], True, "Return photos with no caption or date.")
+    r = store.q("SELECT * FROM rulings WHERE id=?", (out["ruling"],))[0]
+    assert r["standing"] == 1 and r["reason"] == "Return photos with no caption or date."
+    assert review.consult(doc("photo_no_date"), INST)["cited_ruling"] == out["ruling"]
+    assert review.notice(INST) == {}                           # settled, so there is nothing left to raise
+
+
+def test_a_ruling_undone_twice_is_raised(monkeypatch):
+    monkeypatch.setattr(memory, "notice", lambda bank, patterns: {"pick": 0, "headline": "h", "why": "w", "proposal": "p"})
+    rid = rule()
+    for k in range(2):
+        review.undo(settled_by(rid, "Physics", f"Doc {k}", f"batch{k + 2}"), "Wrong")
+    assert review.notice(INST)["ruling"] == rid
+
+
+def test_every_fix_is_also_said_in_telugu_and_hindi():
+    page = (Path(review.__file__).parent / "phone.html").read_text(encoding="utf-8")
+    again = {"citation_unverified", "low_confidence", "unreadable"}      # these three share one sentence
+    for cls in set(review.FIX) - again | {"reread"}:
+        assert page.count(f"{cls}: \"") == 2, cls
+
+
+def test_the_saved_demo_fills_an_untouched_database_and_never_a_used_one(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, "SEED", tmp_path / "seed.json")
+    rid = rule()
+    settled_by(rid, "Physics", "One", "batch2")
+    store.save_seed()
+    assert store.load_seed() is False                      # this one has been used
+    monkeypatch.setattr(store, "DB_PATH", tmp_path / "other.db")
+    store.init()
+    assert store.load_seed() is True
+    assert review.trace(ruling_id=rid)["resting"][0]["title"] == "One" and review.epoch() == "test"
+    assert store.load_seed() is False
