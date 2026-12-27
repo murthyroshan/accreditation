@@ -46,6 +46,14 @@ CREATE TABLE IF NOT EXISTS audit (
   id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, actor TEXT, action TEXT, detail TEXT);
 CREATE TABLE IF NOT EXISTS upload_sets (    -- a college's own files, uploaded in bulk and checked as a batch
   id TEXT PRIMARY KEY, institution TEXT, department TEXT, metric TEXT, files INTEGER, created REAL);
+CREATE TABLE IF NOT EXISTS fairness_checks (  -- was a pair of opposite rulings really the same situation?
+  institution TEXT, ruling_a TEXT, ruling_b TEXT, same INTEGER, why TEXT, created REAL);
+CREATE TABLE IF NOT EXISTS fairness_resolutions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, institution TEXT, ruling_a TEXT, ruling_b TEXT, action TEXT, reason TEXT,
+  new_ruling TEXT, judge_name TEXT, created REAL);
+CREATE TABLE IF NOT EXISTS circulars (        -- a reading of a circular; applied_at is empty until a person applies it
+  id INTEGER PRIMARY KEY AUTOINCREMENT, institution TEXT, ref TEXT, text TEXT, analysis TEXT, new_ruling TEXT,
+  created REAL, applied_at REAL);
 """
 
 
@@ -62,7 +70,8 @@ def init() -> None:
         for table, col in (("items", "judgement"), ("items", "page_text"), ("rulings", "source_text"),
                            ("items", "resubmission"), ("items", "activity_date"), ("items", "img_hash"),
                            ("items", "double_claim"), ("items", "settled_by"),
-                           ("items", "unsettled_at"), ("rulings", "origin"), ("rulings", "origin_ref")):
+                           ("items", "unsettled_at"), ("rulings", "origin"), ("rulings", "origin_ref"),
+                           ("rulings", "judge_name")):
             if col not in {r[1] for r in con.execute(f"PRAGMA table_info({table})")}:
                 con.execute(f"ALTER TABLE {table} ADD COLUMN {col} TEXT DEFAULT ''")
         con.commit()

@@ -13,6 +13,7 @@ from pathlib import Path
 from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 
+import judge_lab
 import memory
 import phone
 import review
@@ -69,7 +70,7 @@ def index():
 
 @app.get("/api/state")
 def state():
-    runs = store.q("SELECT * FROM runs ORDER BY id DESC LIMIT 20")
+    runs = review.desk_runs()[:-21:-1]
     present = {k: {x: y for x, y in v.items() if x not in ("period", "dir")} for k, v in review.BATCHES.items()
                if review.batch_dir(k).exists()}   # private batches appear only where their files are present
     import engine
@@ -101,7 +102,8 @@ def rule(payload: dict = Body(...)):
     try:
         return review.rule_on(int(payload["item_id"]), payload.get("decision", ""), payload.get("reason", ""),
                               bool(payload.get("standing")), bool(payload.get("replace")),
-                              payload.get("scope") or None)
+                              payload.get("scope") or None,
+                              str(payload.get("judge_name") or ""))
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
 
@@ -592,7 +594,7 @@ def remove_directive(payload: dict = Body(...)):
 def curve():
     """Review load run by run, so the effect of each ruling on later batches can be seen."""
     out = []
-    for r in store.q("SELECT * FROM runs ORDER BY id"):
+    for r in review.desk_runs():
         c = {k: 0 for k in ("clean", "rule", "review", "memory")}
         for row in store.q("SELECT route, COUNT(*) n FROM items WHERE run_id=? GROUP BY route", (r["id"],)):
             c[row["route"]] = row["n"]
@@ -645,3 +647,90 @@ def file(batch: str, name: str):
 @app.post("/api/reset")
 def reset():
     return {"epoch": review.reset()}
+
+
+# ---------------- Judge Lab: teach, race, fairness, rule-change day ----------------
+def _lab(fn, *args):
+    try:
+        return fn(*args)
+    except (KeyError, TypeError) as e:
+        raise HTTPException(400, "Something is missing from the request.") from e
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+def _text(payload: dict, key: str) -> str:
+    return str(payload.get(key) or "")
+
+
+def _id(payload: dict, key: str) -> int:
+    if not str(payload[key]).isdigit():
+        raise TypeError(key)
+    return int(payload[key])
+
+
+@app.get("/api/lab/state")
+def lab_state():
+    return judge_lab.lab_state()
+
+
+@app.get("/api/lab/examples")
+def lab_examples():
+    return {"race": judge_lab.RACE_PRESETS, "circulars": judge_lab.SAMPLE_CIRCULARS}
+
+
+@app.get("/api/lab/fairness")
+def lab_fairness():
+    return judge_lab.fairness()
+
+
+@app.post("/api/lab/reset")
+def lab_reset():
+    return judge_lab.reset()
+
+
+@app.post("/api/lab/samples")
+def lab_samples(payload: dict = Body(...)):
+    return _lab(lambda: judge_lab.load_samples([str(f) for f in payload["files"]]))
+
+
+@app.post("/api/lab/teach")
+def lab_teach(payload: dict = Body(...)):
+    return _lab(lambda: judge_lab.teach(_id(payload, "item_id"), _text(payload, "decision"), _text(payload, "reason"),
+                                        _text(payload, "scope") or "institution", _text(payload, "judge_name")))
+
+
+@app.post("/api/lab/evaluate")
+def lab_evaluate(payload: dict = Body(...)):
+    return _lab(lambda: judge_lab.evaluate(_id(payload, "item_id")))
+
+
+@app.post("/api/lab/undo_ruling")
+def lab_undo_ruling(payload: dict = Body(...)):
+    return _lab(judge_lab.undo_ruling, _text(payload, "ruling_id"), _text(payload, "reason"))
+
+
+@app.post("/api/lab/race")
+def lab_race(payload: dict = Body(...)):
+    return _lab(judge_lab.race, payload)
+
+
+@app.post("/api/lab/fairness/check")
+def lab_fairness_check():
+    return _lab(judge_lab.check_fairness)
+
+
+@app.post("/api/lab/fairness/resolve")
+def lab_fairness_resolve(payload: dict = Body(...)):
+    return _lab(judge_lab.resolve_fairness, _text(payload, "ruling_a"), _text(payload, "ruling_b"),
+                _text(payload, "action"), _text(payload, "reason"), _text(payload, "judge_name"))
+
+
+@app.post("/api/lab/circular/analyze")
+def lab_circular_analyze(payload: dict = Body(...)):
+    return _lab(judge_lab.analyze_circular, _text(payload, "text"))
+
+
+@app.post("/api/lab/circular/apply")
+def lab_circular_apply(payload: dict = Body(...)):
+    return _lab(lambda: judge_lab.apply_circular(_id(payload, "circular_id"), _text(payload, "judge_name")))

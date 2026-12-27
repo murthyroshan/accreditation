@@ -471,6 +471,53 @@ html,body{overflow-x:clip}
 #list.deal .item{animation:deal .5s calc(var(--i)*55ms) cubic-bezier(.2,1.1,.3,1) both}@keyframes deal{from{opacity:0;transform:translate(90px,-30px) rotate(5deg)}}#list.deal .hj{animation:hjin .6s calc(var(--i)*55ms + .35s) both}@keyframes hjin{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @media (max-width:1080px){#tele{left:0;grid-template-columns:1fr}#tele-tape{display:none}.wall,.reel{margin-inline:-16px;padding:36px 20px}.sheets{grid-template-columns:repeat(9,minmax(0,1fr))}.reelgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.wallhead{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ws b{opacity:1!important}}
+/* ---------- Judge Lab (4 priority flows) ---------- */
+.lab-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:22px 26px;margin-bottom:16px;border-radius:16px;background:var(--rail);color:#e8e3d6;background-image:radial-gradient(640px 260px at 95% 0,rgba(75,63,196,.48),transparent 70%),radial-gradient(500px 260px at 0 100%,rgba(194,63,40,.30),transparent 70%)}
+.lab-hero h2{font:500 30px/1.1 var(--serif);margin:6px 0 6px;color:#fff}
+.lab-hero p{margin:0;color:#b8bfd0;max-width:650px;font-size:13.5px}
+.lab-kicker{font:600 10.5px/1 var(--mono);letter-spacing:2px;color:#a79dff}
+.lab-subnav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.lab-subnav button{border:0;background:transparent;padding:9px 15px;border-radius:8px;font-weight:600;font-size:13px;color:var(--ink2)}
+.lab-subnav button:hover{background:var(--card2);box-shadow:none}
+.lab-subnav button.on{background:var(--ink);color:#fdf9f0}
+.lab-grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.lab-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.lab-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+.lab-hero button{color:var(--ink)}
+#tab-lab h3{font:600 18px/1.2 var(--serif);margin:0 0 6px;color:var(--ink)}
+.lab-field{display:grid;gap:4px;margin-bottom:10px}
+.lab-field label{font:600 11.5px/1.2 var(--sans);color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
+.lab-field input,.lab-field textarea,.lab-field select{width:100%;max-width:none;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:#fff}
+.lab-field textarea{min-height:76px;resize:vertical}
+.lab-quote{margin:10px 0;padding:11px 14px;border-left:4px solid var(--mem);background:#f3f0ff;border-radius:0 8px 8px 0;font:500 14.5px/1.45 var(--serif);color:#1f194d}
+.lab-prov{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0 4px;font:600 11px/1.2 var(--mono)}
+.lab-prov span{padding:3px 7px;border-radius:5px;background:#ebe7ff;color:#35299e;border:1px solid #d4ccf8}
+.lab-prov span.mode-fb{background:#fef3df;color:#7a4804;border-color:#efd29c}
+.lab-refuse{margin:10px 0;padding:12px 14px;border-left:4px solid var(--seal);background:#fdf0ec;border-radius:0 8px 8px 0;color:#5e1c11}
+.lab-ok{margin:10px 0;padding:12px 14px;border-left:4px solid var(--ok);background:#edf8f2;border-radius:0 8px 8px 0;color:#124c34}
+.lab-doc-item{border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:var(--card2);margin-bottom:9px;transition:border-color .15s,background .15s}
+button.lab-doc-item{display:block;width:100%;text-align:left;font-weight:400}
+.lab-doc-item .muted{display:block;font-size:12.5px;margin-top:3px}
+button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
+.lab-verdict{font:600 24px/1.15 var(--serif);margin:4px 0;color:#844e05}.lab-verdict.accept{color:var(--ok)}.lab-verdict.reject{color:var(--seal)}.lab-verdict.unavailable{color:var(--mute)}
+.lab-doc-item.sel{border-color:var(--mem);background:#f5f2ff}
+.lab-doc-item.settled{border-left:4px solid var(--mem)}
+.lab-doc-item.pending{border-left:4px solid var(--amber)}
+.lab-badge{display:inline-block;padding:2px 7px;border-radius:999px;font:600 10.5px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.4px}
+.lab-badge.accept{background:#dff3e9;color:#12593a}
+.lab-badge.reject{background:#fbe3dd;color:#8f2514}
+.lab-badge.review{background:#fdefd8;color:#844e05}
+.lab-badge.dead{background:#e6e4de;color:#5c5b57;text-decoration:line-through}
+.lab-ruling-row{border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:9px;background:#fff}
+.lab-ruling-row.revoked{opacity:.62;background:#f5f3ee}
+.lab-race-col{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card);display:flex;flex-direction:column;gap:8px}
+.lab-race-col.best{border:2px solid var(--mem);background:linear-gradient(180deg,#f5f2ff 0%,var(--card) 90px)}
+.lab-fair-alert{border:2px solid var(--seal);border-radius:14px;padding:18px;background:#fff9f7;margin-bottom:14px}
+.lab-bucket{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card)}
+.lab-bucket.survive{border-top:4px solid var(--ok)}
+.lab-bucket.broken{border-top:4px solid var(--seal)}
+.lab-bucket.recheck{border-top:4px solid var(--amber)}
+@media (max-width:960px){.lab-grid2,.lab-grid3{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -484,6 +531,7 @@ html,body{overflow-x:clip}
     <button data-tab="accreditor" data-n="03">Accreditor</button>
     <button data-tab="memory" data-n="04">Memory</button>
     <button data-tab="fool" data-n="05">Fool the memory</button>
+    <button data-tab="lab" data-n="06">Judge Lab</button>
 
   </nav>
   <button class="tourbtn" onclick="tour(0)">▶ Take the tour</button>
@@ -677,6 +725,98 @@ html,body{overflow-x:clip}
   <div class="box hide" id="learnedbox"><b>Hindsight's own statement of the standing rules</b><div id="learned"></div></div>
 </section>
 
+<section id="tab-lab" class="wide hide">
+  <div class="lab-hero">
+    <div>
+      <div class="lab-kicker">YOUR TURN</div>
+      <h2>Judge Lab</h2>
+      <p>Teach the memory a rule in your own words, then try to break it. This is a fictional college with its own memory, so nothing here touches the rest of the demo.</p>
+    </div>
+    <div class="row" style="margin:0"><span id="lab-mode-badge" class="lab-badge review">Checking memory</span>
+      <button class="mini" id="lab-reset">Start over</button></div>
+  </div>
+  <div class="lab-subnav">
+    <button class="on" data-lab="teach">1. Teach it</button>
+    <button data-lab="race">2. Three-way race</button>
+    <button data-lab="fairness">3. Fairness check</button>
+    <button data-lab="circular">4. Rule-change day</button>
+  </div>
+  <div id="lab-err" class="banner hide" role="alert" style="margin:0 0 14px"></div>
+
+  <div id="lab-p-teach">
+    <div class="lab-grid2">
+      <div class="lab-card">
+        <h3>You are the reviewer</h3>
+        <p class="muted" style="margin:0 0 10px">Pick a document, decide, and say why in your own words.</p>
+        <div id="lab-teach-docs"></div>
+        <div class="lab-quote" id="lt-says"></div>
+        <div class="lab-field"><label for="lt-reason">Your ruling</label>
+          <textarea id="lt-reason" maxlength="600" placeholder="Accept these when... but not when..."></textarea></div>
+        <div class="row" style="gap:10px;flex-wrap:nowrap">
+          <div class="lab-field" style="flex:1"><label for="lt-judge">Your name</label><input id="lt-judge" maxlength="80" placeholder="Reviewer"></div>
+          <div class="lab-field" style="flex:1"><label for="lt-scope">Applies to</label>
+            <select id="lt-scope"><option value="institution">Whole college</option><option value="department">This department only</option><option value="document">This document only</option></select></div>
+        </div>
+        <div class="row"><button class="ok" id="lt-accept">Accept</button><button class="no" id="lt-reject">Return</button>
+          <button class="mini ghost" id="lt-fill-demo">Suggest wording</button></div>
+        <div id="lt-out"></div>
+      </div>
+      <div class="lab-card">
+        <h3>Now see what it learned</h3>
+        <p class="muted" style="margin:0 0 10px">These documents arrived later. One is the same case in different words. Two only look like it.</p>
+        <div id="lab-eval-docs"></div>
+        <button class="primary" id="le-run-all" style="margin:10px 0">Check them against memory</button>
+        <div id="le-results" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="lab-card" style="margin-top:16px">
+      <h3>What it has been taught</h3>
+      <p class="muted" style="margin:0 0 10px">Undo a ruling and Hindsight forgets it. Every document settled on it goes back to a person.</p>
+      <div id="lab-rulings"></div>
+    </div>
+  </div>
+
+  <div id="lab-p-race" class="hide">
+    <div class="lab-card" style="margin-bottom:14px">
+      <h3>One document, three ways to use the same rulings</h3>
+      <p class="muted" style="margin:0 0 10px">Pick an example or edit anything, then run it. Nothing is saved.</p>
+      <div class="row" id="race-presets" style="gap:6px;margin-bottom:10px"></div>
+      <div class="lab-grid2" style="gap:10px">
+        <div class="lab-field"><label for="rc-title">Title</label><input id="rc-title"></div>
+        <div class="lab-field"><label for="rc-dept">Department</label><input id="rc-dept"></div>
+        <div class="lab-field"><label for="rc-defect">What is wrong with it</label><select id="rc-defect"></select></div>
+        <div class="lab-field"><label for="rc-date">Activity date</label><input id="rc-date" type="date"></div>
+      </div>
+      <div class="lab-field"><label for="rc-expl">How the document explains the problem, if it does</label><textarea id="rc-expl" style="min-height:54px"></textarea></div>
+      <div class="lab-field"><label for="rc-text">What the document says</label><textarea id="rc-text"></textarea></div>
+      <div class="row"><button class="primary" id="rc-run">Run the race</button>
+        <button class="mini" id="rc-samples">Load the sample rulings</button><span id="rc-note" class="muted"></span></div>
+    </div>
+    <div id="rc-cols" class="lab-grid3" aria-live="polite"></div>
+  </div>
+
+  <div id="lab-p-fairness" class="hide">
+    <div class="lab-card" style="margin-bottom:14px">
+      <h3>Were two departments treated alike?</h3>
+      <p class="muted" style="margin:0 0 10px">The record finds opposite rulings on the same problem. Hindsight reads both documents and says whether they were really the same case.</p>
+      <div class="row"><button class="primary" id="fn-check">Check for unfair rulings</button><button class="mini" id="fn-samples">Load two sample rulings</button></div>
+    </div>
+    <div id="fn-out" aria-live="polite"></div>
+    <div id="fn-list"></div>
+  </div>
+
+  <div id="lab-p-circular" class="hide">
+    <div class="lab-card" style="margin-bottom:14px">
+      <h3>The rules just changed</h3>
+      <p class="muted" style="margin:0 0 10px">Paste a circular. Hindsight says which rulings survive it, which do not, and which files to look at again.</p>
+      <div class="row" id="circ-samples" style="gap:6px;margin-bottom:10px"></div>
+      <div class="lab-field"><label for="circ-text">Circular</label><textarea id="circ-text" style="min-height:96px" placeholder="Paste the wording here"></textarea></div>
+      <div class="row"><button class="primary" id="circ-analyze">Compare with memory</button><button class="mini" id="circ-rulings">Load the sample rulings</button></div>
+    </div>
+    <div id="circ-out" aria-live="polite"></div>
+  </div>
+</section>
+
 
 
 
@@ -707,10 +847,11 @@ async function boot(){
 $("#mem").onchange = e => $("#memstate").textContent = e.target.checked ? "on" : "off";
 document.querySelectorAll("nav button[data-tab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button[data-tab]").forEach(x => x.classList.toggle("on", x === b));
-  ["overview","review","accreditor","memory","fool"].forEach(t => $("#tab-" + t).classList.toggle("hide", t !== b.dataset.tab));
+  ["overview","review","accreditor","memory","fool","lab"].forEach(t => $("#tab-" + t).classList.toggle("hide", t !== b.dataset.tab));
   if (b.dataset.tab === "accreditor") { qSetup(); sharedBox(); chatSetup(); }
   if (b.dataset.tab === "fool") foolSetup();
   if (b.dataset.tab === "memory") mapSetup();
+  if (b.dataset.tab === "lab") labSetup();
   phoneView(b.dataset.tab === "review" && deskView === "pre");
 
   $("#deskbar").classList.toggle("hide", b.dataset.tab !== "review" || deskView !== "batch");   // batch controls belong to the batch view
@@ -763,7 +904,8 @@ function card(i){
   const j = i.judgement;
   if (mem) h += `<div class="cite"><div class="hj"><i></i><b>Hindsight judged that ${esc(i.cited_ruling)} fits</b>${j && j.confidence ? `<span>${esc(j.confidence)} confidence</span>` : ""}</div>
     ${j && j.why ? `<div>${esc(j.why)}</div>` : ""}
-    <div style="margin-top:5px"><b>The reviewer had ruled:</b> ${esc(i.decision_reason)}</div>
+    <div style="margin-top:5px"><b>The reviewer had ruled:</b></div><div class="lab-quote">“${esc(i.ruling_quote || i.decision_reason)}”</div>
+    <div class="lab-prov"><span>${esc(i.cited_ruling)}</span><span>${esc(i.ruling_judge || "Reviewer")}</span>${i.ruling_created ? `<span>${esc(new Date(i.ruling_created * 1000).toLocaleDateString())}</span>` : ""}</div>
     ${j && j.differences ? `<div style="margin-top:5px"><b>What differs, and why it still fits:</b> ${esc(j.differences)}</div>` : ""}
     ${traceHtml(j)}
     <button class="mini taught" onclick="event.stopPropagation();ripple({item_id:${i.id}})">Who taught it that?</button></div>`;
@@ -1438,6 +1580,106 @@ teleGet().then(c => { teleSeen = c.length ? c[c.length - 1].n : 0; }).catch(() =
       say(`Of sixteen new photographs, ${c.memory} ${c.memory === 1 ? "was" : "were"} settled from one ruling, ${c.review} need a person and ${c.rule} met a fixed rule.`); b.textContent = "Run it again";
     } catch(e) { say(e.message); } b.disabled = false; };
 })();
+// ---- Judge Lab
+let lab = null, labTeach = null, labEx = null, labCirc = null;
+const LAB_SAMPLES = ["cse_digital_literacy_eoffice.pdf", "cse_blood_camp_mixed.pdf"], LAB_UNFAIR = ["cse_blood_camp_mixed.pdf", "mech_blood_camp_mixed.pdf"];
+const labDept = d => esc(d.replace("Department of ", "")), labWord = d => ({accept: "Accepted", reject: "Returned"})[d] || "Waiting";
+const labBadge = d => `<span class="lab-badge ${d === "accept" || d === "reject" ? d : "review"}">${labWord(d)}</span>`;
+const labErr = m => { $("#lab-err").textContent = m || ""; $("#lab-err").classList.toggle("hide", !m); };
+async function labDo(b, busy, fn){   // one action at a time, with the button saying what is happening
+  if (b.disabled) return; const t = b.textContent; b.disabled = true; b.textContent = busy; labErr("");
+  try { await fn(); } catch(e) { labErr(e.message); }
+  b.disabled = false; b.textContent = t; }
+document.querySelectorAll(".lab-subnav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".lab-subnav button").forEach(x => { x.classList.toggle("on", x === b); $("#lab-p-" + x.dataset.lab).classList.toggle("hide", x !== b); });
+  labErr(""); if (b.dataset.lab === "fairness") fairShow().catch(e => labErr(e.message)); });
+async function labSetup(){
+  try { await labLoad();
+    if (labEx) return; labEx = await api("/api/lab/examples");
+    $("#rc-defect").innerHTML = lab.defects.map(d => `<option value="${esc(d.key)}">${esc(d.label)}</option>`).join("");
+    $("#race-presets").innerHTML = labEx.race.map((p, k) => `<button class="mini" onclick="raceFill(${k})">${esc(p.label)}</button>`).join("");
+    $("#circ-samples").innerHTML = labEx.circulars.map((s, k) => `<button class="mini" onclick="circFill(${k})">Fictional example: ${esc(s.title)}</button>`).join("");
+    raceFill(0);
+  } catch(e) { labErr(e.message); } }
+async function labLoad(state){
+  lab = state || await api("/api/lab/state");
+  const mb = $("#lab-mode-badge"); mb.textContent = lab.memory_configured ? "Hindsight connected" : "Hindsight not connected"; mb.className = "lab-badge " + (lab.memory_configured ? "accept" : "reject");
+  const live = new Set(lab.rulings.filter(r => r.active).map(r => r.id));
+  const teach = lab.docs.filter(d => d.role === "teaching" || d.role === "fairness"), later = lab.docs.filter(d => d.role === "matching" || d.role === "lookalike");
+  if (!teach.some(d => d.id === labTeach)) labTeach = teach[0].id;
+  $("#lab-teach-docs").innerHTML = teach.map(d => `<button class="lab-doc-item ${d.id === labTeach ? "sel" : ""}" aria-pressed="${d.id === labTeach}" onclick="labPick(${d.id})">
+    <b>${esc(d.title)}</b> ${live.has(d.cited_ruling) ? labBadge(d.decision) : ""}<span class="muted">${labDept(d.department)} · ${esc(d.defect_label)}</span></button>`).join("");
+  $("#lt-says").textContent = lab.docs.find(d => d.id === labTeach).text;
+  $("#lab-eval-docs").innerHTML = later.map(d => `<div class="lab-doc-item ${d.decision ? "settled" : "pending"}"><b>${esc(d.title)}</b> ${labBadge(d.decision)}
+    <span class="muted">${esc(d.explanation || d.text)}</span></div>`).join("");
+  $("#lab-rulings").innerHTML = lab.rulings.map(r => `<div class="lab-ruling-row ${r.active ? "" : "revoked"}">
+    <div class="row" style="margin:0;gap:8px"><b>${esc(r.id)}</b>${r.active ? labBadge(r.decision) : `<span class="lab-badge dead">${r.superseded_by ? "Replaced by " + esc(r.superseded_by) : "Undone"}</span>`}
+      <span class="muted">${esc(r.defect_label)} · settled ${r.settled_count} document${r.settled_count === 1 ? "" : "s"}</span><span class="spacer"></span>
+      ${r.active ? `<button class="mini no" onclick="labUndo(this,'${esc(r.id)}')">Undo this ruling</button>` : ""}</div>
+    <div class="lab-quote">“${esc(r.reason)}”</div>
+    <div class="lab-prov"><span>${esc(r.judge_name)}</span><span>${esc(r.scope === "department" ? r.department : r.scope === "document" ? "This document only" : "Whole college")}</span>
+      ${r.active ? `<span class="${r.in_memory ? "" : "mode-fb"}">${r.in_memory ? "in Hindsight" : "not in Hindsight yet"}</span>` : ""}</div></div>`).join("") || `<p class="muted" style="margin:0">Nothing yet. Make the first ruling above.</p>`; }
+function labPick(id){ labTeach = id; labLoad(lab); }
+$("#lab-reset").onclick = e => labDo(e.target, "Clearing", async () => { await labLoad(await api("/api/lab/reset", {}));
+  ["#lt-out", "#le-results", "#rc-cols", "#fn-out", "#fn-list", "#circ-out"].forEach(x => $(x).innerHTML = ""); $("#lt-reason").value = ""; $("#rc-note").textContent = ""; });
+$("#lt-fill-demo").onclick = () => { $("#lt-reason").value = lab.docs.find(d => d.id === labTeach).role === "teaching"
+  ? "Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count."
+  : "Count it. A substantial number of neighbourhood residents took part alongside our students."; };
+["accept", "reject"].forEach(d => $("#lt-" + d).onclick = e => labDo(e.target, "Teaching", async () => {
+  const r = await api("/api/lab/teach", {item_id: labTeach, decision: d, reason: $("#lt-reason").value, scope: $("#lt-scope").value, judge_name: $("#lt-judge").value});
+  $("#lt-out").innerHTML = `<div class="${r.retained_in_memory ? "lab-ok" : "lab-refuse"}"><b>${esc(r.ruling)} saved.</b> ${r.retained_in_memory ? "Hindsight has it. Now check the documents on the right." : "It is on record, but Hindsight could not store it: " + esc(r.memory_error)}</div>`;
+  await labLoad(); }));
+function labResult(r){ const j = r.judgement, R = r.ruling;
+  return r.settled ? `<div class="lab-ok"><b>${esc(r.title)}: ${labWord(r.decision).toLowerCase()} from memory</b><div class="lab-quote">“${esc(R.reason)}”</div>
+      <div class="lab-prov"><span>${esc(R.id)}</span><span>${esc(R.judge_name)}</span><span>${(r.ms / 1000).toFixed(1)} s</span></div>${esc(j.why || r.note)}</div>`
+    : `<div class="lab-refuse"><b>${esc(r.title)}: not settled, sent to a person</b><div>${esc(j.why || r.note)}</div></div>`; }
+$("#le-run-all").onclick = e => labDo(e.target, "Hindsight is comparing", async () => {
+  const todo = lab.docs.filter(d => (d.role === "matching" || d.role === "lookalike") && !d.decision); $("#le-results").innerHTML = "";
+  if (!todo.length) throw new Error("All of these are decided. Undo a ruling to try again.");
+  try { for (const d of todo) $("#le-results").insertAdjacentHTML("beforeend", labResult(await api("/api/lab/evaluate", {item_id: d.id}))); } finally { await labLoad(); } });
+const labUndo = (b, id) => labDo(b, "Forgetting", async () => { const r = await api("/api/lab/undo_ruling", {ruling_id: id});
+  $("#le-results").innerHTML = `<div class="lab-refuse"><b>${esc(id)} undone.</b> ${r.memory_error ? "Hindsight could not forget it: " + esc(r.memory_error) : `Hindsight dropped ${r.facts_invalidated} fact${r.facts_invalidated === 1 ? "" : "s"}.`} ${r.reopened.length ? "Back with a person: " + r.reopened.map(x => esc(x.title)).join(", ") + "." : "No other document rested on it."}</div>`;
+  await labLoad(); });
+const labSamples = (b, files, done) => labDo(b, "Teaching", async () => { const r = await api("/api/lab/samples", {files}); await labLoad(); await done(r.made.length ? "Taught " + r.made.join(" and ") + "." : "The sample rulings are already in memory."); });
+// the race
+function raceFill(k){ const p = labEx.race[k]; [["title","title"],["dept","department"],["defect","defect_class"],["date","activity_date"],["expl","explanation"],["text","text"]].forEach(([a, f]) => $("#rc-" + a).value = p[f]); $("#rc-cols").innerHTML = ""; }
+$("#rc-samples").onclick = e => labSamples(e.target, LAB_SAMPLES, m => { $("#rc-note").textContent = m; });
+$("#rc-run").onclick = e => labDo(e.target, "Running", async () => { $("#rc-note").textContent = "";
+  const r = await api("/api/lab/race", {title: $("#rc-title").value, department: $("#rc-dept").value, defect_class: $("#rc-defect").value, activity_date: $("#rc-date").value, explanation: $("#rc-expl").value, text: $("#rc-text").value});
+  const say = {accept: "Accepted", reject: "Returned", needs_review: "Sent to a person", unavailable: "Unavailable"};
+  $("#rc-cols").innerHTML = r.results.map(x => `<div class="lab-race-col ${x.key === "hindsight" ? "best" : ""}"><h3>${esc(x.name)}</h3><div class="muted">${esc(x.how)}</div>
+    <div class="lab-verdict ${esc(x.verdict)}">${say[x.verdict]}</div><div>${esc(x.why)}</div>
+    <div class="lab-prov" style="margin-top:auto">${x.cited ? `<span>${esc(x.cited)}</span>` : ""}<span>${x.ms < 1000 ? x.ms + " ms" : (x.ms / 1000).toFixed(1) + " s"}</span></div></div>`).join(""); });
+// fairness
+const fairSide = r => `<div class="lab-ruling-row"><b>${labDept(r.department)}</b> ${labBadge(r.decision)}<div class="muted" style="margin:6px 0">${esc(r.source_text)}</div><div class="lab-quote">“${esc(r.reason)}”</div><div class="lab-prov"><span>${esc(r.id)}</span><span>${esc(r.judge_name)}</span></div></div>`;
+async function fairShow(f){ f = f || await api("/api/lab/fairness");
+  $("#fn-list").innerHTML = f.conflicts.map((c, k) => `<div class="lab-fair-alert"><h3>You returned this for ${labDept(c.returned.department)}, but accepted it for ${labDept(c.accepted.department)}. Which one stands?</h3>
+      <p><b>Hindsight:</b> ${esc(c.why)}</p><div class="lab-grid2">${fairSide(c.returned)}${fairSide(c.accepted)}</div>
+      <div class="lab-field" style="margin-top:12px"><label for="fn-why-${k}">Your reason</label><input id="fn-why-${k}" maxlength="400" placeholder="This goes on the record"></div>
+      <div class="row">${[["accept","Accept both","ok"],["reject","Return both","no"],["distinguish","Keep both, they differ","mini"]].map(([a, t, c2]) => `<button class="${c2}" onclick="fairFix(this,'${esc(c.returned.id)}','${esc(c.accepted.id)}','${a}',${k})">${t}</button>`).join("")}</div></div>`).join("")
+    + f.different.map(c => `<div class="lab-ok"><b>${esc(c.returned.id)} and ${esc(c.accepted.id)} differ for a reason.</b> ${esc(c.why)}</div>`).join("")
+    + f.resolutions.map(r => `<div class="lab-ruling-row"><b>${esc(r.ruling_a)} and ${esc(r.ruling_b)}</b> ${r.new_ruling ? "replaced by <b>" + esc(r.new_ruling) + "</b>" : "both kept"}<div class="lab-quote">“${esc(r.reason)}”</div></div>`).join("");
+  return f; }
+const fairSay = m => { $("#fn-out").innerHTML = `<div class="lab-ok">${esc(m)}</div>`; };
+$("#fn-samples").onclick = e => labSamples(e.target, LAB_UNFAIR, async m => { fairSay(m + " Now check for unfair rulings."); await fairShow(); });
+$("#fn-check").onclick = e => labDo(e.target, "Hindsight is comparing", async () => { const f = await fairShow(await api("/api/lab/fairness/check", {}));
+  fairSay(f.conflicts.length ? `${f.conflicts.length} pair${f.conflicts.length === 1 ? "" : "s"} of departments treated differently for the same case.` : f.different.length ? "Opposite rulings exist, but the cases really differ." : "No opposite rulings on the same problem."); });
+const fairFix = (b, x, y, action, k) => labDo(b, "Saving", async () => { const r = await api("/api/lab/fairness/resolve", {ruling_a: x, ruling_b: y, action, reason: $("#fn-why-" + k).value, judge_name: $("#lt-judge").value});
+  fairSay(r.ruling ? `${r.ruling} now covers every department.${r.changed.length ? " Decision changed: " + r.changed.join(", ") + "." : ""}${r.memory_errors.length ? " Hindsight is behind: " + r.memory_errors.join("; ") : ""}` : "Both rulings stay, with your reason on record."); await labLoad(); await fairShow(); });
+// rule-change day
+function circFill(k){ $("#circ-text").value = labEx.circulars[k].text; $("#circ-out").innerHTML = ""; }
+$("#circ-text").oninput = () => { $("#circ-out").innerHTML = ""; };   // what is applied is always what was read
+$("#circ-rulings").onclick = e => labSamples(e.target, LAB_SAMPLES, m => { $("#circ-out").innerHTML = `<div class="lab-ok">${esc(m)}</div>`; });
+$("#circ-analyze").onclick = e => labDo(e.target, "Hindsight is reading", async () => { const c = labCirc = await api("/api/lab/circular/analyze", {text: $("#circ-text").value});
+  if (!c.applies) { $("#circ-out").innerHTML = `<div class="lab-ok"><b>This does not change how evidence is judged.</b> ${esc(c.why)} Nothing to apply.</div>`; return; }
+  const col = (cls, t, rows, none) => `<div class="lab-bucket ${cls}"><h3>${t} · ${rows.length}</h3>${rows.map(r => `<div class="lab-ruling-row"><b>${esc(r.title || r.id)}</b> ${labBadge(r.decision)}<div style="margin-top:5px">${esc(r.why)}</div>${r.reason ? `<div class="lab-quote">“${esc(r.reason)}”</div>` : ""}</div>`).join("") || `<p class="muted">${none}</p>`}</div>`;
+  $("#circ-out").innerHTML = `<div class="lab-card" style="margin-bottom:12px"><h3>New rule: ${labWord(c.decision).toLowerCase()} · ${esc(c.defect_label)}</h3><div class="lab-quote">“${esc(c.summary)}”</div>
+      <button class="primary" id="circ-apply">Apply it${c.recheck.length ? ` and reopen ${c.recheck.length} file${c.recheck.length === 1 ? "" : "s"}` : ""}</button></div>
+    <div class="lab-grid3">${col("survive", "Still stands", c.stands, "None.")}${col("broken", "No longer holds", c.falls, "None.")}${col("recheck", "Files to look at again", c.recheck, "None.")}</div>
+    ${c.unsure.length ? `<div style="margin-top:12px">${col("recheck", "Hindsight cannot tell, please decide", c.unsure, "")}</div>` : ""}`;
+  $("#circ-apply").onclick = ev => labDo(ev.target, "Applying", async () => { const r = await api("/api/lab/circular/apply", {circular_id: labCirc.circular_id, judge_name: $("#lt-judge").value}); await labLoad();
+    $("#circ-out").innerHTML = `<div class="lab-ok"><b>${esc(r.ruling)} is in force.</b> ${r.replaced.length ? "It replaced " + esc(r.replaced.join(", ")) + ". " : ""}${r.reopened.length ? "Back with a person: " + esc(r.reopened.join(", ")) + "." : ""}${r.memory_errors.length ? " Hindsight is behind: " + esc(r.memory_errors.join("; ")) : ""}</div>`; }); });
+
 boot().catch(e => alertMsg(e.message));
 </script>
 </body>

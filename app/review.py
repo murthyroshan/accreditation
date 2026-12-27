@@ -31,6 +31,7 @@ WIDE = (date(2019, 1, 1), date(2026, 12, 31))
 #   table      every stored ruling for the same defect class, then the same checks; an explanation cannot be weighed
 #   naive      the latest standing ruling for the same defect class, applied with no checks at all
 BACKEND = "hindsight"
+LAB_PREFIX = "lab-"   # batches of the Judge Lab, kept out of the desk's own lists and totals
 A = "Riverside College of Science & Engineering (fictional)"
 
 BATCHES = {
@@ -157,7 +158,7 @@ def epoch() -> str:
 
 
 def bank_for(institution: str) -> str:
-    return memory.bank_id(institution, epoch())
+    return memory.bank_id(institution, epoch() + store.meta_get("round:" + institution, ""))
 
 
 def batch_dir(batch: str) -> Path:
@@ -197,25 +198,33 @@ def _clip(text: str, n: int = 320) -> str:
 
 
 # ---------------- memory consult ----------------
-def consult(item: dict, institution: str, department: str = "", metric: str = METRIC_KEY) -> dict:
+def consult_query(item: dict) -> str:
+    """What memory is asked about a flagged document."""
+    explanation = (item.get("explanation") or "").strip()
+    return (f"Flagged evidence document. Defect: {defect_label(item['defect_class'])}. {item['reason']} "
+            f"Document: {item['title']}." + (f" The document says: {explanation}" if explanation else ""))
+
+
+def consult(item: dict, institution: str, department: str = "", metric: str = METRIC_KEY,
+            backend: str | None = None) -> dict:
     """Decide whether an earlier ruling settles this flagged document. Returns route/decision/citation/note.
 
     Hindsight decides what is relevant (recall) and, for a document that explains itself, whether an earlier
     exception covers it (reflect). The permission to act stays in the checks below.
     """
+    backend = backend or BACKEND
     cls = item["defect_class"]
     explanation = (item.get("explanation") or "").strip()
-    if BACKEND == "naive":
+    if backend == "naive":
         return _naive_lookup(cls, institution)
     if item.get("other_defects"):
         others = ", ".join(defect_label(c).lower() for c in item["other_defects"])
         return {"route": "review", "note": (f"This document has more than one defect: {defect_label(cls).lower()}, "
                                             f"and also {others}. A person should see them all, so the department can "
                                             "fix everything in one go.")}
-    query = (f"Flagged evidence document. Defect: {defect_label(cls)}. {item['reason']} "
-             f"Document: {item['title']}." + (f" The document says: {explanation}" if explanation else ""))
+    query = consult_query(item)
     try:
-        if BACKEND == "table":   # no recall: every ruling on this defect class, newest first
+        if backend == "table":   # no recall: every ruling on this defect class, newest first
             recalled = [{"ruling_id": r["id"], "score": None} for r in store.q(
                 "SELECT id FROM rulings WHERE institution=? AND defect_class=? AND active=1 ORDER BY created DESC",
                 (institution, cls))]
@@ -266,14 +275,15 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
             return {"route": "review", "cited_ruling": looks_like,
                     "note": (f"Looks like ruling {looks_like}, but this document explains itself: "
                              f"\"{explanation[:160]}\". No ruling covers that explanation yet.")}
-        if BACKEND == "table":
+        if backend == "table":
             return {"route": "review", "cited_ruling": exceptions[0]["id"],
                     "note": "A lookup table cannot weigh what this document says about its own defect."}
         try:
             j = memory.judge_exception(bank_for(institution), defect_label(cls), item["title"], explanation,
                                        exceptions, item.get("text", ""))
         except Exception as e:  # noqa: BLE001
-            return {"route": "review", "note": f"Memory could not weigh the explanation ({str(e)[:80]})."}
+            return {"route": "review", "unweighed": True,
+                    "note": f"Memory could not weigh the explanation ({str(e)[:80]})."}
         j = {"applies": j["covered"], "ruling_id": j["ruling_id"], "confidence": j["confidence"],
              "why": j["why"], "differences": ""}
         top = next((r for r in exceptions if r["id"] == j["ruling_id"]), None)
@@ -281,20 +291,22 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
             return {"route": "review", "cited_ruling": exceptions[0]["id"], "judgement": j,
                     "note": (f"This document explains itself: \"{explanation[:140]}\". Compared with ruling "
                              f"{exceptions[0]['id']}: {_clip(j['why'])} Not settled automatically.")}
-        return _settle(top, score_of, institution, department, cls, query, f" Why it applies: {_clip(j['why'])}", j)
+        return _settle(top, score_of, institution, department, cls, query, f" Why it applies: {_clip(j['why'])}", j,
+                       backend)
     else:
         if not plain:
             return {"route": "review", "cited_ruling": same[0]["id"],
                     "note": (f"Ruling {same[0]['id']} was made on a document that explained itself. This one "
                              "gives no explanation, so it is not covered.")}
-        if BACKEND == "hindsight":
+        if backend == "hindsight":
             # Hindsight weighs whether the reviewer's reason fits this document, and picks between rulings that
             # disagree because their circumstances differed. Only a confident fit is settled.
             try:
                 j = memory.judge_applicability(bank_for(institution), defect_label(cls), item["title"],
                                                item.get("text") or f"{item['title']}. {item['reason']}", plain)
             except Exception as e:  # noqa: BLE001
-                return {"route": "review", "note": f"Memory could not weigh this document ({str(e)[:80]})."}
+                return {"route": "review", "unweighed": True,
+                        "note": f"Memory could not weigh this document ({str(e)[:80]})."}
             if not j.get("reading_holds", True):
                 # A second opinion on the checker: the page shows a problem the ruling is not about. A lookup table
                 # cannot see this; it would settle on the checker's first reading.
@@ -308,7 +320,7 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
                                  f"this document: {_clip(j['why'])}"
                                  + (f" What is different: {_clip(j['differences'], 200)}" if j["differences"] else ""))}
             return _settle(top, score_of, institution, department, cls, query,
-                           f" Why it applies: {_clip(j['why'])}", j)
+                           f" Why it applies: {_clip(j['why'])}", j, backend)
         every = [r for r in store.q(
             "SELECT id, decision, scope, department, metric FROM rulings WHERE institution=? AND defect_class=? "
             "AND active=1 AND standing=1 AND source_explanation='' ORDER BY created", (institution, cls))
@@ -318,11 +330,11 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
             return {"route": "review", "cited_ruling": plain[0]["id"],
                     "note": "Earlier rulings on this defect disagree (" + ", ".join(r["id"] for r in every)
                             + "). Withdraw one in the Memory tab. Not settled automatically."}
-        return _settle(plain[0], score_of, institution, department, cls, query, "", None)
+        return _settle(plain[0], score_of, institution, department, cls, query, "", None, backend)
 
 
 def _settle(top: dict, score_of: dict, institution: str, department: str, cls: str, query: str, why: str,
-            judgement: dict | None) -> dict:
+            judgement: dict | None, backend: str) -> dict:
     """The last checks before a ruling settles a document, then the settlement itself."""
     if top["overturned"]:
         return {"route": "review", "cited_ruling": top["id"],
@@ -343,7 +355,7 @@ def _settle(top: dict, score_of: dict, institution: str, department: str, cls: s
                              f"this must go to a person: {_clip(d['content'], 200)}")}
     belief = None
     try:
-        if BACKEND == "hindsight":
+        if backend == "hindsight":
             belief = memory.belief_behind(bank, query, top["id"])
     except Exception:  # noqa: BLE001  the evidence trail is extra; the settlement does not depend on it
         belief = None
@@ -481,7 +493,8 @@ def cross_checks() -> dict:
     returned documents sent again, and documents with more than one defect."""
     items = store.q(
         "SELECT i.*, r.institution, r.department, r.batch FROM items i JOIN runs r ON r.id=i.run_id "
-        "WHERE r.id IN (SELECT MAX(id) FROM runs GROUP BY batch) ORDER BY r.institution, i.id")
+        "WHERE r.id IN (SELECT MAX(id) FROM runs GROUP BY batch) AND substr(r.batch,1,4)<>? "
+        "ORDER BY r.institution, i.id", (LAB_PREFIX,))
     by_id = {it["id"]: it for it in items}
     doubles, resubs, multi = [], [], []
     for it in items:
@@ -712,7 +725,9 @@ def summary(run_id: int) -> dict:
     counts = {"documents": len(items), "clean": 0, "rule": 0, "review": 0, "memory": 0}
     wrong, checked = [], 0
     proven = pending = 0
-    ruled_on = {r["id"]: r["source_file"] for r in store.q("SELECT id, source_file FROM rulings")}
+    ruled_rows = {r["id"]: r for r in store.q(
+        "SELECT id, source_file, reason, judge_name, created FROM rulings")}
+    ruled_on = {rid: r["source_file"] for rid, r in ruled_rows.items()}
     for it in items:
         counts[it["route"]] += 1
         proven += it["decision"] == "accept"
@@ -723,6 +738,11 @@ def summary(run_id: int) -> dict:
         it["resubmission"] = json.loads(it["resubmission"]) if it.get("resubmission") else None
         it["double_claim"] = json.loads(it["double_claim"]) if it.get("double_claim") else None
         it["defect_basis"] = DEFECTS.get(it["defect_class"], ("", ""))[1] if it["defect_class"] else ""
+        rr = ruled_rows.get(it.get("cited_ruling") or "")
+        if rr:
+            it["ruling_quote"] = rr["reason"]
+            it["ruling_judge"] = rr.get("judge_name") or "Reviewer"
+            it["ruling_created"] = rr["created"]
         tr = t.get(it["file"])
         if tr:
             it["expected_decision"] = tr["expected_decision"]
@@ -746,7 +766,7 @@ def summary(run_id: int) -> dict:
 
 # ---------------- reviewer actions ----------------
 def rule_on(item_id: int, decision: str, reason: str, standing: bool, replace: bool = False,
-            scope: str | None = None) -> dict:
+            scope: str | None = None, judge_name: str = "") -> dict:
     """`scope` says how far the ruling reaches: the whole institution, this department, or this document only.
     `standing` is kept for callers that only say yes or no."""
     if decision not in ("accept", "reject", "escalate"):
@@ -784,9 +804,10 @@ def rule_on(item_id: int, decision: str, reason: str, standing: bool, replace: b
     # "the same situation" can turn on those facts (110 residents took part then; 4 walked in now).
     facts = (it.get("page_text") or "")[:900]
     store.x("INSERT INTO rulings(id,institution,department,defect_class,decision,reason,quote,source_file,standing,"
-            "created,source_explanation,scope,metric,source_text) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "created,source_explanation,scope,metric,source_text,judge_name) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (rid, it["institution"], it["department"], it["defect_class"], decision, reason.strip(), it["quote"],
-             it["file"], int(standing), time.time(), explained, scope, metric_key, facts))
+             it["file"], int(standing), time.time(), explained, scope, metric_key, facts, judge_name.strip()[:80]))
     if conflict and replace:
         for c in conflict:
             store.x("UPDATE rulings SET active=0, superseded_by=? WHERE id=?", (rid, c["id"]))
@@ -902,10 +923,15 @@ def withdraw(ruling_id: str, reason: str = "") -> dict:
 
 
 # ---------------- the front page ----------------
+def desk_runs() -> list[dict]:
+    """Every check made on the review desk, oldest first. The Judge Lab's documents are not among them."""
+    return [r for r in store.q("SELECT * FROM runs ORDER BY id") if not r["batch"].startswith(LAB_PREFIX)]
+
+
 def overview() -> dict:
     """One view of what has been learned: totals, the load with and without memory, and recent settlements."""
     latest: dict[tuple, dict] = {}
-    for r in store.q("SELECT * FROM runs ORDER BY id"):
+    for r in desk_runs():
         latest[(r["batch"], r["memory_on"])] = r
     settled = wrong = checked = 0
     pairs = []
@@ -923,10 +949,12 @@ def overview() -> dict:
     recent = store.q(
         "SELECT i.title, i.file, i.decision, i.cited_ruling, i.belief, r.department, g.reason, g.source_file "
         "FROM items i JOIN runs r ON r.id=i.run_id JOIN rulings g ON g.id=i.cited_ruling "
-        "WHERE i.route='memory' ORDER BY i.id DESC LIMIT 5")
+        "WHERE i.route='memory' AND substr(r.batch,1,4)<>? ORDER BY i.id DESC LIMIT 5", (LAB_PREFIX,))
     for x in recent:
         x["belief"] = json.loads(x["belief"]) if x["belief"] else None
-    return {"standing_rulings": store.q("SELECT COUNT(*) n FROM rulings WHERE active=1 AND standing=1")[0]["n"],
+    return {"standing_rulings": store.q(
+                "SELECT COUNT(*) n FROM rulings WHERE active=1 AND standing=1 AND institution NOT IN "
+                "(SELECT institution FROM runs WHERE substr(batch,1,4)=?)", (LAB_PREFIX,))[0]["n"],
             "settled_from_memory": settled, "wrong_settlements": wrong, "settlements_checked": checked,
             "pairs": pairs, "recent": recent, "runs": len(latest)}
 
@@ -1738,7 +1766,8 @@ def reconfirm(ruling_id: str) -> None:
 
 def reset() -> str:
     """Start a fresh demo: clears local records and points at a NEW memory bank. Old banks are left untouched."""
-    for t in ("runs", "items", "rulings", "audit", "directives", "rulebook_versions"):
+    for t in ("runs", "items", "rulings", "audit", "directives", "rulebook_versions", "fairness_resolutions",
+              "fairness_checks", "circulars"):
         store.x(f"DELETE FROM {t}")
     store.meta_set("ruling_seq", "0")
     store.meta_set("epoch", time.strftime("%m%d%H%M%S"))
