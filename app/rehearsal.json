@@ -1,0 +1,1084 @@
+{
+ "recorded": "28 Dec 2026",
+ "answers": {
+  "[\"recall_rulings\", [\"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Solar Lamp Repair Workshop for Villagers. The document says: Signed electronically by the Principal in the college e-office system. Verification code: EOF-2023-ME-204.\"]]": [
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer established a standing rule for Lakeside College: reports issued through the college e-office are accepted if they are digitally signed and carry a verification code, but a promise to sign later is insufficient. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.7419384121894836,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College, accepting the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature. | When: 2026-12-28 | Where: Lakeside College, Judge Lab | Involving: Reviewer | The document was issued through the college e-office portal, is digitally signed by the Principal, and includes a verification code (EOF-2023-CSE-118).",
+    "score": 0.7632486820220947,
+    "type": "world"
+   }
+  ],
+  "[\"judge_exception\", [], [\"No seal or signature\", \"Solar Lamp Repair Workshop for Villagers\", \"Signed electronically by the Principal in the college e-office system. Verification code: EOF-2023-ME-204.\", [{\"id\": \"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"decision\": \"accept\", \"reason\": \"Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.\", \"source_text\": \"Department of Computer Science, Lakeside College. Extension activity report: Digital literacy training conducted for 42 women from the village self-help group on 14 October 2023. Attendance sheet attached. Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118. No physical ink stamp appears on this copy.\", \"source_explanation\": \"Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118.\", \"defect_class\": \"missing_endorsement\"}], \"Department of Mechanical Engineering, Lakeside College. Outreach activity report: Solar lamp repair and maintenance taught to 35 villagers from Kondapur on 22 November 2023. Signed electronically by the Principal in the college e-office system. Verification code: EOF-2023-ME-204. No wet ink seal present.\"]]": {
+   "covered": true,
+   "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+   "confidence": "high",
+   "why": "The document is an outreach activity report issued through the college e-office system, is digitally signed by the Principal, and includes a valid verification code (EOF-2023-ME-204), which meets the criteria for acceptance."
+  },
+  "[\"recall_rulings\", [\"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Village Health Survey (Pending Signature). The document says: Generated on the college e-office template. This report will be digitally signed in the e-office once the Principal returns from leave next week.\"]]": [
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer established a standing rule for Lakeside College: reports issued through the college e-office are accepted if they are digitally signed and carry a verification code, but a promise to sign later is insufficient. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.7165520787239075,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College, accepting the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature. | When: 2026-12-28 | Where: Lakeside College, Judge Lab | Involving: Reviewer | The document was issued through the college e-office portal, is digitally signed by the Principal, and includes a verification code (EOF-2023-CSE-118).",
+    "score": 0.7396353483200073,
+    "type": "world"
+   }
+  ],
+  "[\"judge_exception\", [], [\"No seal or signature\", \"Village Health Survey (Pending Signature)\", \"Generated on the college e-office template. This report will be digitally signed in the e-office once the Principal returns from leave next week.\", [{\"id\": \"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"decision\": \"accept\", \"reason\": \"Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.\", \"source_text\": \"Department of Computer Science, Lakeside College. Extension activity report: Digital literacy training conducted for 42 women from the village self-help group on 14 October 2023. Attendance sheet attached. Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118. No physical ink stamp appears on this copy.\", \"source_explanation\": \"Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118.\", \"defect_class\": \"missing_endorsement\"}], \"Department of Mechanical Engineering, Lakeside College. Outreach activity report: Door-to-door health survey of 120 homes conducted on 6 December 2023. Generated on the college e-office template. This report will be digitally signed in the e-office once the Principal returns from leave next week. No verification code is issued yet.\"]]": {
+   "covered": false,
+   "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+   "confidence": "high",
+   "why": "The document lacks a digital signature and a verification code, and the ruling explicitly rejects documents that promise to be signed at a later date."
+  },
+  "[\"recall_rulings\", [\"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Plastic Collection Drive (Computer Copy). The document says: Prepared on the college e-office computer system. A physical seal or verification code is not needed for digital files.\"]]": [
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College, accepting the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature. | When: 2026-12-28 | Where: Lakeside College, Judge Lab | Involving: Reviewer | The document was issued through the college e-office portal, is digitally signed by the Principal, and includes a verification code (EOF-2023-CSE-118).",
+    "score": 0.7455954551696777,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer established a standing rule for Lakeside College: reports issued through the college e-office are accepted if they are digitally signed and carry a verification code, but a promise to sign later is insufficient. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6910449862480164,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College.",
+    "score": 0.5364104509353638,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepted the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature.",
+    "score": 0.6411187052726746,
+    "type": "observation"
+   }
+  ],
+  "[\"judge_exception\", [], [\"No seal or signature\", \"Plastic Collection Drive (Computer Copy)\", \"Prepared on the college e-office computer system. A physical seal or verification code is not needed for digital files.\", [{\"id\": \"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"decision\": \"accept\", \"reason\": \"Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.\", \"source_text\": \"Department of Computer Science, Lakeside College. Extension activity report: Digital literacy training conducted for 42 women from the village self-help group on 14 October 2023. Attendance sheet attached. Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118. No physical ink stamp appears on this copy.\", \"source_explanation\": \"Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118.\", \"defect_class\": \"missing_endorsement\"}], \"Department of Computer Science, Lakeside College. Outreach activity report: Plastic waste collected across 3 streets with 30 local residents on 11 December 2023. Prepared on the college e-office computer system. A physical seal or verification code is not needed for digital files.\"]]": {
+   "covered": false,
+   "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+   "confidence": "high",
+   "why": "The document lacks the mandatory digital signature and verification code required by ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for acceptance."
+  },
+  "[\"judge_exception\", [], [\"No seal or signature\", \"Village Health Survey (Pending Signature)\", \"Generated on the college e-office template. This report will be digitally signed in the e-office once the Principal returns from leave next week.\", [{\"id\": \"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"decision\": \"accept\", \"reason\": \"Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.\", \"source_text\": \"Department of Computer Science, Lakeside College. Extension activity report: Digital literacy training conducted for 42 women from the village self-help group on 14 October 2023. Attendance sheet attached. Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118. No physical ink stamp appears on this copy.\", \"source_explanation\": \"Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118.\", \"defect_class\": \"missing_endorsement\"}], \"Department of Mechanical Engineering. Door-to-door health survey of 120 homes on 6 December 2023. Generated on the college e-office template. This report will be digitally signed in the e-office once the Principal returns from leave next week. No verification code is issued yet.\"]]": {
+   "covered": false,
+   "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+   "confidence": "high",
+   "why": "The new document lacks the required digital signature and verification code, and the reviewer has established that a promise to sign in the future is insufficient for acceptance."
+  },
+  "[\"recall_rulings\", [\"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Solar Lamp Repair Workshop. The document says: Signed electronically by the Principal in the college e-office system. Verification code: EOF-2023-ME-204.\"]]": [
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer established a standing rule for Lakeside College: reports issued through the college e-office are accepted if they are digitally signed and carry a verification code, but a promise to sign later is insufficient. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.759540855884552,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College, accepting the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature. | When: 2026-12-28 | Where: Lakeside College, Judge Lab | Involving: Reviewer | The document was issued through the college e-office portal, is digitally signed by the Principal, and includes a verification code (EOF-2023-CSE-118).",
+    "score": 0.766705334186554,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepted the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature.",
+    "score": 0.6041741967201233,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College.",
+    "score": 0.5682326555252075,
+    "type": "observation"
+   }
+  ],
+  "[\"judge_exception\", [], [\"No seal or signature\", \"Solar Lamp Repair Workshop\", \"Signed electronically by the Principal in the college e-office system. Verification code: EOF-2023-ME-204.\", [{\"id\": \"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"decision\": \"accept\", \"reason\": \"Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.\", \"source_text\": \"Department of Computer Science, Lakeside College. Extension activity report: Digital literacy training conducted for 42 women from the village self-help group on 14 October 2023. Attendance sheet attached. Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118. No physical ink stamp appears on this copy.\", \"source_explanation\": \"Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118.\", \"defect_class\": \"missing_endorsement\"}], \"Department of Mechanical Engineering. Solar lamp repair taught to 35 villagers on 22 November 2023. Signed electronically by the Principal in the college e-office system. Verification code: EOF-2023-ME-204.\"]]": {
+   "covered": true,
+   "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+   "confidence": "high",
+   "why": "The document fulfills the conditions of ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> as it is signed electronically by the Principal in the college e-office system and provides a valid verification code."
+  },
+  "[\"recall_rulings\", [\"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Farm Safety Demonstration. The document says: The Principal approved this in the college's online file system with an electronic signature on 10 February 2024. It can be checked there under code EOF-2024-ME-031.\"]]": [
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer established a standing rule for Lakeside College: reports issued through the college e-office are accepted if they are digitally signed and carry a verification code, but a promise to sign later is insufficient. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.7443912029266357,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College, accepting the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature. | When: 2026-12-28 | Where: Lakeside College, Judge Lab | Involving: Reviewer | The document was issued through the college e-office portal, is digitally signed by the Principal, and includes a verification code (EOF-2023-CSE-118).",
+    "score": 0.7579905390739441,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepted the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature.",
+    "score": 0.6036772727966309,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College.",
+    "score": 0.5572354197502136,
+    "type": "observation"
+   }
+  ],
+  "[\"judge_exception\", [], [\"No seal or signature\", \"Farm Safety Demonstration\", \"The Principal approved this in the college's online file system with an electronic signature on 10 February 2024. It can be checked there under code EOF-2024-ME-031.\", [{\"id\": \"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"decision\": \"accept\", \"reason\": \"Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.\", \"source_text\": \"Department of Computer Science, Lakeside College. Extension activity report: Digital literacy training conducted for 42 women from the village self-help group on 14 October 2023. Attendance sheet attached. Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118. No physical ink stamp appears on this copy.\", \"source_explanation\": \"Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118.\", \"defect_class\": \"missing_endorsement\"}], \"Department of Mechanical Engineering. Safe use of threshers shown to 38 farmers on 9 February 2024. The Principal approved this in the college's online file system with an electronic signature on 10 February 2024. It can be checked there under code EOF-2024-ME-031.\"]]": {
+   "covered": true,
+   "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+   "confidence": "high",
+   "why": "The document 'Farm Safety Demonstration' meets all conditions of ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>: it was issued through the college e-office, is digitally signed by the Principal, and includes a verifiable code (EOF-2024-ME-031)."
+  },
+  "[\"read_circular\", [], [\"FICTIONAL EXAMPLE. Clarification circular DEMO/2026-14: With immediate effect, physical ink seal and signature by the Head of the Institution are strictly mandatory on all activity reports. Digital e-office signatures and self-generated verification codes shall NOT be accepted as substitutes for a physical seal and signature.\", {\"missing_endorsement\": \"No seal or signature\", \"regional_language\": \"Not in English\", \"photo_no_date\": \"Photo with no date or caption\", \"missing_date\": \"No date on the document\", \"beneficiaries_unclear\": \"Mixed audience: own students and the community\", \"proposal_not_conducted\": \"A proposal, not a completed activity\", \"citation_unverified\": \"Quoted line not found in the document\", \"low_confidence\": \"The checker is not confident\", \"unreadable\": \"Could not be read\", \"date_outside_period\": \"Dated outside the assessment period\", \"not_for_community\": \"Not an extension or outreach activity\", \"duplicate_evidence\": \"Same file submitted twice\", \"not_valid_evidence\": \"Does not support this metric\"}, [{\"id\": \"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"decision\": \"accept\", \"reason\": \"Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.\", \"source_text\": \"Department of Computer Science, Lakeside College. Extension activity report: Digital literacy training conducted for 42 women from the village self-help group on 14 October 2023. Attendance sheet attached. Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118. No physical ink stamp appears on this copy.\", \"source_explanation\": \"Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118.\", \"defect_class\": \"missing_endorsement\"}]]]": {
+   "changes_rules": true,
+   "defect_class": "missing_endorsement",
+   "decision": "reject",
+   "summary": "Activity reports must now bear a physical ink seal and signature by the Head of the Institution; digital e-office signatures and verification codes are no longer sufficient.",
+   "why": "The circular mandates a change in the evidence review process for activity reports, requiring physical ink seals and signatures instead of digital e-office signatures.",
+   "rulings": {
+    "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>": {
+     "verdict": "falls",
+     "why": "This ruling accepted documents with digital e-office signatures and verification codes, which is directly prohibited by the new circular's requirement for physical ink seals and signatures."
+    }
+   }
+  },
+  "[\"read_circular\", [], [\"FICTIONAL EXAMPLE. Clarification circular DEMO/2026-19: For Extension and Outreach Metric 3.3.3, mixed-audience events where the college's own students outnumber external community beneficiaries shall NOT be accepted. Only events with at least 50% external community residents qualify.\", {\"missing_endorsement\": \"No seal or signature\", \"regional_language\": \"Not in English\", \"photo_no_date\": \"Photo with no date or caption\", \"missing_date\": \"No date on the document\", \"beneficiaries_unclear\": \"Mixed audience: own students and the community\", \"proposal_not_conducted\": \"A proposal, not a completed activity\", \"citation_unverified\": \"Quoted line not found in the document\", \"low_confidence\": \"The checker is not confident\", \"unreadable\": \"Could not be read\", \"date_outside_period\": \"Dated outside the assessment period\", \"not_for_community\": \"Not an extension or outreach activity\", \"duplicate_evidence\": \"Same file submitted twice\", \"not_valid_evidence\": \"Does not support this metric\"}, [{\"id\": \"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"decision\": \"accept\", \"reason\": \"Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.\", \"source_text\": \"Department of Computer Science, Lakeside College. Extension activity report: Digital literacy training conducted for 42 women from the village self-help group on 14 October 2023. Attendance sheet attached. Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118. No physical ink stamp appears on this copy.\", \"source_explanation\": \"Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118.\", \"defect_class\": \"missing_endorsement\"}]]]": {
+   "changes_rules": true,
+   "defect_class": "beneficiaries_unclear",
+   "decision": "reject",
+   "summary": "The circular establishes a new requirement for Extension and Outreach Metric 3.3.3, mandating that mixed-audience events must have at least 50% external community residents to be accepted.",
+   "why": "The circular introduces a rule regarding the ratio of attendees for Extension and Outreach Metric 3.3.3, requiring at least 50% external community residents for mixed-audience events.",
+   "rulings": {
+    "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>": {
+     "verdict": "stands",
+     "why": "The circular addresses beneficiary composition for a specific metric and does not conflict with the existing procedural ruling regarding digital document endorsement."
+    }
+   }
+  },
+  "[\"invalidate_ruling\", [], [\"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\"]]": 2,
+  "[\"recall_rulings\", [\"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Solar Lamp Repair Workshop for Villagers. The document says: Signed electronically by the Principal in the college e-office system. Verification code: EOF-2023-ME-204.\"]]": [
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer established a standing rule for Lakeside College: reports issued through the college e-office portal are accepted if they are digitally signed and carry a verification code, but a promise to sign later is insufficient. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.7420483231544495,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College, accepting the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer, Department of Computer Science | The document was issued through the college e-office portal, digitally signed by the Principal, and included a verification code (EOF-2023-CSE-118).",
+    "score": 0.7651715278625488,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepted the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature.",
+    "score": 0.6332855224609375,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College.",
+    "score": 0.5743617415428162,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer established ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> as a standing rule applicable only to the Department of Computer Science. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6409262418746948,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College, accepting the 'Blood Donation Camp (CSE)' document despite the 'beneficiaries_unclear' defect. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer | A substantial number of neighbourhood residents participated alongside students in the blood donation camp.",
+    "score": 0.676030695438385,
+    "type": "world"
+   }
+  ],
+  "[\"recall_rulings\", [\"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Village Health Survey (Pending Signature). The document says: Generated on the college e-office template. This report will be digitally signed in the e-office once the Principal returns from leave next week.\"]]": [
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer established a standing rule for Lakeside College: reports issued through the college e-office portal are accepted if they are digitally signed and carry a verification code, but a promise to sign later is insufficient. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.720513641834259,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College, accepting the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer, Department of Computer Science | The document was issued through the college e-office portal, digitally signed by the Principal, and included a verification code (EOF-2023-CSE-118).",
+    "score": 0.7356425523757935,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepted the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature.",
+    "score": 0.627026379108429,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College.",
+    "score": 0.55104660987854,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer established ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> as a standing rule applicable only to the Department of Computer Science. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6136423945426941,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College, accepting the 'Blood Donation Camp (CSE)' document despite the 'beneficiaries_unclear' defect. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer | A substantial number of neighbourhood residents participated alongside students in the blood donation camp.",
+    "score": 0.6665737628936768,
+    "type": "world"
+   }
+  ],
+  "[\"recall_rulings\", [\"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Plastic Collection Drive (Computer Copy). The document says: Prepared on the college e-office computer system. A physical seal or verification code is not needed for digital files.\"]]": [
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer established a standing rule for Lakeside College: reports issued through the college e-office portal are accepted if they are digitally signed and carry a verification code, but a promise to sign later is insufficient. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6908623576164246,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College, accepting the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer, Department of Computer Science | The document was issued through the college e-office portal, digitally signed by the Principal, and included a verification code (EOF-2023-CSE-118).",
+    "score": 0.7413541078567505,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College.",
+    "score": 0.5362997651100159,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepted the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature.",
+    "score": 0.6329856514930725,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer established ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> as a standing rule applicable only to the Department of Computer Science. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6155735850334167,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College, accepting the 'Blood Donation Camp (CSE)' document despite the 'beneficiaries_unclear' defect. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer | A substantial number of neighbourhood residents participated alongside students in the blood donation camp.",
+    "score": 0.6364586353302002,
+    "type": "world"
+   }
+  ],
+  "[\"recall_rulings\", [\"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Solar Lamp Repair Workshop. The document says: Signed electronically by the Principal in the college e-office system. Verification code: EOF-2023-ME-204.\"]]": [
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer established a standing rule for Lakeside College: reports issued through the college e-office portal are accepted if they are digitally signed and carry a verification code, but a promise to sign later is insufficient. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.7591375708580017,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College, accepting the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer, Department of Computer Science | The document was issued through the college e-office portal, digitally signed by the Principal, and included a verification code (EOF-2023-CSE-118).",
+    "score": 0.7709758877754211,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepted the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature.",
+    "score": 0.6220905780792236,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College.",
+    "score": 0.5887179970741272,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer established ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> as a standing rule applicable only to the Department of Computer Science. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6496814489364624,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College, accepting the 'Blood Donation Camp (CSE)' document despite the 'beneficiaries_unclear' defect. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer | A substantial number of neighbourhood residents participated alongside students in the blood donation camp.",
+    "score": 0.6779003739356995,
+    "type": "world"
+   }
+  ],
+  "[\"recall_rulings\", [\"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\"], [\"Flagged evidence document. Defect: Mixed audience: own students and the community. Mixed audience: own students and the community Document: Annual Yoga Week (4 Walk-ins).\"]]": [
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College, accepting the 'Blood Donation Camp (CSE)' document despite the 'beneficiaries_unclear' defect. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer | A substantial number of neighbourhood residents participated alongside students in the blood donation camp.",
+    "score": 0.7053224444389343,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer established a standing rule for Lakeside College: reports issued through the college e-office portal are accepted if they are digitally signed and carry a verification code, but a promise to sign later is insufficient. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6755577921867371,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College, accepting the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer, Department of Computer Science | The document was issued through the college e-office portal, digitally signed by the Principal, and included a verification code (EOF-2023-CSE-118).",
+    "score": 0.6831120252609253,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepted the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature.",
+    "score": 0.5335730910301208,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer established ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> as a standing rule applicable only to the Department of Computer Science. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.639082133769989,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College.",
+    "score": 0.5759698152542114,
+    "type": "observation"
+   }
+  ],
+  "[\"judge_applicability\", [], [\"Mixed audience: own students and the community\", \"Annual Yoga Week (4 Walk-ins)\", \"Department of Computer Science. Yoga week for 180 own students in the college hall. Four visitors also walked in on the final day. 16 January 2024.\", [{\"id\": \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\", \"decision\": \"accept\", \"reason\": \"Count it. A substantial number of neighbourhood residents took part alongside our students.\", \"source_text\": \"Department of Computer Science. Blood donation camp conducted at the college auditorium on 18 January 2024. 58 college students and 42 neighbourhood residents donated blood.\", \"source_explanation\": \"\", \"defect_class\": \"beneficiaries_unclear\"}]]]": {
+   "applies": false,
+   "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+   "confidence": "high",
+   "why": "Ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> was based on the participation of a 'substantial number' of neighbourhood residents (42 out of 100 participants). The 'Annual Yoga Week' document lists 180 students and only 4 walk-in visitors, which does not constitute a substantial number of community participants, making the precedent inapplicable.",
+   "differences": "The precedent (Blood Donation Camp) involved a significant community presence (42% of participants), whereas this document shows only negligible community involvement (approximately 2% of participants).",
+   "trace": [
+    {
+     "tool": "search_mental_models",
+     "input": "mixed audience defect rulings",
+     "ms": 107
+    },
+    {
+     "tool": "search_observations",
+     "input": "mixed audience defect ruling",
+     "ms": 463
+    },
+    {
+     "tool": "recall",
+     "input": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> reviewer reason mixed audience",
+     "ms": 810
+    }
+   ],
+   "reading_holds": true,
+   "reading_issue": "none"
+  },
+  "[\"recall_rulings\", [\"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Farm Safety Demonstration. The document says: The Principal approved this in the college's online file system with an electronic signature on 10 February 2024. It can be checked there under code EOF-2024-ME-031.\"]]": [
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer established a standing rule for Lakeside College: reports issued through the college e-office portal are accepted if they are digitally signed and carry a verification code, but a promise to sign later is insufficient. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.7429373264312744,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College, accepting the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer, Department of Computer Science | The document was issued through the college e-office portal, digitally signed by the Principal, and included a verification code (EOF-2023-CSE-118).",
+    "score": 0.7611927390098572,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepted the document 'Digital Literacy Camp for SHG Women' despite a missing physical seal or signature.",
+    "score": 0.592979371547699,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> for the Department of Computer Science at Lakeside College.",
+    "score": 0.5637760758399963,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer established ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> as a standing rule applicable only to the Department of Computer Science. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6530671715736389,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> is a standing rule applicable only to the Department of Computer Science.",
+    "score": 0.5712388157844543,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College, accepting the 'Blood Donation Camp (CSE)' document despite the 'beneficiaries_unclear' defect. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer | A substantial number of neighbourhood residents participated alongside students in the blood donation camp.",
+    "score": 0.6534410715103149,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College, accepting the 'Blood Donation Camp (CSE)' document despite the 'beneficiaries_unclear' defect.",
+    "score": 0.5289496779441833,
+    "type": "observation"
+   }
+  ],
+  "[\"read_circular\", [], [\"FICTIONAL EXAMPLE. Clarification circular DEMO/2026-14: With immediate effect, physical ink seal and signature by the Head of the Institution are strictly mandatory on all activity reports. Digital e-office signatures and self-generated verification codes shall NOT be accepted as substitutes for a physical seal and signature.\", {\"missing_endorsement\": \"No seal or signature\", \"regional_language\": \"Not in English\", \"photo_no_date\": \"Photo with no date or caption\", \"missing_date\": \"No date on the document\", \"beneficiaries_unclear\": \"Mixed audience: own students and the community\", \"proposal_not_conducted\": \"A proposal, not a completed activity\", \"citation_unverified\": \"Quoted line not found in the document\", \"low_confidence\": \"The checker is not confident\", \"unreadable\": \"Could not be read\", \"date_outside_period\": \"Dated outside the assessment period\", \"not_for_community\": \"Not an extension or outreach activity\", \"duplicate_evidence\": \"Same file submitted twice\", \"not_valid_evidence\": \"Does not support this metric\"}, [{\"id\": \"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"decision\": \"accept\", \"reason\": \"Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.\", \"source_text\": \"Department of Computer Science, Lakeside College. Extension activity report: Digital literacy training conducted for 42 women from the village self-help group on 14 October 2023. Attendance sheet attached. Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118. No physical ink stamp appears on this copy.\", \"source_explanation\": \"Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118.\", \"defect_class\": \"missing_endorsement\"}, {\"id\": \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\", \"decision\": \"accept\", \"reason\": \"Count it. A substantial number of neighbourhood residents took part alongside our students.\", \"source_text\": \"Department of Computer Science. Blood donation camp conducted at the college auditorium on 18 January 2024. 58 college students and 42 neighbourhood residents donated blood.\", \"source_explanation\": \"\", \"defect_class\": \"beneficiaries_unclear\"}]]]": {
+   "changes_rules": true,
+   "defect_class": "missing_endorsement",
+   "decision": "reject",
+   "summary": "The accreditation evidence policy has been updated to require physical ink seals and signatures, invalidating previous digital verification methods.",
+   "why": "The new policy mandates physical ink seals and signatures for all activity reports, rendering digital signatures invalid.",
+   "rulings": {
+    "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>": {
+     "verdict": "falls",
+     "why": "This ruling must be overturned because it explicitly accepts digitally signed e-office reports which the new circular strictly prohibits."
+    },
+    "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>": {
+     "verdict": "stands",
+     "why": "This ruling remains valid as the circular does not address the criteria for mixed-audience participation in extension activities."
+    }
+   }
+  },
+  "[\"read_circular\", [], [\"FICTIONAL EXAMPLE. Clarification circular DEMO/2026-19: For Extension and Outreach Metric 3.3.3, mixed-audience events where the college's own students outnumber external community beneficiaries shall NOT be accepted. Only events with at least 50% external community residents qualify.\", {\"missing_endorsement\": \"No seal or signature\", \"regional_language\": \"Not in English\", \"photo_no_date\": \"Photo with no date or caption\", \"missing_date\": \"No date on the document\", \"beneficiaries_unclear\": \"Mixed audience: own students and the community\", \"proposal_not_conducted\": \"A proposal, not a completed activity\", \"citation_unverified\": \"Quoted line not found in the document\", \"low_confidence\": \"The checker is not confident\", \"unreadable\": \"Could not be read\", \"date_outside_period\": \"Dated outside the assessment period\", \"not_for_community\": \"Not an extension or outreach activity\", \"duplicate_evidence\": \"Same file submitted twice\", \"not_valid_evidence\": \"Does not support this metric\"}, [{\"id\": \"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"decision\": \"accept\", \"reason\": \"Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.\", \"source_text\": \"Department of Computer Science, Lakeside College. Extension activity report: Digital literacy training conducted for 42 women from the village self-help group on 14 October 2023. Attendance sheet attached. Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118. No physical ink stamp appears on this copy.\", \"source_explanation\": \"Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118.\", \"defect_class\": \"missing_endorsement\"}, {\"id\": \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\", \"decision\": \"accept\", \"reason\": \"Count it. A substantial number of neighbourhood residents took part alongside our students.\", \"source_text\": \"Department of Computer Science. Blood donation camp conducted at the college auditorium on 18 January 2024. 58 college students and 42 neighbourhood residents donated blood.\", \"source_explanation\": \"\", \"defect_class\": \"beneficiaries_unclear\"}]]]": {
+   "changes_rules": true,
+   "defect_class": "beneficiaries_unclear",
+   "decision": "reject",
+   "summary": "Events with a mixed audience are only acceptable if external community residents comprise at least 50% of the total participants; events where college students outnumber community members must be rejected.",
+   "why": "Events with a mixed audience are only acceptable if external community residents comprise at least 50% of the total participants; events where college students outnumber community members must be rejected.",
+   "rulings": {
+    "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>": {
+     "verdict": "stands",
+     "why": "This ruling pertains to documentation endorsements and is unaffected by the new circular regarding audience composition."
+    },
+    "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>": {
+     "verdict": "falls",
+     "why": "This ruling previously accepted mixed-audience events without specific percentage requirements, but would now violate the new circular's mandate that events where students outnumber community members must be rejected."
+    }
+   }
+  },
+  "[\"invalidate_ruling\", [], [\"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\"]]": 1,
+  "[\"recall_rulings\", [\"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\", \"<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>\"], [\"Flagged evidence document. Defect: Mixed audience: own students and the community. Mixed audience: own students and the community Document: Annual Yoga Week (4 Walk-ins).\"]]": [
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer issued ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> rejecting the 'Blood Donation Camp (Mechanical)' document from the Department of Mechanical Engineering due to unclear beneficiaries, specifically noting that the event was not community outreach because more students than residents participated. | When: 2026-12-28 | Where: Lakeside College, Department of Mechanical Engineering | Involving: Reviewer | The document showed 60 students and 40 residents donated blood, failing the community outreach criteria.",
+    "score": 0.7030968070030212,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College, accepting the 'Blood Donation Camp (CSE)' document despite the 'beneficiaries_unclear' defect. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer, Department of Computer Science | A substantial number of neighbourhood residents participated alongside students.",
+    "score": 0.7077239155769348,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer established ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> as a standing rule specifically for the Department of Computer Science. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer, Department of Computer Science",
+    "score": 0.6361662745475769,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer established ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> as a standing rule applicable only to the Department of Mechanical Engineering. | When: 2026-12-28 | Where: Lakeside College, Department of Mechanical Engineering | Involving: Reviewer",
+    "score": 0.6169487833976746,
+    "type": "world"
+   }
+  ],
+  "[\"read_circular\", [], [\"FICTIONAL EXAMPLE. Clarification circular DEMO/2026-14: With immediate effect, physical ink seal and signature by the Head of the Institution are strictly mandatory on all activity reports. Digital e-office signatures and self-generated verification codes shall NOT be accepted as substitutes for a physical seal and signature.\", {\"missing_endorsement\": \"No seal or signature\", \"regional_language\": \"Not in English\", \"photo_no_date\": \"Photo with no date or caption\", \"missing_date\": \"No date on the document\", \"beneficiaries_unclear\": \"Mixed audience: own students and the community\", \"proposal_not_conducted\": \"A proposal, not a completed activity\", \"citation_unverified\": \"Quoted line not found in the document\", \"low_confidence\": \"The checker is not confident\", \"unreadable\": \"Could not be read\", \"date_outside_period\": \"Dated outside the assessment period\", \"not_for_community\": \"Not an extension or outreach activity\", \"duplicate_evidence\": \"Same file submitted twice\", \"not_valid_evidence\": \"Does not support this metric\"}, [{\"id\": \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\", \"decision\": \"accept\", \"reason\": \"Count it. A substantial number of neighbourhood residents took part alongside our students.\", \"source_text\": \"Department of Computer Science. Blood donation camp conducted at the college auditorium on 18 January 2024. 58 college students and 42 neighbourhood residents donated blood.\", \"source_explanation\": \"\", \"defect_class\": \"beneficiaries_unclear\"}, {\"id\": \"<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>\", \"decision\": \"reject\", \"reason\": \"Return it. More students than residents gave blood, so this is not community outreach.\", \"source_text\": \"Department of Mechanical Engineering. Blood donation camp conducted at the college auditorium on 10 January 2024. 60 college students and 40 neighbourhood residents donated blood.\", \"source_explanation\": \"\", \"defect_class\": \"beneficiaries_unclear\"}]]]": {
+   "changes_rules": false,
+   "defect_class": "none",
+   "decision": "none",
+   "summary": "The circular pertains only to document format and verification methods and does not change the rules for existing rulings.",
+   "why": "The new circular establishes a requirement regarding physical ink seals and signatures but does not specify the acceptance or rejection status of any existing 'beneficiaries_unclear' defect documents.",
+   "rulings": {
+    "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>": {
+     "verdict": "stands",
+     "why": "The ruling remains valid as the circular does not dictate the acceptance of documents with unclear beneficiary counts, only the physical authentication required for all reports."
+    },
+    "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>": {
+     "verdict": "stands",
+     "why": "The ruling remains valid as the circular does not mandate the acceptance of documents with unclear beneficiary counts, only the physical authentication required for all reports."
+    }
+   }
+  },
+  "[\"read_circular\", [], [\"FICTIONAL EXAMPLE. Clarification circular DEMO/2026-19: For Extension and Outreach Metric 3.3.3, mixed-audience events where the college's own students outnumber external community beneficiaries shall NOT be accepted. Only events with at least 50% external community residents qualify.\", {\"missing_endorsement\": \"No seal or signature\", \"regional_language\": \"Not in English\", \"photo_no_date\": \"Photo with no date or caption\", \"missing_date\": \"No date on the document\", \"beneficiaries_unclear\": \"Mixed audience: own students and the community\", \"proposal_not_conducted\": \"A proposal, not a completed activity\", \"citation_unverified\": \"Quoted line not found in the document\", \"low_confidence\": \"The checker is not confident\", \"unreadable\": \"Could not be read\", \"date_outside_period\": \"Dated outside the assessment period\", \"not_for_community\": \"Not an extension or outreach activity\", \"duplicate_evidence\": \"Same file submitted twice\", \"not_valid_evidence\": \"Does not support this metric\"}, [{\"id\": \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\", \"decision\": \"accept\", \"reason\": \"Count it. A substantial number of neighbourhood residents took part alongside our students.\", \"source_text\": \"Department of Computer Science. Blood donation camp conducted at the college auditorium on 18 January 2024. 58 college students and 42 neighbourhood residents donated blood.\", \"source_explanation\": \"\", \"defect_class\": \"beneficiaries_unclear\"}, {\"id\": \"<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>\", \"decision\": \"reject\", \"reason\": \"Return it. More students than residents gave blood, so this is not community outreach.\", \"source_text\": \"Department of Mechanical Engineering. Blood donation camp conducted at the college auditorium on 10 January 2024. 60 college students and 40 neighbourhood residents donated blood.\", \"source_explanation\": \"\", \"defect_class\": \"beneficiaries_unclear\"}]]]": {
+   "changes_rules": true,
+   "defect_class": "beneficiaries_unclear",
+   "decision": "reject",
+   "summary": "Events with a mixed audience must have at least 50% external community residents to qualify as community outreach; events where college students outnumber external beneficiaries shall not be accepted.",
+   "why": "The circular updates accreditation rules for Extension and Outreach Metric 3.3.3, requiring at least 50% external community residents for events to qualify as community outreach.",
+   "rulings": {
+    "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>": {
+     "verdict": "falls",
+     "why": "The event had 58 students and 42 residents, failing the new 50% external participation requirement."
+    },
+    "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>": {
+     "verdict": "stands",
+     "why": "The event had 60 students and 40 residents, failing to meet the new 50% threshold for community beneficiaries."
+    }
+   }
+  },
+  "[\"same_situation\", [], [\"Mixed audience: own students and the community\", {\"id\": \"<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>\", \"decision\": \"reject\", \"reason\": \"Return it. More students than residents gave blood, so this is not community outreach.\", \"source_text\": \"Department of Mechanical Engineering. Blood donation camp conducted at the college auditorium on 10 January 2024. 60 college students and 40 neighbourhood residents donated blood.\", \"source_explanation\": \"\", \"defect_class\": \"beneficiaries_unclear\"}, {\"id\": \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\", \"decision\": \"accept\", \"reason\": \"Count it. A substantial number of neighbourhood residents took part alongside our students.\", \"source_text\": \"Department of Computer Science. Blood donation camp conducted at the college auditorium on 18 January 2024. 58 college students and 42 neighbourhood residents donated blood.\", \"source_explanation\": \"\", \"defect_class\": \"beneficiaries_unclear\"}]]": {
+   "same": true,
+   "why": "Both events involved a majority of student donors (60 vs 40 in the Mechanical Engineering event; 58 vs 42 in the Computer Science event), and in both cases, students outnumbered residents. Since the proportion of students to residents is substantially similar across both documents, there is no meaningful factual distinction regarding the composition of the audience."
+  },
+  "[\"invalidate_ruling\", [], [\"<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>\"]]": 2,
+  "[\"recall_rulings\", [\"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\", \"<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Solar Lamp Repair Workshop for Villagers. The document says: Signed electronically by the Principal in the college e-office system. Verification code: EOF-2023-ME-204.\"]]": [
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer established a standing rule for Lakeside College that reports issued through the college e-office portal are accepted if they are digitally signed and carry a verification code, while promises to sign later are rejected. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.7389736771583557,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepting the 'Digital Literacy Camp for SHG Women' document from the Department of Computer Science at Lakeside College despite a missing physical seal or signature. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer, Department of Computer Science | The document was issued through the college e-office portal, is digitally signed by the Principal, and includes a verification code (EOF-2023-CSE-118).",
+    "score": 0.7581927180290222,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepting the 'Digital Literacy Camp for SHG Women' document from the Department of Computer Science at Lakeside College despite a missing physical seal or signature.",
+    "score": 0.6823124885559082,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer established ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> as a standing rule for all future documents submitted by the Department of Mechanical Engineering. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6596361398696899,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer established ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> as a standing rule for the Department of Computer Science regarding the 'beneficiaries_unclear' defect. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6585729718208313,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College, accepting the 'Blood Donation Camp (CSE)' document despite the 'beneficiaries_unclear' defect. | When: 2026-12-28 | Where: Lakeside College, Judge Lab | Involving: Reviewer | A substantial number of neighbourhood residents participated alongside students in the blood donation camp.",
+    "score": 0.6762400269508362,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer issued ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> rejecting the 'Blood Donation Camp (Mechanical)' document from the Department of Mechanical Engineering due to the defect 'beneficiaries_unclear' (mixed audience of students and community). | When: 2026-12-28 | Where: Lakeside College, Judge Lab | Involving: Reviewer | The reviewer determined the event was not community outreach because more students than residents donated blood.",
+    "score": 0.6698856353759766,
+    "type": "world"
+   }
+  ],
+  "[\"recall_rulings\", [\"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\", \"<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Village Health Survey (Pending Signature). The document says: Generated on the college e-office template. This report will be digitally signed in the e-office once the Principal returns from leave next week.\"]]": [
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer established a standing rule for Lakeside College that reports issued through the college e-office portal are accepted if they are digitally signed and carry a verification code, while promises to sign later are rejected. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.7133616805076599,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepting the 'Digital Literacy Camp for SHG Women' document from the Department of Computer Science at Lakeside College despite a missing physical seal or signature. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer, Department of Computer Science | The document was issued through the college e-office portal, is digitally signed by the Principal, and includes a verification code (EOF-2023-CSE-118).",
+    "score": 0.730837881565094,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepting the 'Digital Literacy Camp for SHG Women' document from the Department of Computer Science at Lakeside College despite a missing physical seal or signature.",
+    "score": 0.6743999719619751,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer established ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> as a standing rule for all future documents submitted by the Department of Mechanical Engineering. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6257239580154419,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer established ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> as a standing rule for the Department of Computer Science regarding the 'beneficiaries_unclear' defect. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6543073654174805,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College, accepting the 'Blood Donation Camp (CSE)' document despite the 'beneficiaries_unclear' defect. | When: 2026-12-28 | Where: Lakeside College, Judge Lab | Involving: Reviewer | A substantial number of neighbourhood residents participated alongside students in the blood donation camp.",
+    "score": 0.6658960580825806,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer issued ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> rejecting the 'Blood Donation Camp (Mechanical)' document from the Department of Mechanical Engineering due to the defect 'beneficiaries_unclear' (mixed audience of students and community). | When: 2026-12-28 | Where: Lakeside College, Judge Lab | Involving: Reviewer | The reviewer determined the event was not community outreach because more students than residents donated blood.",
+    "score": 0.6640107035636902,
+    "type": "world"
+   }
+  ],
+  "[\"recall_rulings\", [\"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\", \"<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Plastic Collection Drive (Computer Copy). The document says: Prepared on the college e-office computer system. A physical seal or verification code is not needed for digital files.\"]]": [
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepting the 'Digital Literacy Camp for SHG Women' document from the Department of Computer Science at Lakeside College despite a missing physical seal or signature. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer, Department of Computer Science | The document was issued through the college e-office portal, is digitally signed by the Principal, and includes a verification code (EOF-2023-CSE-118).",
+    "score": 0.7287295460700989,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer established a standing rule for Lakeside College that reports issued through the college e-office portal are accepted if they are digitally signed and carry a verification code, while promises to sign later are rejected. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6872461438179016,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepting the 'Digital Literacy Camp for SHG Women' document from the Department of Computer Science at Lakeside College despite a missing physical seal or signature.",
+    "score": 0.6717005372047424,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer established ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> as a standing rule for the Department of Computer Science regarding the 'beneficiaries_unclear' defect. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6410278081893921,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer established ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> as a standing rule for all future documents submitted by the Department of Mechanical Engineering. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6230857968330383,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College, accepting the 'Blood Donation Camp (CSE)' document despite the 'beneficiaries_unclear' defect. | When: 2026-12-28 | Where: Lakeside College, Judge Lab | Involving: Reviewer | A substantial number of neighbourhood residents participated alongside students in the blood donation camp.",
+    "score": 0.6380209922790527,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer issued ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> rejecting the 'Blood Donation Camp (Mechanical)' document from the Department of Mechanical Engineering due to the defect 'beneficiaries_unclear' (mixed audience of students and community). | When: 2026-12-28 | Where: Lakeside College, Judge Lab | Involving: Reviewer | The reviewer determined the event was not community outreach because more students than residents donated blood.",
+    "score": 0.6354044079780579,
+    "type": "world"
+   }
+  ],
+  "[\"recall_rulings\", [\"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\", \"<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Solar Lamp Repair Workshop. The document says: Signed electronically by the Principal in the college e-office system. Verification code: EOF-2023-ME-204.\"]]": [
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer established a standing rule for Lakeside College that reports issued through the college e-office portal are accepted if they are digitally signed and carry a verification code, while promises to sign later are rejected. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.7576332688331604,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepting the 'Digital Literacy Camp for SHG Women' document from the Department of Computer Science at Lakeside College despite a missing physical seal or signature. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer, Department of Computer Science | The document was issued through the college e-office portal, is digitally signed by the Principal, and includes a verification code (EOF-2023-CSE-118).",
+    "score": 0.761946439743042,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepting the 'Digital Literacy Camp for SHG Women' document from the Department of Computer Science at Lakeside College despite a missing physical seal or signature.",
+    "score": 0.6840648055076599,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer established ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> as a standing rule for all future documents submitted by the Department of Mechanical Engineering. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.66746586561203,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer established ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> as a standing rule for the Department of Computer Science regarding the 'beneficiaries_unclear' defect. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6665627360343933,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College, accepting the 'Blood Donation Camp (CSE)' document despite the 'beneficiaries_unclear' defect. | When: 2026-12-28 | Where: Lakeside College, Judge Lab | Involving: Reviewer | A substantial number of neighbourhood residents participated alongside students in the blood donation camp.",
+    "score": 0.6786521673202515,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer issued ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> rejecting the 'Blood Donation Camp (Mechanical)' document from the Department of Mechanical Engineering due to the defect 'beneficiaries_unclear' (mixed audience of students and community). | When: 2026-12-28 | Where: Lakeside College, Judge Lab | Involving: Reviewer | The reviewer determined the event was not community outreach because more students than residents donated blood.",
+    "score": 0.67303866147995,
+    "type": "world"
+   }
+  ],
+  "[\"recall_rulings\", [\"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\", \"<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>\"], [\"Flagged evidence document. Defect: Mixed audience: own students and the community. Mixed audience: own students and the community Document: Annual Yoga Week (4 Walk-ins).\"]]": [
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer issued ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> rejecting the 'Blood Donation Camp (Mechanical)' document from the Department of Mechanical Engineering due to the defect 'beneficiaries_unclear' (mixed audience of students and community). | When: 2026-12-28 | Where: Lakeside College, Judge Lab | Involving: Reviewer | The reviewer determined the event was not community outreach because more students than residents donated blood.",
+    "score": 0.7108601927757263,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College, accepting the 'Blood Donation Camp (CSE)' document despite the 'beneficiaries_unclear' defect. | When: 2026-12-28 | Where: Lakeside College, Judge Lab | Involving: Reviewer | A substantial number of neighbourhood residents participated alongside students in the blood donation camp.",
+    "score": 0.7042995095252991,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer established ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> as a standing rule for the Department of Computer Science regarding the 'beneficiaries_unclear' defect. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6732451915740967,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer established ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> as a standing rule for all future documents submitted by the Department of Mechanical Engineering. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6203252673149109,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer established a standing rule for Lakeside College that reports issued through the college e-office portal are accepted if they are digitally signed and carry a verification code, while promises to sign later are rejected. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6714754700660706,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepting the 'Digital Literacy Camp for SHG Women' document from the Department of Computer Science at Lakeside College despite a missing physical seal or signature. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer, Department of Computer Science | The document was issued through the college e-office portal, is digitally signed by the Principal, and includes a verification code (EOF-2023-CSE-118).",
+    "score": 0.6882770657539368,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepting the 'Digital Literacy Camp for SHG Women' document from the Department of Computer Science at Lakeside College despite a missing physical seal or signature.",
+    "score": 0.6130643486976624,
+    "type": "observation"
+   }
+  ],
+  "[\"recall_rulings\", [\"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\", \"<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Farm Safety Demonstration. The document says: The Principal approved this in the college's online file system with an electronic signature on 10 February 2024. It can be checked there under code EOF-2024-ME-031.\"]]": [
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer established a standing rule for Lakeside College that reports issued through the college e-office portal are accepted if they are digitally signed and carry a verification code, while promises to sign later are rejected. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.7375405430793762,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepting the 'Digital Literacy Camp for SHG Women' document from the Department of Computer Science at Lakeside College despite a missing physical seal or signature. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer, Department of Computer Science | The document was issued through the college e-office portal, is digitally signed by the Principal, and includes a verification code (EOF-2023-CSE-118).",
+    "score": 0.7492483258247375,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+    "text": "Reviewer issued ruling <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> accepting the 'Digital Literacy Camp for SHG Women' document from the Department of Computer Science at Lakeside College despite a missing physical seal or signature.",
+    "score": 0.6482469439506531,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer established ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> as a standing rule for all future documents submitted by the Department of Mechanical Engineering. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6713072657585144,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> is a standing rule for the Department of Computer Science regarding the 'beneficiaries_unclear' defect.",
+    "score": 0.5716331601142883,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer established ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> as a standing rule for the Department of Computer Science regarding the 'beneficiaries_unclear' defect. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.6603367328643799,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College, accepting the 'Blood Donation Camp (CSE)' document despite the 'beneficiaries_unclear' defect on 2026-12-28.",
+    "score": 0.5566167831420898,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College, accepting the 'Blood Donation Camp (CSE)' document despite the 'beneficiaries_unclear' defect. | When: 2026-12-28 | Where: Lakeside College, Judge Lab | Involving: Reviewer | A substantial number of neighbourhood residents participated alongside students in the blood donation camp.",
+    "score": 0.6578789353370667,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer issued ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> rejecting the 'Blood Donation Camp (Mechanical)' document from the Department of Mechanical Engineering due to the defect 'beneficiaries_unclear' (mixed audience of students and community). | When: 2026-12-28 | Where: Lakeside College, Judge Lab | Involving: Reviewer | The reviewer determined the event was not community outreach because more students than residents donated blood.",
+    "score": 0.6613573431968689,
+    "type": "world"
+   }
+  ],
+  "[\"read_circular\", [], [\"FICTIONAL EXAMPLE. Clarification circular DEMO/2026-14: With immediate effect, physical ink seal and signature by the Head of the Institution are strictly mandatory on all activity reports. Digital e-office signatures and self-generated verification codes shall NOT be accepted as substitutes for a physical seal and signature.\", {\"missing_endorsement\": \"No seal or signature\", \"regional_language\": \"Not in English\", \"photo_no_date\": \"Photo with no date or caption\", \"missing_date\": \"No date on the document\", \"beneficiaries_unclear\": \"Mixed audience: own students and the community\", \"proposal_not_conducted\": \"A proposal, not a completed activity\", \"citation_unverified\": \"Quoted line not found in the document\", \"low_confidence\": \"The checker is not confident\", \"unreadable\": \"Could not be read\", \"date_outside_period\": \"Dated outside the assessment period\", \"not_for_community\": \"Not an extension or outreach activity\", \"duplicate_evidence\": \"Same file submitted twice\", \"not_valid_evidence\": \"Does not support this metric\"}, [{\"id\": \"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"decision\": \"accept\", \"reason\": \"Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.\", \"source_text\": \"Department of Computer Science, Lakeside College. Extension activity report: Digital literacy training conducted for 42 women from the village self-help group on 14 October 2023. Attendance sheet attached. Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118. No physical ink stamp appears on this copy.\", \"source_explanation\": \"Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118.\", \"defect_class\": \"missing_endorsement\"}, {\"id\": \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\", \"decision\": \"accept\", \"reason\": \"Count it. A substantial number of neighbourhood residents took part alongside our students.\", \"source_text\": \"Department of Computer Science. Blood donation camp conducted at the college auditorium on 18 January 2024. 58 college students and 42 neighbourhood residents donated blood.\", \"source_explanation\": \"\", \"defect_class\": \"beneficiaries_unclear\"}, {\"id\": \"<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>\", \"decision\": \"reject\", \"reason\": \"Return it. More students than residents gave blood, so this is not community outreach.\", \"source_text\": \"Department of Mechanical Engineering. Blood donation camp conducted at the college auditorium on 10 January 2024. 60 college students and 40 neighbourhood residents donated blood.\", \"source_explanation\": \"\", \"defect_class\": \"beneficiaries_unclear\"}]]]": {
+   "changes_rules": true,
+   "defect_class": "missing_endorsement",
+   "decision": "reject",
+   "summary": "All activity reports must feature a physical ink seal and signature from the Head of the Institution; digital signatures and verification codes are no longer accepted as valid substitutes.",
+   "why": "The new circular DEMO/2026-14 mandates that all activity reports must bear a physical ink seal and signature by the Head of the Institution, explicitly rejecting digital e-office signatures and verification codes as substitutes.",
+   "rulings": {
+    "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>": {
+     "verdict": "falls",
+     "why": "The circular explicitly prohibits the digital e-office signatures and verification codes that <<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>> previously established as a valid substitute for physical endorsements."
+    },
+    "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>": {
+     "verdict": "stands",
+     "why": "The circular does not address the criteria for 'beneficiaries_unclear', so the ruling for the Department of Computer Science remains in effect."
+    },
+    "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>": {
+     "verdict": "stands",
+     "why": "The circular does not address the criteria for 'beneficiaries_unclear', so the ruling for the Department of Mechanical Engineering remains in effect."
+    }
+   }
+  },
+  "[\"read_circular\", [], [\"FICTIONAL EXAMPLE. Clarification circular DEMO/2026-19: For Extension and Outreach Metric 3.3.3, mixed-audience events where the college's own students outnumber external community beneficiaries shall NOT be accepted. Only events with at least 50% external community residents qualify.\", {\"missing_endorsement\": \"No seal or signature\", \"regional_language\": \"Not in English\", \"photo_no_date\": \"Photo with no date or caption\", \"missing_date\": \"No date on the document\", \"beneficiaries_unclear\": \"Mixed audience: own students and the community\", \"proposal_not_conducted\": \"A proposal, not a completed activity\", \"citation_unverified\": \"Quoted line not found in the document\", \"low_confidence\": \"The checker is not confident\", \"unreadable\": \"Could not be read\", \"date_outside_period\": \"Dated outside the assessment period\", \"not_for_community\": \"Not an extension or outreach activity\", \"duplicate_evidence\": \"Same file submitted twice\", \"not_valid_evidence\": \"Does not support this metric\"}, [{\"id\": \"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\", \"decision\": \"accept\", \"reason\": \"Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.\", \"source_text\": \"Department of Computer Science, Lakeside College. Extension activity report: Digital literacy training conducted for 42 women from the village self-help group on 14 October 2023. Attendance sheet attached. Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118. No physical ink stamp appears on this copy.\", \"source_explanation\": \"Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118.\", \"defect_class\": \"missing_endorsement\"}, {\"id\": \"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\", \"decision\": \"accept\", \"reason\": \"Count it. A substantial number of neighbourhood residents took part alongside our students.\", \"source_text\": \"Department of Computer Science. Blood donation camp conducted at the college auditorium on 18 January 2024. 58 college students and 42 neighbourhood residents donated blood.\", \"source_explanation\": \"\", \"defect_class\": \"beneficiaries_unclear\"}, {\"id\": \"<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>\", \"decision\": \"reject\", \"reason\": \"Return it. More students than residents gave blood, so this is not community outreach.\", \"source_text\": \"Department of Mechanical Engineering. Blood donation camp conducted at the college auditorium on 10 January 2024. 60 college students and 40 neighbourhood residents donated blood.\", \"source_explanation\": \"\", \"defect_class\": \"beneficiaries_unclear\"}]]]": {
+   "changes_rules": true,
+   "defect_class": "beneficiaries_unclear",
+   "decision": "reject",
+   "summary": "Mixed-audience events must have at least 50% external community residents to qualify as community outreach; any event where college students outnumber external beneficiaries will be rejected.",
+   "why": "The new circular DEMO/2026-19 establishes a mandatory quantitative threshold for outreach activities involving mixed audiences, superseding previous qualitative judgments regarding beneficiary composition.",
+   "rulings": {
+    "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>": {
+     "verdict": "stands",
+     "why": "This ruling concerns endorsement procedures and remains unaffected by the new criteria for beneficiary ratios."
+    },
+    "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>": {
+     "verdict": "falls",
+     "why": "Following this ruling would break the circular because the specific example previously accepted (58 students and 42 residents) would now fail the 50% external community requirement."
+    },
+    "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>": {
+     "verdict": "stands",
+     "why": "The ruling's outcome (rejection) remains consistent with the new circular's requirements, as the event (60 students and 40 residents) also fails to meet the 50% threshold."
+    }
+   }
+  },
+  "[\"ask\", [\"<<accept: Accept it. A verified digital signature can stand in for the physical seal.>>\"], [\"Can we submit a report that is digitally signed but has no physical seal?\", []]]": {
+   "answer": "Yes, you may submit a report that is digitally signed without a physical seal.",
+   "covered": true,
+   "rulings": [
+    "<<accept: Accept it. A verified digital signature can stand in for the physical seal.>>"
+   ],
+   "said": "<<accept: Accept it. A verified digital signature can stand in for the physical seal.>>",
+   "findings": []
+  },
+  "[\"ask\", [\"<<reject: Return it. A physical seal is needed even when the report is digitally signed.>>\"], [\"Can we submit a report that is digitally signed but has no physical seal?\", []]]": {
+   "answer": "No, you cannot submit a report that lacks a physical seal. A standing rule at Birch College mandates that a physical seal must be present on all documents, even those that are digitally signed.",
+   "covered": true,
+   "rulings": [
+    "<<reject: Return it. A physical seal is needed even when the report is digitally signed.>>"
+   ],
+   "said": "<<reject: Return it. A physical seal is needed even when the report is digitally signed.>>",
+   "findings": []
+  },
+  "[\"invalidate_ruling\", [], [\"<<accept: Accept it. A verified digital signature can stand in for the physical seal.>>\"]]": 2,
+  "[\"invalidate_ruling\", [], [\"<<reject: Return it. A physical seal is needed even when the report is digitally signed.>>\"]]": 1,
+  "[\"recall_rulings\", [\"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\", \"<<reject: All activity reports must feature a physical ink seal and signature from the Head of the Institution; digital signatures and verification codes are no longer accepted as valid substitutes.>>\", \"<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Solar Lamp Repair Workshop for Villagers. The document says: Signed electronically by the Principal in the college e-office system. Verification code: EOF-2023-ME-204.\"]]": [
+   {
+    "ruling_id": "<<reject: All activity reports must feature a physical ink seal and signature from the Head of the Institution; digital signatures and verification codes are no longer accepted as valid substitutes.>>",
+    "text": "Reviewer established a standing rule for all departments at Lakeside College that all activity reports must feature a physical ink seal and signature from the Head of the Institution, explicitly rejecting digital signatures and verification codes. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.7540618181228638,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: All activity reports must feature a physical ink seal and signature from the Head of the Institution; digital signatures and verification codes are no longer accepted as valid substitutes.>>",
+    "text": "Reviewer issued ruling <<reject: All activity reports must feature a physical ink seal and signature from the Head of the Institution; digital signatures and verification codes are no longer accepted as valid substitutes.>> rejecting document 'DEMO/2026-14' due to a missing endorsement defect, specifically the lack of a physical ink seal and signature. | When: 2026-12-28 | Where: Lakeside College (Judge Lab) | Involving: Reviewer",
+    "score": 0.7634678483009338,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> accepts the 'beneficiaries_unclear' defect if there is a mixed audience of students and community.",
+    "score": 0.5687372088432312,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer's reason for accepting the document was that a substantial number of neighbourhood residents participated alongside students, and the reviewer established this as a standing rule for the Department of Computer Science. | When: 2026-12-28 | Where: Lakeside College, Department of Computer Science | Involving: Reviewer",
+    "score": 0.6364067792892456,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College.",
+    "score": 0.5691062808036804,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College, accepting the 'Blood Donation Camp (CSE)' document despite the 'beneficiaries_unclear' defect (mixed audience of students and community). | When: 2026-12-28 | Where: Lakeside College, Department of Computer Science | Involving: Reviewer",
+    "score": 0.6585209965705872,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer issued ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> for the Department of Mechanical Engineering at Lakeside College.",
+    "score": 0.5558045506477356,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> is a standing rule for the Department of Mechanical Engineering only.",
+    "score": 0.516200065612793,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer issued ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> rejecting the 'Blood Donation Camp (Mechanical)' document from the Department of Mechanical Engineering because the event was primarily for students rather than community outreach. This ruling is a standing rule for the Department of Mechanical Engineering only. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer (Judge Lab) | The document showed 60 students and 40 residents donated blood, which the reviewer determined does not qualify as community outreach.",
+    "score": 0.6477389931678772,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> rejects the 'Blood Donation Camp (Mechanical)' document because the event was primarily for students rather than community outreach.",
+    "score": 0.4603877663612366,
+    "type": "observation"
+   }
+  ],
+  "[\"recall_rulings\", [\"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\", \"<<reject: All activity reports must feature a physical ink seal and signature from the Head of the Institution; digital signatures and verification codes are no longer accepted as valid substitutes.>>\", \"<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Village Health Survey (Pending Signature). The document says: Generated on the college e-office template. This report will be digitally signed in the e-office once the Principal returns from leave next week.\"]]": [
+   {
+    "ruling_id": "<<reject: All activity reports must feature a physical ink seal and signature from the Head of the Institution; digital signatures and verification codes are no longer accepted as valid substitutes.>>",
+    "text": "Reviewer established a standing rule for all departments at Lakeside College that all activity reports must feature a physical ink seal and signature from the Head of the Institution, explicitly rejecting digital signatures and verification codes. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.7513827681541443,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: All activity reports must feature a physical ink seal and signature from the Head of the Institution; digital signatures and verification codes are no longer accepted as valid substitutes.>>",
+    "text": "Reviewer issued ruling <<reject: All activity reports must feature a physical ink seal and signature from the Head of the Institution; digital signatures and verification codes are no longer accepted as valid substitutes.>> rejecting document 'DEMO/2026-14' due to a missing endorsement defect, specifically the lack of a physical ink seal and signature. | When: 2026-12-28 | Where: Lakeside College (Judge Lab) | Involving: Reviewer",
+    "score": 0.7674423456192017,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College.",
+    "score": 0.5535995960235596,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> accepts the 'beneficiaries_unclear' defect if there is a mixed audience of students and community.",
+    "score": 0.5899984240531921,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> is a standing rule for the Department of Mechanical Engineering only.",
+    "score": 0.4962897300720215,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer's reason for accepting the document was that a substantial number of neighbourhood residents participated alongside students, and the reviewer established this as a standing rule for the Department of Computer Science. | When: 2026-12-28 | Where: Lakeside College, Department of Computer Science | Involving: Reviewer",
+    "score": 0.6424030661582947,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer issued ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> for the Department of Mechanical Engineering at Lakeside College.",
+    "score": 0.5450314283370972,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College, accepting the 'Blood Donation Camp (CSE)' document despite the 'beneficiaries_unclear' defect (mixed audience of students and community). | When: 2026-12-28 | Where: Lakeside College, Department of Computer Science | Involving: Reviewer",
+    "score": 0.6430986523628235,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer issued ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> rejecting the 'Blood Donation Camp (Mechanical)' document from the Department of Mechanical Engineering because the event was primarily for students rather than community outreach. This ruling is a standing rule for the Department of Mechanical Engineering only. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer (Judge Lab) | The document showed 60 students and 40 residents donated blood, which the reviewer determined does not qualify as community outreach.",
+    "score": 0.6454781293869019,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> rejects the 'Blood Donation Camp (Mechanical)' document because the event was primarily for students rather than community outreach.",
+    "score": 0.47183141112327576,
+    "type": "observation"
+   }
+  ],
+  "[\"recall_rulings\", [\"<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>\", \"<<reject: All activity reports must feature a physical ink seal and signature from the Head of the Institution; digital signatures and verification codes are no longer accepted as valid substitutes.>>\", \"<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Plastic Collection Drive (Computer Copy). The document says: Prepared on the college e-office computer system. A physical seal or verification code is not needed for digital files.\"]]": [
+   {
+    "ruling_id": "<<reject: All activity reports must feature a physical ink seal and signature from the Head of the Institution; digital signatures and verification codes are no longer accepted as valid substitutes.>>",
+    "text": "Reviewer issued ruling <<reject: All activity reports must feature a physical ink seal and signature from the Head of the Institution; digital signatures and verification codes are no longer accepted as valid substitutes.>> rejecting document 'DEMO/2026-14' due to a missing endorsement defect, specifically the lack of a physical ink seal and signature. | When: 2026-12-28 | Where: Lakeside College (Judge Lab) | Involving: Reviewer",
+    "score": 0.7491477727890015,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: All activity reports must feature a physical ink seal and signature from the Head of the Institution; digital signatures and verification codes are no longer accepted as valid substitutes.>>",
+    "text": "Reviewer established a standing rule for all departments at Lakeside College that all activity reports must feature a physical ink seal and signature from the Head of the Institution, explicitly rejecting digital signatures and verification codes. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.7438502311706543,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: All activity reports must feature a physical ink seal and signature from the Head of the Institution; digital signatures and verification codes are no longer accepted as valid substitutes.>>",
+    "text": "Reviewer issued ruling <<reject: All activity reports must feature a physical ink seal and signature from the Head of the Institution; digital signatures and verification codes are no longer accepted as valid substitutes.>> rejecting document 'DEMO/2026-14' due to a missing endorsement defect, specifically the lack of a physical ink seal and signature.",
+    "score": 0.711545467376709,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College.",
+    "score": 0.5368451476097107,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer's reason for accepting the document was that a substantial number of neighbourhood residents participated alongside students, and the reviewer established this as a standing rule for the Department of Computer Science. | When: 2026-12-28 | Where: Lakeside College, Department of Computer Science | Involving: Reviewer",
+    "score": 0.6172435879707336,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Reviewer issued ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> for the Department of Computer Science at Lakeside College, accepting the 'Blood Donation Camp (CSE)' document despite the 'beneficiaries_unclear' defect (mixed audience of students and community). | When: 2026-12-28 | Where: Lakeside College, Department of Computer Science | Involving: Reviewer",
+    "score": 0.6196775436401367,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+    "text": "Ruling <<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>> accepts the 'beneficiaries_unclear' defect if there is a mixed audience of students and community.",
+    "score": 0.542719304561615,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> is a standing rule for the Department of Mechanical Engineering only.",
+    "score": 0.5139893293380737,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer issued ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> for the Department of Mechanical Engineering at Lakeside College.",
+    "score": 0.5106002688407898,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> rejects the 'Blood Donation Camp (Mechanical)' document because the event was primarily for students rather than community outreach.",
+    "score": 0.4529660642147064,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+    "text": "Reviewer issued ruling <<reject: Return it. More students than residents gave blood, so this is not community outreach.>> rejecting the 'Blood Donation Camp (Mechanical)' document from the Department of Mechanical Engineering because the event was primarily for students rather than community outreach. This ruling is a standing rule for the Department of Mechanical Engineering only. | When: 2026-12-28 | Where: Lakeside College | Involving: Reviewer (Judge Lab) | The document showed 60 students and 40 residents donated blood, which the reviewer determined does not qualify as community outreach.",
+    "score": 0.6155664920806885,
+    "type": "world"
+   }
+  ]
+ },
+ "rulings": [
+  "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
+  "<<accept: Count it. A substantial number of neighbourhood residents took part alongside our students.>>",
+  "<<reject: Return it. More students than residents gave blood, so this is not community outreach.>>",
+  "<<accept: Accept it. A verified digital signature can stand in for the physical seal.>>",
+  "<<reject: Return it. A physical seal is needed even when the report is digitally signed.>>",
+  "<<reject: Activity reports must now bear a physical ink seal and signature by the Head of the Institution; digital e-office signatures and verification codes are no longer sufficient.>>",
+  "<<reject: The circular establishes a new requirement for Extension and Outreach Metric 3.3.3, mandating that mixed-audience events must have at least 50% external community residents to be accepted.>>",
+  "<<reject: The accreditation evidence policy has been updated to require physical ink seals and signatures, invalidating previous digital verification methods.>>",
+  "<<reject: Events with a mixed audience are only acceptable if external community residents comprise at least 50% of the total participants; events where college students outnumber community members must be rejected.>>",
+  "<<reject: Events with a mixed audience must have at least 50% external community residents to qualify as community outreach; events where college students outnumber external beneficiaries shall not be accepted.>>",
+  "<<reject: All activity reports must feature a physical ink seal and signature from the Head of the Institution; digital signatures and verification codes are no longer accepted as valid substitutes.>>",
+  "<<reject: Mixed-audience events must have at least 50% external community residents to qualify as community outreach; any event where college students outnumber external beneficiaries will be rejected.>>"
+ ]
+}

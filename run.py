@@ -2,6 +2,7 @@
 
   python run.py            check, then start on http://localhost:8000
   python run.py --phone    also let a phone on the same Wi-Fi open the phone check (and nothing else)
+  python run.py --rehearse with no internet: the Judge Lab on recorded Hindsight answers
   python run.py --check    check only
 
 It never prints a key: it only says whether each one is set.
@@ -80,6 +81,9 @@ if __name__ == "__main__":
     ready = check()
     if "--check" in sys.argv:
         sys.exit(0 if ready else 1)
+    if "--rehearse" in sys.argv:   # needs no keys
+        print("Offline rehearsal on http://localhost:8765  (Ctrl+C to stop)")
+        sys.exit(subprocess.call([sys.executable, str(APP / "rehearse.py")]))
     if not ready:
         sys.exit("Fix the items marked [!] above, then run this again.")
     args, env = [], dict(os.environ)

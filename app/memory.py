@@ -109,8 +109,12 @@ class _Announced:
                 r = fn(*a, **k)
                 e["got"] = _got(name, r)
                 return r
-            except Exception:
+            except Exception as err:
                 e["got"] = "failed"
+                said = {402: "The Hindsight credit has run out.", 401: "Hindsight refused the key.",
+                        429: "Hindsight is busy. Try again in a moment."}.get(getattr(err, "status", None))
+                if said:   # in place of the server's whole reply, which names the account
+                    raise MemoryUnavailable(said) from err
                 raise
             finally:
                 e["ms"] = round((time.time() - t) * 1000)
@@ -143,8 +147,9 @@ MISSION = ("You are the memory of an evidence reviewer for accreditation submiss
 
 
 @on_memory_thread
-def ensure_bank(bank: str, name: str) -> None:
-    """Create the bank with its missions, and the mental models Hindsight keeps rewriting as rulings arrive."""
+def ensure_bank(bank: str, name: str, models: bool = True) -> None:
+    """Create the bank with its missions, and the mental models Hindsight keeps rewriting as rulings arrive. A bank
+    made for one visitor does without the models."""
     if bank in _ready_banks:
         return
     try:
@@ -153,7 +158,7 @@ def ensure_bank(bank: str, name: str) -> None:
                              observations_mission=TEMPLATE["bank"]["observations_mission"])
     except Exception:  # noqa: BLE001  bank already exists, or the server creates it on first write
         pass
-    for mm in TEMPLATE["mental_models"]:
+    for mm in TEMPLATE["mental_models"] if models else []:
         try:
             client().create_mental_model(bank_id=bank, name=mm["name"], source_query=mm["source_query"],
                                          max_tokens=mm.get("max_tokens"), trigger=mm.get("trigger"), id=mm["id"])

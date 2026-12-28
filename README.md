@@ -48,6 +48,21 @@ goes back to a person, in every department. Hindsight drops what it had learned 
 
 <p align="center"><img src="docs/ripple.webp" alt="The chain behind a decision lights up; the ruling is withdrawn and every decision resting on it flips back to a person" width="92%"></p>
 
+### Try to break it yourself
+
+The **Judge Lab** hands the memory to a visitor, at a fictional college kept apart from the rest of the demo.
+
+- **Teach it** a ruling in your own words. The same case in different words is settled from it; look-alikes go to a person.
+- **Race** one document through a lookup table, blind recall and Hindsight, all using the same rulings.
+- **Fairness check:** find two departments treated differently for the same case, and settle which ruling stands.
+- **Rule-change day:** paste a circular and see which rulings survive it and which files to look at again.
+- **Two colleges:** ask both the same question, change one college's mind, and the other does not move.
+
+### Each department gets its list of fixes
+
+**Readiness**, on the review desk, shows how many files are accepted in each department, what is wrong with the rest and
+what to do about each one, with a PDF to send out. Tick fixes to see how the count would change. It counts files; it is not an accreditation score.
+
 ### The memory can be replayed
 
 Drag through the real record and watch rulings, decisions and Hindsight's own beliefs appear in the order they happened.
@@ -321,7 +336,8 @@ Press **Run the story** on the first page: three departments, starting from an e
 |---|---|
 | `python run.py --check` | Checks Python, the packages and the keys. It never prints a key |
 | `python run.py --phone` | Lets a phone on the same Wi-Fi open the phone check, and nothing else |
-| `python -m pytest tests -q` | 128 tests, no keys needed |
+| `python run.py --rehearse` | With no internet: the Judge Lab on recorded Hindsight answers, marked as recorded on screen |
+| `python -m pytest tests -q` | 172 tests, no keys needed |
 
 Without a Gemini key the shipped batches still work from saved verdicts. Without a Hindsight key, rulings are kept locally
 and nothing is settled from memory.
@@ -368,7 +384,7 @@ and the wording the simulated reviewer rules in.
 <br>
 
 ```
-python -m pytest tests -q              128 tests; Hindsight and the checker are replaced by stand-ins, no keys needed
+python -m pytest tests -q              172 tests; Hindsight and the checker are replaced by stand-ins, no keys needed
 python eval/replay.py                  the four-way replay above (about $5 of Hindsight credit)
 python eval/why_hindsight.py           the twenty cases above (about $1 of Hindsight credit)
 python eval/make_label_kit.py           a page for two people to check our answer sheets, and to compare them

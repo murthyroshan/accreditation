@@ -166,7 +166,7 @@ def reset() -> dict:
         store.x("DELETE FROM items WHERE run_id IN (SELECT id FROM runs WHERE institution=?)", (LAB,))
         for t in ("runs", "rulings", "fairness_resolutions", "fairness_checks", "circulars"):
             store.x(f"DELETE FROM {t} WHERE institution=?", (LAB,))
-        store.meta_set("round:" + LAB, "-" + time.strftime("%m%d%H%M%S"))
+        store.meta_set("round:" + LAB, f"-{time.time_ns():x}")   # never the same memory twice
     store.audit("reviewer", "lab_reset")
     return lab_state()
 

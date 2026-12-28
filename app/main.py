@@ -11,11 +11,13 @@ import time
 from pathlib import Path
 
 from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response
 
+import colleges
 import judge_lab
 import memory
 import phone
+import readiness
 import review
 import store
 
@@ -74,7 +76,7 @@ def state():
     present = {k: {x: y for x, y in v.items() if x not in ("period", "dir")} for k, v in review.BATCHES.items()
                if review.batch_dir(k).exists()}   # private batches appear only where their files are present
     import engine
-    return {"batches": present, "memory_configured": memory.configured(), "epoch": review.epoch(),
+    return {"rehearsal": getattr(app.state, "rehearsal", ""), "batches": present, "memory_configured": memory.configured(), "epoch": review.epoch(),
             "institutions": review.institutions(), "metrics": sorted(engine.load_packs()), "locked": bool(PASSWORD),
             "runs": runs, "defects": {k: {"label": v[0], "basis": v[1]} for k, v in review.DEFECTS.items()}}
 
@@ -459,6 +461,20 @@ def metric_sheet_csv(institution: str):
     return PlainTextResponse(buf.getvalue(), headers={"Content-Disposition": 'attachment; filename="metric_sheet.csv"'})
 
 
+@app.get("/api/readiness")
+def readiness_report(institution: str):
+    try:
+        return readiness.report(institution)
+    except ValueError as e:
+        raise HTTPException(404, str(e)) from e
+
+
+@app.get("/api/readiness.pdf")
+def readiness_pdf(institution: str):
+    return Response(readiness.pdf(readiness_report(institution)), media_type="application/pdf",
+                    headers={"Content-Disposition": 'attachment; filename="files_to_fix.pdf"'})
+
+
 @app.get("/api/crosschecks")
 def crosschecks():
     return review.cross_checks()
@@ -676,7 +692,8 @@ def lab_state():
 
 @app.get("/api/lab/examples")
 def lab_examples():
-    return {"race": judge_lab.RACE_PRESETS, "circulars": judge_lab.SAMPLE_CIRCULARS}
+    return {"race": judge_lab.RACE_PRESETS, "circulars": judge_lab.SAMPLE_CIRCULARS,
+            "colleges": {"question": colleges.QUESTION, "policy": colleges.POLICY}}
 
 
 @app.get("/api/lab/fairness")
@@ -734,3 +751,18 @@ def lab_circular_analyze(payload: dict = Body(...)):
 @app.post("/api/lab/circular/apply")
 def lab_circular_apply(payload: dict = Body(...)):
     return _lab(lambda: judge_lab.apply_circular(_id(payload, "circular_id"), _text(payload, "judge_name")))
+
+
+@app.post("/api/colleges/start")
+def colleges_start():
+    return colleges.start()
+
+
+@app.post("/api/colleges/teach")
+def colleges_teach(payload: dict = Body(...)):
+    return _lab(colleges.teach, *(_text(payload, k) for k in ("token", "college", "decision", "reason")))
+
+
+@app.post("/api/colleges/ask")
+def colleges_ask(payload: dict = Body(...)):
+    return _lab(colleges.ask, _text(payload, "token"), _text(payload, "question"))

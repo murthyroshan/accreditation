@@ -471,7 +471,20 @@ html,body{overflow-x:clip}
 #list.deal .item{animation:deal .5s calc(var(--i)*55ms) cubic-bezier(.2,1.1,.3,1) both}@keyframes deal{from{opacity:0;transform:translate(90px,-30px) rotate(5deg)}}#list.deal .hj{animation:hjin .6s calc(var(--i)*55ms + .35s) both}@keyframes hjin{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @media (max-width:1080px){#tele{left:0;grid-template-columns:1fr}#tele-tape{display:none}.wall,.reel{margin-inline:-16px;padding:36px 20px}.sheets{grid-template-columns:repeat(9,minmax(0,1fr))}.reelgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.wallhead{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ws b{opacity:1!important}}
-/* ---------- Judge Lab (4 priority flows) ---------- */
+/* ---------- saved results by set ---------- */
+#ov-sets{margin-top:12px}#ov-sets summary{cursor:pointer;font-weight:600}#ov-sets label{display:block;margin:12px 0}#ov-set{max-width:100%}.ov-scroll{overflow-x:auto}
+#ov-table{width:100%;border-collapse:collapse;text-align:left}#ov-table th,#ov-table td{padding:8px 10px;border-bottom:1px solid var(--line)}#ov-table th{font-size:12px;color:var(--mute)}#ov-table .hs{background:#f5f2ff;font-weight:600}
+/* ---------- readiness ---------- */
+.deskswitch{flex-wrap:wrap;max-width:calc(100% - 32px)}
+.rd-big{font:600 28px/1 var(--serif);margin-right:4px}
+.rd-cell{display:grid;grid-template-columns:minmax(0,2fr) minmax(60px,3fr) minmax(90px,auto);gap:18px;align-items:center;width:100%;text-align:left;padding:13px 18px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-weight:400}
+.rd-cell.on{border-color:var(--mem);background:#f5f2ff}.rd-cell small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.rd-bar{height:10px;border-radius:6px;background:#f0d3c9;overflow:hidden}.rd-bar{display:flex}.rd-bar i{display:block;height:100%;background:var(--ok)}.rd-bar i.plus{width:0;background:#8cc9a8}
+.rd-if{margin-top:8px;color:var(--mute)}.rd-if b{color:var(--ink)}.rd-tick{float:right;font-size:12.5px;color:var(--mute);cursor:pointer;margin-left:10px}
+.rd-fix{border-top:1px solid var(--line);padding:11px 0;margin-top:11px;line-height:1.5}
+.btnlink{display:inline-block;padding:6px 11px;border:1px solid var(--line2);border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:12.5px;background:var(--card)}
+.lab-old{margin:10px 0;padding:12px 14px;border-left:4px solid var(--line2);background:#f5f3ee;border-radius:0 8px 8px 0;color:var(--mute)}
+/* ---------- Judge Lab ---------- */
 .lab-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:22px 26px;margin-bottom:16px;border-radius:16px;background:var(--rail);color:#e8e3d6;background-image:radial-gradient(640px 260px at 95% 0,rgba(75,63,196,.48),transparent 70%),radial-gradient(500px 260px at 0 100%,rgba(194,63,40,.30),transparent 70%)}
 .lab-hero h2{font:500 30px/1.1 var(--serif);margin:6px 0 6px;color:#fff}
 .lab-hero p{margin:0;color:#b8bfd0;max-width:650px;font-size:13.5px}
@@ -614,14 +627,18 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
   </div>
   <div class="stats" id="ov-stats"></div>
   <div class="box hide" id="ov-replay"><b>Measured: the same documents, four ways</b>
-    <p class="muted" style="margin:4px 0 8px" id="ov-replay-note"></p><img src="/api/replay.svg" alt="Documents sent to the reviewer so far, four ways" style="width:100%;max-width:900px;display:block"></div>
+    <p class="muted" style="margin:4px 0 8px" id="ov-replay-note"></p><img src="/api/replay.svg" alt="Documents sent to the reviewer so far, four ways" style="width:100%;max-width:900px;display:block">
+    <details id="ov-sets"><summary>Compare the results for each set of files</summary>
+      <label>Files <select id="ov-set"></select></label>
+      <div class="ov-scroll"><table id="ov-table" aria-live="polite"></table></div>
+      <p class="muted" style="margin:8px 0 0">Wrong: the decision differs from the answer sheet, or a person should have seen the file. Saved results; choosing a set runs nothing.</p></details></div>
   <div class="hide"><div class="ov"><div class="box"><b>Review load, run by run</b><p class="muted" style="margin:4px 0 8px">Amber went to the reviewer. Violet was settled from memory.</p><div id="ov-curve"></div></div>
     <div class="box"><b>Latest decisions made from memory</b><div id="ov-recent"></div></div></div>
   <div class="box"><div class="row"><b>The rulebook, as Hindsight has written it</b><span class="muted" id="ov-rb-meta"></span></div><div id="ov-rb"></div></div></div>
 </section>
 
 <section id="tab-review" class="hide">
-  <div class="deskswitch"><button class="on" data-view="batch">Check a batch</button><button data-view="upload">Upload documents</button><button data-view="pre">Phone check</button></div>
+  <div class="deskswitch"><button class="on" data-view="batch">Check a batch</button><button data-view="upload">Upload documents</button><button data-view="pre">Phone check</button><button data-view="ready">Readiness</button></div>
   <div id="desk-batch">
   <div class="stats">
     <div class="stat"><b id="s-doc">0</b><span>Documents checked</span></div>
@@ -647,6 +664,12 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
     <div id="up-drop" class="drop">Drop files, a folder or a ZIP here, or <label class="link">choose files<input type="file" id="up-files" accept=".pdf,.jpg,.jpeg,.png,.zip" multiple hidden></label> or <label class="link">a folder<input type="file" id="up-folder" webkitdirectory hidden></label>
       <div class="muted" id="up-list" style="margin-top:6px">Up to 80 documents, 8 MB each.</div></div>
     <div class="row"><button class="primary" id="up-run" disabled>Check these documents</button><span class="muted" id="up-note"></span><span class="err" id="up-err"></span></div></div>
+  </div>
+  <div id="desk-ready" class="wide hide" style="padding-top:0">
+    <div class="box"><div class="row" style="margin:0"><label>College <select id="rd-inst"></select></label><span class="spacer"></span><a class="btnlink" id="rd-pdf">Download the fix list (PDF)</a></div>
+      <div id="rd-total" style="margin-top:14px"></div><p class="muted" style="margin:6px 0 0">Files accepted in the latest check of each batch. This is not an accreditation score.</p></div>
+    <div id="rd-cells"></div>
+    <div id="rd-fixes" aria-live="polite"></div>
   </div>
   <div id="desk-pre" class="wide hide" style="padding-top:0">
   <div class="phonegrid">
@@ -740,6 +763,7 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
     <button data-lab="race">2. Three-way race</button>
     <button data-lab="fairness">3. Fairness check</button>
     <button data-lab="circular">4. Rule-change day</button>
+    <button data-lab="pair">5. Two colleges</button>
   </div>
   <div id="lab-err" class="banner hide" role="alert" style="margin:0 0 14px"></div>
 
@@ -815,6 +839,16 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
     </div>
     <div id="circ-out" aria-live="polite"></div>
   </div>
+
+  <div id="lab-p-pair" class="hide">
+    <div class="lab-card" style="margin-bottom:14px">
+      <h3>One question, two colleges</h3>
+      <p class="muted" style="margin:0 0 10px">Each college has its own memory. Ask both, change one college's mind, then ask again: the other must not move.</p>
+      <div class="lab-field"><label for="cp-q">Question</label><input id="cp-q" maxlength="400"></div>
+      <div class="row"><button class="primary" id="cp-ask">Ask both colleges</button><button class="mini" id="cp-new">Start again</button></div>
+    </div>
+    <div id="cp-out" class="lab-grid2" aria-live="polite"></div>
+  </div>
 </section>
 
 
@@ -838,6 +872,7 @@ const api = async (u, body) => { const r = await fetch(u, body ? {method:"POST",
 async function boot(){
   S = await api("/api/state");
   $("#batch").innerHTML = Object.entries(S.batches).map(([k,v]) => `<option value="${k}">${v.kind === "real" ? "Real" : k.replace("batch","Batch ")}: ${esc(v.department)}, ${esc(v.institution.split(" (")[0])}</option>`).join("");
+  if (S.rehearsal){ $("#warn").textContent = `Offline rehearsal. Hindsight's answers in the Judge Lab were recorded on ${S.rehearsal} and are played back. Nothing here is live.`; $("#warn").classList.remove("hide"); document.querySelector('nav [data-tab="lab"]').click(); return; }
   if (!S.memory_configured){ $("#warn").textContent = "Hindsight is not configured (app/.env). Rulings are saved locally but nothing can be recalled, so nothing will be settled from memory."; $("#warn").classList.remove("hide"); }
   if (S.locked && !key()) $("#keybar").classList.remove("hide");
   $("#keyok").onclick = () => { sessionStorage.setItem("demoKey", $("#keyin").value); $("#keybar").classList.add("hide"); $("#warn").classList.add("hide"); };
@@ -1021,6 +1056,13 @@ async function rulebook(){
   try { const r = await api("/api/rulebook?institution=" + encodeURIComponent(inst)); $("#rb").innerHTML = rbHtml(r, false);
   } catch(e){ $("#rb").innerHTML = `<span class="err">${esc(e.message)}</span>`; } }
 // ---- front page
+function replaySets(m){ const s = $("#ov-set"), was = s.value, sets = [...new Set(m.hindsight.steps.map(x => x.stream))];
+  s.replaceChildren(new Option("All files", ""), ...sets.map(x => new Option(x, x))); if (sets.includes(was)) s.value = was;
+  s.onchange = () => { $("#ov-table").innerHTML = "<tr><th>Method</th><th>Files</th><th>Read by a person</th><th>Settled by memory</th><th>Wrong</th></tr>" +
+    [["off", "No memory"], ["naive", "Lookup table, no checks"], ["table", "Lookup table, our checks"], ["hindsight", "Hindsight, our checks"]].filter(([k]) => m[k]).map(([k, name]) => {
+      const n = f => m[k].steps.filter(x => !s.value || x.stream === s.value).reduce((t, x) => t + x[f], 0);
+      return `<tr${k === "hindsight" ? ' class="hs"' : ""}><td>${name}</td><td>${n("documents")}</td><td>${n("reviewer")}</td><td>${n("settled")}</td><td>${n("settled") ? n("wrong") + " of " + n("settled") : "none settled"}</td></tr>`; }).join(""); };
+  s.onchange(); }
 async function replayBox(){
   try { const r = await api("/api/replay"); if (!r.available) return; const m = r.modes, h = m.hindsight, off = m.off, t = m.table;
     if (!h || !off) return;
@@ -1028,7 +1070,7 @@ async function replayBox(){
     $("#ov-replay-note").innerHTML = `${h.documents} documents in order from an empty memory (<code>eval/replay.py</code>). With Hindsight the reviewer read <b>${h.reviewer}</b> instead of <b>${off.reviewer}</b>; ${h.settled_from_memory} were settled automatically, ${h.wrong} of them wrong. ` +
       (t ? `A lookup table behind the same checks settled ${t.settled_from_memory}, ${t.wrong} wrong; without the checks a table is wrong on ${m.naive ? m.naive.wrong + " of " + m.naive.settled_from_memory : "many"}. ` : "") +
       `At an assumed 5 minutes a document, that is about ${Math.round(saved * 5 / 60 * 10) / 10} reviewer-hours saved on this set (an estimate, not measured).`;
-    $("#ov-replay").classList.remove("hide"); } catch(e) {} }
+    replaySets(m); $("#ov-replay").classList.remove("hide"); } catch(e) {} }
 async function overview(){ replayBox();
   const o = await api("/api/overview"), last = o.pairs[o.pairs.length - 1];
   const card = (n, l, c) => `<div class="stat ${c || ""}"><b>${n}</b><span>${l}</span></div>`;
@@ -1063,11 +1105,28 @@ $("#learn").onclick = async () => { const b = $("#learn"); b.disabled = true; b.
 let deskView = "batch";
 function desk(v){ deskView = v;
   document.querySelectorAll(".deskswitch button").forEach(b => b.classList.toggle("on", b.dataset.view === v));
-  ["batch", "upload", "pre"].forEach(k => $("#desk-" + k).classList.toggle("hide", k !== v));
+  ["batch", "upload", "pre", "ready"].forEach(k => $("#desk-" + k).classList.toggle("hide", k !== v));
   if (v === "upload") upSetup();
+  if (v === "ready") readySetup();
   $("#deskbar").classList.toggle("hide", v !== "batch");
   phoneView(v === "pre"); if (v === "batch") requestAnimationFrame(fitDesk); window.scrollTo(0, 0); }
 document.querySelectorAll(".deskswitch button").forEach(b => b.onclick = () => desk(b.dataset.view));
+let rdData = null, rdIf = new Set();
+async function readySetup(){ const s = $("#rd-inst");
+  try { const st = await api("/api/state"), was = s.value || (st.batches.batch1 || {}).institution || st.institutions[0];
+    s.innerHTML = st.institutions.map(i => `<option>${esc(i)}</option>`).join(""); s.value = was; await readyLoad(); } catch(e) { alertMsg(e.message); } }
+async function readyLoad(){ const q = "?institution=" + encodeURIComponent($("#rd-inst").value), r = rdData = await api("/api/readiness" + q), t = r.total; rdIf = new Set();
+  $("#rd-fixes").innerHTML = ""; $("#rd-pdf").href = "/api/readiness.pdf" + q; $("#rd-pdf").classList.toggle("hide", !t.files);
+  $("#rd-total").innerHTML = t.files ? `<b class="rd-big">${t.accepted} of ${t.files}</b> files accepted · ${t.returned} returned · ${t.waiting} waiting for the reviewer<div id="rd-if" class="rd-if" aria-live="polite">Tick files below to see the count if they were fixed and accepted.</div>` : "Nothing has been checked for this college yet.";
+  $("#rd-cells").innerHTML = r.cells.map((c, k) => `<button class="rd-cell" onclick="readyPick(${k})"><span><b>${esc(c.department)}</b><small>${esc(c.metric)}</small></span><span class="rd-bar"><i style="width:${c.percent}%"></i><i class="plus" id="rd-plus-${k}"></i></span><span><b>${c.accepted} of ${c.files}</b><small>${c.fixes.length ? c.fixes.length + " to fix" : "all accepted"}</small></span></button>`).join("");
+  if (r.cells.length) readyPick(0); }
+function readyPick(k){ const c = rdData.cells[k];
+  document.querySelectorAll(".rd-cell").forEach((b, i) => { b.classList.toggle("on", i === k); b.setAttribute("aria-pressed", i === k); });
+  $("#rd-fixes").innerHTML = `<div class="box"><b>${esc(c.department)}: ${c.fixes.length ? "what to fix" : "nothing to fix"}</b>${c.fixes.map((f, i) => `<div class="rd-fix"><label class="rd-tick"><input type="checkbox" ${rdIf.has(k + "-" + i) ? "checked" : ""} onchange="readyIf(this,${k},${i})"> If fixed</label><a target="_blank" rel="noopener" href="/file/${encodeURIComponent(f.batch)}/${encodeURIComponent(f.file)}">${esc(f.title)}</a> <span class="lab-badge ${f.status === "Returned" ? "reject" : "review"}">${f.status}</span>${f.ruling ? ` <small>${esc(f.ruling)}</small>` : ""}<div>${esc(f.why)}</div><div><b>To do:</b> ${esc(f.todo)}</div></div>`).join("")}</div>`; }
+function readyIf(box, k, i){ rdIf[box.checked ? "add" : "delete"](k + "-" + i); const t = rdData.total, n = rdIf.size;   // only on this page: no decision is changed
+  rdData.cells.forEach((c, j) => { $("#rd-plus-" + j).style.width = 100 * [...rdIf].filter(x => x.startsWith(j + "-")).length / c.files + "%"; });
+  $("#rd-if").innerHTML = n ? `If ${n === 1 ? "this file is" : "these " + n + " files are"} fixed and accepted: <b>${t.accepted + n} of ${t.files}</b>. No decision has changed.` : "Tick files below to see the count if they were fixed and accepted."; }
+$("#rd-inst").onchange = () => readyLoad().catch(e => alertMsg(e.message));
 function go(where){
   const page = {precheck: "review", upload: "review", queries: "accreditor"}[where] || where;
   const b = document.querySelector(`nav button[data-tab="${page}"]`); if (b) b.click();
@@ -1599,11 +1658,11 @@ async function labSetup(){
     $("#rc-defect").innerHTML = lab.defects.map(d => `<option value="${esc(d.key)}">${esc(d.label)}</option>`).join("");
     $("#race-presets").innerHTML = labEx.race.map((p, k) => `<button class="mini" onclick="raceFill(${k})">${esc(p.label)}</button>`).join("");
     $("#circ-samples").innerHTML = labEx.circulars.map((s, k) => `<button class="mini" onclick="circFill(${k})">Fictional example: ${esc(s.title)}</button>`).join("");
-    raceFill(0);
+    raceFill(0); $("#cp-q").value = labEx.colleges.question;
   } catch(e) { labErr(e.message); } }
 async function labLoad(state){
   lab = state || await api("/api/lab/state");
-  const mb = $("#lab-mode-badge"); mb.textContent = lab.memory_configured ? "Hindsight connected" : "Hindsight not connected"; mb.className = "lab-badge " + (lab.memory_configured ? "accept" : "reject");
+  const mb = $("#lab-mode-badge"); mb.textContent = S.rehearsal ? "Recorded Hindsight answers" : lab.memory_configured ? "Hindsight connected" : "Hindsight not connected"; mb.className = "lab-badge " + (S.rehearsal ? "review" : lab.memory_configured ? "accept" : "reject");
   const live = new Set(lab.rulings.filter(r => r.active).map(r => r.id));
   const teach = lab.docs.filter(d => d.role === "teaching" || d.role === "fairness"), later = lab.docs.filter(d => d.role === "matching" || d.role === "lookalike");
   if (!teach.some(d => d.id === labTeach)) labTeach = teach[0].id;
@@ -1638,7 +1697,7 @@ $("#le-run-all").onclick = e => labDo(e.target, "Hindsight is comparing", async 
   if (!todo.length) throw new Error("All of these are decided. Undo a ruling to try again.");
   try { for (const d of todo) $("#le-results").insertAdjacentHTML("beforeend", labResult(await api("/api/lab/evaluate", {item_id: d.id}))); } finally { await labLoad(); } });
 const labUndo = (b, id) => labDo(b, "Forgetting", async () => { const r = await api("/api/lab/undo_ruling", {ruling_id: id});
-  $("#le-results").innerHTML = `<div class="lab-refuse"><b>${esc(id)} undone.</b> ${r.memory_error ? "Hindsight could not forget it: " + esc(r.memory_error) : `Hindsight dropped ${r.facts_invalidated} fact${r.facts_invalidated === 1 ? "" : "s"}.`} ${r.reopened.length ? "Back with a person: " + r.reopened.map(x => esc(x.title)).join(", ") + "." : "No other document rested on it."}</div>`;
+  $("#le-results").innerHTML = `<div class="lab-refuse"><b>${esc(id)} undone.</b> ${r.memory_error ? "Hindsight could not forget it: " + esc(r.memory_error) : `${r.facts_invalidated ? `Hindsight dropped ${r.facts_invalidated} fact${r.facts_invalidated === 1 ? "" : "s"}.` : "Hindsight no longer uses it."}`} ${r.reopened.length ? "Back with a person: " + r.reopened.map(x => esc(x.title)).join(", ") + "." : "No other document rested on it."}</div>`;
   await labLoad(); });
 const labSamples = (b, files, done) => labDo(b, "Teaching", async () => { const r = await api("/api/lab/samples", {files}); await labLoad(); await done(r.made.length ? "Taught " + r.made.join(" and ") + "." : "The sample rulings are already in memory."); });
 // the race
@@ -1666,6 +1725,20 @@ $("#fn-check").onclick = e => labDo(e.target, "Hindsight is comparing", async ()
   fairSay(f.conflicts.length ? `${f.conflicts.length} pair${f.conflicts.length === 1 ? "" : "s"} of departments treated differently for the same case.` : f.different.length ? "Opposite rulings exist, but the cases really differ." : "No opposite rulings on the same problem."); });
 const fairFix = (b, x, y, action, k) => labDo(b, "Saving", async () => { const r = await api("/api/lab/fairness/resolve", {ruling_a: x, ruling_b: y, action, reason: $("#fn-why-" + k).value, judge_name: $("#lt-judge").value});
   fairSay(r.ruling ? `${r.ruling} now covers every department.${r.changed.length ? " Decision changed: " + r.changed.join(", ") + "." : ""}${r.memory_errors.length ? " Hindsight is behind: " + r.memory_errors.join("; ") : ""}` : "Both rulings stay, with your reason on record."); await labLoad(); await fairShow(); });
+// two colleges
+let pair = null, pairSaid = {};
+const pairNow = c => c.rulings[c.rulings.length - 1];
+async function pairStart(){ pair = await api("/api/colleges/start", {}); pairSaid = {}; pairShow(); }
+function pairShow(){ $("#cp-out").innerHTML = pair.colleges.map(c => { const r = pairNow(c), a = pairSaid[c.college], o = r.decision === "accept" ? "reject" : "accept";
+  return `<div class="lab-card"><h3>${esc(c.name)}</h3><div class="lab-ruling-row"><b>${esc(r.id)}</b> ${labBadge(r.decision)}<div class="lab-quote">“${esc(r.reason)}”</div>${c.rulings.length > 1 ? `<div class="muted">Replaced ${c.rulings.slice(0, -1).map(x => esc(x.id)).join(", ")}</div>` : ""}</div>
+    ${a ? (a.answered ? `<div class="${a.stale ? "lab-old" : "lab-ok"}"><b>${a.stale ? "Before the change" : "From memory"}</b><div>${esc(a.answer)}</div><div class="lab-prov"><span>${esc(a.ruling.id)}</span></div></div>` : `<div class="lab-refuse">${esc(a.why)}</div>`) : ""}
+    <div class="lab-field"><label for="cp-why-${c.college}">Change its mind</label><textarea id="cp-why-${c.college}" maxlength="400">${esc(labEx.colleges.policy[o])}</textarea></div>
+    <button class="${o === "accept" ? "ok" : "no"}" onclick="pairTeach(this,'${c.college}','${o}')">${o === "accept" ? "Accept from now on" : "Return from now on"}</button></div>`; }).join(""); }
+$("#cp-new").onclick = e => labDo(e.target, "Starting", pairStart);
+$("#cp-ask").onclick = e => labDo(e.target, "Asking both memories", async () => { if (!pair) await pairStart();
+  const r = await api("/api/colleges/ask", {token: pair.token, question: $("#cp-q").value}); pairSaid = Object.fromEntries(r.answers.map(a => [a.college, a])); pairShow(); });
+const pairTeach = (b, college, decision) => labDo(b, "Saving", async () => { pair.colleges = (await api("/api/colleges/teach", {token: pair.token, college, decision, reason: $("#cp-why-" + college).value})).colleges;
+  if (pairSaid[college]) pairSaid[college].stale = true; pairShow(); });
 // rule-change day
 function circFill(k){ $("#circ-text").value = labEx.circulars[k].text; $("#circ-out").innerHTML = ""; }
 $("#circ-text").oninput = () => { $("#circ-out").innerHTML = ""; };   // what is applied is always what was read

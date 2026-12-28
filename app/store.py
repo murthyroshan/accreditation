@@ -51,6 +51,9 @@ CREATE TABLE IF NOT EXISTS fairness_checks (  -- was a pair of opposite rulings 
 CREATE TABLE IF NOT EXISTS fairness_resolutions (
   id INTEGER PRIMARY KEY AUTOINCREMENT, institution TEXT, ruling_a TEXT, ruling_b TEXT, action TEXT, reason TEXT,
   new_ruling TEXT, judge_name TEXT, created REAL);
+CREATE TABLE IF NOT EXISTS college_rulings (  -- the two fictional colleges each visitor of the Judge Lab gets for a day
+  session TEXT, college TEXT, revision INTEGER, decision TEXT, reason TEXT, in_memory INTEGER, created REAL,
+  PRIMARY KEY(session, college, revision));
 CREATE TABLE IF NOT EXISTS circulars (        -- a reading of a circular; applied_at is empty until a person applies it
   id INTEGER PRIMARY KEY AUTOINCREMENT, institution TEXT, ref TEXT, text TEXT, analysis TEXT, new_ruling TEXT,
   created REAL, applied_at REAL);
