@@ -237,3 +237,49 @@ def test_reading_is_open_but_every_change_needs_the_key(bank, monkeypatch):
                  "circular/analyze", "circular/apply"):
         assert c.post("/api/lab/" + path, json={}).status_code == 401
     assert c.post("/api/lab/teach", json={}, headers={"x-demo-key": "k"}).status_code == 400
+
+
+# ---- one letter ----
+def test_one_letter_stops_the_same_files_and_forgetting_it_lets_them_pass(bank, monkeypatch):
+    def no_call(*a, **k):
+        raise AssertionError("a shipped file asked Gemini")
+    monkeypatch.setattr(review.engine, "client", no_call)
+    monkeypatch.setattr(review.engine, "CACHE_DIR", review.engine.HERE / "no-such-folder")
+    monkeypatch.setattr(memory, "letter_covers", lambda b, letters, title, text: bank.calls.append("letter") or {
+        "verdict": "still_counts" if "spectacles" in text else "excluded", "ruling_id": letters[0]["id"], "why": "w"})
+    web = TestClient(main.app)
+
+    def check():
+        return [web.post("/api/lab/letter/check", json={"file": f}).json() for f in lab.LETTER_FILES]
+    before = check()
+    assert all(r["checker_passed"] and r["passed"] and not r["compared"] for r in before) and bank.calls == []
+    shared = len(review.shared_rulebook())
+    made = web.post("/api/lab/letter/teach", json={"text": lab.SAMPLE_LETTER}).json()
+    assert made["retained_in_memory"] and made["ruling"] in bank.held
+    assert web.post("/api/lab/letter/teach", json={"text": "Another."}).status_code == 400
+    after = check()
+    assert [r["passed"] for r in after] == [False, False, True] and after[0]["letter"] == made["ruling"]
+    assert all(r["checker_passed"] for r in after)          # the checker did not change its mind; memory did
+    lab.undo_ruling(made["ruling"])
+    assert all(r["passed"] and not r["compared"] for r in check()) and lab.letter_state()["letter"] is None
+    assert len(review.shared_rulebook()) == shared
+
+
+def test_the_practice_letter_never_reaches_another_college(bank):
+    lab.letter_teach(lab.SAMPLE_LETTER)
+    assert review.shared_rulebook() == [] and review.borrow_shared("Real College")["added"] == []
+
+
+def test_the_letter_page_says_so_when_memory_is_out_of_reach(bank, monkeypatch):
+    lab.letter_teach(lab.SAMPLE_LETTER)
+    monkeypatch.setattr(memory, "configured", lambda: False)
+    with pytest.raises(ValueError, match="not connected"):
+        lab.letter_check(lab.LETTER_FILES[0])
+    with pytest.raises(ValueError):
+        lab.letter_check("../app/.env")
+
+
+def test_the_sample_letter_is_a_sentence_an_accreditor_published():
+    assert lab.SAMPLE_LETTER.rstrip(".") in [f["finding"] if "finding" in f else " ".join(map(str, f.values()))
+                                            for f in review.findings()] or any(
+        lab.SAMPLE_LETTER.rstrip(".") in str(v) for f in review.findings() for v in f.values())

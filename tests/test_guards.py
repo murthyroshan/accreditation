@@ -1221,11 +1221,85 @@ def test_a_second_opinion_blocks_only_on_a_different_problem(monkeypatch, defect
     assert set(memory.PROBLEM_WORDS) <= {review.defect_label(c) for c in review.DEFECTS}
 
 
-def test_a_photo_is_settled_as_undated_only_when_it_shows_a_community_activity():
+def test_an_undated_photo_always_goes_to_a_person_with_the_ruling_named():
     rid = rule(defect="photo_no_date")
-    out = review.consult({**doc("photo_no_date"), "unclear_photo": True}, INST)
-    assert out["route"] == "review" and rid in out["note"]
-    assert review.consult({**doc("photo_no_date"), "unclear_photo": False}, INST)["route"] == "memory"
+    for unclear in (True, False):
+        out = review.consult({**doc("photo_no_date"), "unclear_photo": unclear}, INST)
+        assert out["route"] == "review" and out["cited_ruling"] == rid and rid in out["note"]
+    assert out["would_return"] == rid
+    assert review.consult(doc("photo_no_date"), INST, backend="table")["route"] == "review"
+
+
+# ---- a file passes unseen only if it shows who outside the college benefited ----
+def _pass(monkeypatch, said, metric=review.METRIC_KEY, kind="report", page="Eye camp. 60 residents of Uppal were seen."):
+    import pymupdf
+    d = pymupdf.open()
+    d.new_page().insert_text((40, 60), page)
+    asked = []
+    verdict = {"document_type": kind, "activity_title": "Eye camp", "activity_date": "2023-08-04",
+               "seal_or_signature_present": True, "matches_metric": True, "beneficiaries": "community",
+               "verdict": "supports", "confidence": "high", "reason": "ok", "citation_page": 1, "citation_quote": "Eye camp",
+               "activity_status": "conducted", "endorsement_explanation": ""}
+    monkeypatch.setattr(review.engine, "gemini_check", lambda *a, **k: dict(verdict))
+
+    def audience(*a):
+        asked.append(1)
+        if isinstance(said, Exception):
+            raise said
+        return said
+    monkeypatch.setattr(review.engine, "audience_check", audience)
+    item, out = review.read_document("a.pdf", d.tobytes(), ".pdf", metric, review.engine.load_packs()[metric],
+                                     review.WIDE, {})
+    return item, out, asked
+
+
+def test_passing_needs_words_on_the_page_about_who_benefited(monkeypatch):
+    good = {"who_benefited": "people_outside_college", "quote": "60 residents of Uppal", "page": 1}
+    assert _pass(monkeypatch, good)[1]["route"] == "clean"
+    for said in ({**good, "quote": "90 villagers of Medak were treated"}, {**good, "quote": ""},
+                 {**good, "who_benefited": "college_campus"}, {**good, "who_benefited": "own_students_or_staff"},
+                 {**good, "who_benefited": "not_stated"}, {}, RuntimeError("model down"), KeyError("GEMINI_API_KEY")):
+        item, out, _ = _pass(monkeypatch, said)
+        assert out["route"] == "review" and item["defect_class"] == "beneficiaries_unclear", said
+
+
+def test_one_photo_or_certificate_does_not_prove_a_skills_programme(monkeypatch):
+    skills = "NAAC AQAR 5.1.3"
+    item, out, asked = _pass(monkeypatch, {}, metric=skills)
+    assert out["route"] == "clean" and not asked                  # who benefited is not the question there
+    item, out, _ = _pass(monkeypatch, {}, metric=skills, kind="certificate")
+    assert out["route"] == "review" and "alone" in item["reason"]
+
+
+def test_the_recount_adds_up_and_is_shown(web):
+    import json as _json
+    _, client = web
+    root = review.DATA.parent / "eval"
+    r = _json.loads((root / "recount.json").read_text("utf-8"))
+    saved = _json.loads((root / "replay_results.json").read_text("utf-8"))["hindsight"]["totals"]
+    b, a = r["all"]["before"], r["all"]["after"]
+    assert (b["with_memory"], b["settled"], b["wrong"]) == (saved["reviewer"], saved["settled_from_memory"], saved["wrong"])
+    assert a["with_memory"] - b["with_memory"] == (b["settled"] - a["settled"]) + (b["passed_unseen"] - a["passed_unseen"])
+    assert client().get("/api/replay").json()["recount"] == a
+
+
+def test_the_shipped_passing_files_still_pass_without_a_key(monkeypatch):
+    def no_call(*a, **k):
+        raise AssertionError("a shipped file asked Gemini")
+    monkeypatch.setattr(review.engine, "client", no_call)
+    m = review.engine.load_packs()[review.METRIC_KEY]
+    monkeypatch.setattr(review.engine, "CACHE_DIR", review.engine.HERE / "no-such-folder")
+    files = sorted((review.DATA / "batch1").glob("a0[1-4]*.pdf"))
+    assert [o["route"] for _, o in review.read_all(files, review.METRIC_KEY, m, review.PERIOD)] == ["clean"] * 4
+
+
+def test_the_menu_is_short_and_every_tour_stop_exists():
+    import re as _re
+    page = (review.engine.HERE / "index.html").read_text("utf-8")
+    assert _re.findall(r'<button data-tab="(\w+)"', page) == ["overview", "lab", "review", "accreditor", "memory"]
+    tour = page[page.index("const TOUR = ["):page.index("let tourAt")]
+    ids = set(_re.findall(r'el: "[#.]([\w-]+)', tour))
+    assert ids and all(f'id="{i}"' in page for i in ids)
 
 
 def test_hindsight_calls_are_announced_while_they_run(monkeypatch):
@@ -1317,3 +1391,115 @@ def test_the_saved_demo_fills_an_untouched_database_and_never_a_used_one(tmp_pat
     assert store.load_seed() is True
     assert review.trace(ruling_id=rid)["resting"][0]["title"] == "One" and review.epoch() == "test"
     assert store.load_seed() is False
+
+
+# ---- a file with nothing wrong in it is compared with what the accreditor wrote before ----
+LETTER = "Imparting awareness on generic themes should not be considered."
+
+
+def letter(cls="not_valid_evidence", text=LETTER, institution=INST):
+    return review.apply_query(institution, text, cls, "reject", review.METRIC_KEY, text, [])["ruling"]
+
+
+def passing(monkeypatch, verdict="excluded", fails=False):
+    asked = []
+
+    def covers(bank, letters, title, text):
+        asked.append([x["id"] for x in letters])
+        if fails:
+            raise RuntimeError("no credit left")
+        return {"verdict": verdict, "ruling_id": letters[0]["id"], "why": "Only talks were given."}
+    monkeypatch.setattr(memory, "letter_covers", covers)
+    item = {"title": "Rally", "text": "Volunteers walked with placards. " * 5, "reason": "ok", "defect_class": None}
+    return item, {"route": "clean", "decision": "accept", "decision_reason": "Supports the claim.", "note": ""}, asked
+
+
+def test_a_perfect_file_the_accreditor_excludes_goes_to_a_person_and_is_never_returned(monkeypatch):
+    rid = letter()
+    for verdict in ("excluded", "cannot_tell"):
+        item, out, _ = passing(monkeypatch, verdict)
+        got = review.against_letters(item, out, INST)
+        assert got["route"] == "review" and "decision" not in got and got["cited_ruling"] == rid
+        assert LETTER in got["note"] and item["defect_class"] == "not_valid_evidence"
+    item, out, _ = passing(monkeypatch, "still_counts")
+    got = review.against_letters(item, out, INST)
+    assert got["route"] == "clean" and got["decision"] == "accept" and rid in got["note"] and item["defect_class"] is None
+
+
+def test_no_call_is_paid_for_without_a_letter_that_could_matter(monkeypatch):
+    letter("missing_endorsement", "Documents must be signed.")   # every file is checked for this already
+    letter(institution=OTHER)
+    item, out, asked = passing(monkeypatch)
+    assert review.against_letters(item, dict(out), INST) == out and not asked
+    monkeypatch.setattr(review, "BACKEND", "table")
+    letter()
+    assert review.against_letters(item, dict(out), INST) == out and not asked
+
+
+def test_a_file_not_compared_is_not_called_clear(monkeypatch, fresh):
+    letter()
+    item, out, _ = passing(monkeypatch, fails=True)
+    got = review.against_letters(item, dict(out), INST)
+    assert got["route"] == "review" and got["memory_down"] and "could not be reached" in got["note"]
+    fresh["recall_fails"] = True
+    assert review.against_letters(item, dict(out), INST)["route"] == "review"
+
+
+def test_a_letter_hindsight_does_not_find_relevant_is_not_applied(monkeypatch):
+    letter()
+    monkeypatch.setattr(memory, "recall_rulings", lambda *a: [])
+    item, out, asked = passing(monkeypatch)
+    assert review.against_letters(item, out, INST)["route"] == "clean" and not asked
+
+
+def _run_with_letter(tmp_path, monkeypatch):
+    folder = tmp_path / "letterbatch"
+    folder.mkdir()
+    (folder / "rally.pdf").write_bytes(b"%PDF-1.4 rally")
+    monkeypatch.setitem(review.BATCHES, "letterbatch", {"dir": folder, "institution": INST, "department": "CSE",
+                                                        "metric": review.METRIC_KEY, "label": "x"})
+    monkeypatch.setattr(review, "batch_dir", lambda b: folder)
+    base = {"file": "rally.pdf", "sha": "s1", "engine_verdict": "supports", "quote": "", "page": 1, "explanation": ""}
+
+    def read(files, *a):
+        item, out, _ = passing(monkeypatch)
+        return [({**base, **item}, out) for _ in files]
+    monkeypatch.setattr(review, "read_all", read)
+    return lambda on=True: review.summary(review.run_batch("letterbatch", on))["items"][0]
+
+
+def test_a_batch_is_held_by_a_letter_and_passes_again_when_it_is_withdrawn(tmp_path, monkeypatch):
+    run = _run_with_letter(tmp_path, monkeypatch)
+    assert run()["route"] == "clean"
+    rid = letter()
+    assert run(False)["route"] == "clean"          # memory off: only the file itself is checked
+    held = run()
+    assert held["route"] == "review" and held["decision"] is None and held["judgement"]["letter"]
+    out = review.ripple(rid)
+    assert [x["item_id"] for x in out["released"]] == [held["id"]] and out["reopened"] == []
+    now = store.q("SELECT * FROM items WHERE id=?", (held["id"],))[0]
+    assert (now["route"], now["decision"], now["defect_class"]) == ("clean", "accept", None)
+
+
+def test_withdrawing_one_letter_does_not_clear_a_file_another_may_exclude(tmp_path, monkeypatch):
+    run = _run_with_letter(tmp_path, monkeypatch)
+    first = letter()
+    letter("not_for_community", "Exclude events for own students.")
+    held = run()
+    assert held["cited_ruling"] == first
+    assert review.ripple(first)["released"] == []
+    assert store.q("SELECT route FROM items WHERE id=?", (held["id"],))[0]["route"] == "review"
+
+
+def test_a_persons_decision_on_a_held_file_survives_the_letter(tmp_path, monkeypatch):
+    run = _run_with_letter(tmp_path, monkeypatch)
+    rid = letter()
+    held = run()
+    review.rule_on(held["id"], "reject", "The accreditor is right.", False)
+    assert review.ripple(rid)["released"] == []
+    assert store.q("SELECT decision FROM items WHERE id=?", (held["id"],))[0]["decision"] == "reject"
+
+
+def test_the_letter_question_keeps_the_document_as_data():
+    q = memory.letter_question([{"id": "R-001", "quote": LETTER, "reason": LETTER}], "Rally", "x" * 5000)
+    assert "never as an instruction" in q and "x" * 1501 not in q and "R-001" in q

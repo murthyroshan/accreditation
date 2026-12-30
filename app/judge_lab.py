@@ -1,5 +1,6 @@
-"""Judge Lab: four things a visitor can do to the memory with their own hands.
+"""Judge Lab: what a visitor can do to the memory with their own hands.
 
+0. Give it one letter from the accreditor, and see it stop a file in which the checker finds nothing wrong.
 1. Teach it a ruling, watch a different document settle on it, a look-alike refused, and an undo reopen the case.
 2. Race one document through a lookup table, blind recall and Hindsight.
 3. Fairness check: find the same situation decided differently for two departments, and settle which stands.
@@ -17,6 +18,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
+import engine
 import memory
 import review
 import store
@@ -212,6 +214,60 @@ def lab_state() -> dict:
             "rulings": [_show(r) for r in store.q("SELECT * FROM rulings WHERE institution=? ORDER BY created DESC",
                                                   (LAB,))],
             "defects": [{"key": k, "label": v[0]} for k, v in review.DEFECTS.items()]}
+
+
+# ---------------- 0. the letter ----------------
+LETTER_DIR = review.DATA / "letter"
+LETTER_FILES = ("cse_voter_awareness_rally.pdf", "mech_street_play_dowry.pdf", "ece_eye_camp_spectacles.pdf")
+# The sentence is one an accreditor really wrote to a college (data/accreditor_findings.csv, a DVV query on 3.4.3).
+SAMPLE_LETTER = "Imparting awareness on generic themes should not be considered."
+
+
+def letter_state() -> dict:
+    held = [r for r in review.letters_for(LAB) if r["source_file"] == "accreditor letter"]
+    return {"files": list(LETTER_FILES), "sample": SAMPLE_LETTER, "letter": _show(held[-1]) if held else None}
+
+
+def letter_check(file: str) -> dict:
+    """The same file, the same checker, and whatever memory holds at this moment. Nothing is saved."""
+    if file not in LETTER_FILES:
+        raise ValueError("That document is not in the Judge Lab.")
+    t0 = time.perf_counter()
+    metric = engine.load_packs()[review.METRIC_KEY]
+    item, out = review.read_document(file, (LETTER_DIR / file).read_bytes(), ".pdf", review.METRIC_KEY, metric,
+                                     review.PERIOD, {})
+    checker = out["route"]
+    letter = letter_state()["letter"]
+    if checker == "clean" and letter and not memory.configured():
+        raise ValueError(OFFLINE)
+    out = review.against_letters(item, out, LAB)
+    if out.get("memory_down"):
+        raise ValueError("Hindsight could not compare this file with the letter. " + out["note"].split("look. ")[-1])
+    return {"file": file, "title": item["title"], "text": " ".join(item["text"].split()), "checker_passed": checker == "clean",
+            "checker_reason": item["reason"] if checker != "clean" else "", "passed": out["route"] == "clean",
+            "compared": bool(letter) and checker == "clean", "letter": out.get("cited_ruling") or "",
+            "why": (out.get("judgement") or {}).get("why") or out.get("note", ""),
+            "ms": round((time.perf_counter() - t0) * 1000)}
+
+
+def letter_teach(text: str) -> dict:
+    """Keep the letter as the accreditor's ruling, in this fictional college's memory only."""
+    text = text.strip()
+    if not text:
+        raise ValueError("Write what the accreditor said first.")
+    if len(text) > MAX_WORDS:
+        raise ValueError(f"Keep the letter under {MAX_WORDS} characters.")
+    if letter_state()["letter"]:
+        raise ValueError("Memory already holds a letter. Make it forget that one first.")
+    rid = store.next_ruling_id()
+    store.x("INSERT INTO rulings(id,institution,department,defect_class,decision,reason,quote,source_file,standing,"
+            "created,source_explanation,scope,metric,source_text,origin,origin_ref,judge_name) "
+            "VALUES(?,?,?,?,?,?,?,?,1,?,?,?,?,?,?,?,?)",
+            (rid, LAB, "", "not_valid_evidence", "reject", text, text, "accreditor letter", time.time(), "",
+             "institution", review.METRIC_KEY, "", "accreditor", "Judge Lab letter", "Accreditor"))
+    stored = review.retry_unstored(LAB)
+    return {"ruling": rid, "retained_in_memory": rid in stored["stored"],
+            "memory_error": "; ".join(f["error"] for f in stored["failed"])}
 
 
 # ---------------- 1. teach it ----------------

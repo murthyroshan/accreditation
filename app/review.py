@@ -83,6 +83,11 @@ BATCHES = {
                       "period": WIDE},
     "real_photos_d": {"institution": "Public photo set (Wikimedia Commons)", "department": "Set D", "kind": "real",
                       "period": WIDE},
+    # files whose fate the accreditor's own validator decided, and files from colleges added after the rules were set
+    "real_accreditor": {"institution": "Published college evidence (private evaluation)",
+                        "department": "Decided by the accreditor", "kind": "real", "period": WIDE},
+    "real_newcolleges": {"institution": "Published college evidence (private evaluation)",
+                         "department": "Colleges added later", "kind": "real", "period": WIDE},
     # one engineering college's own published evidence (private; the college is not named in results)
     "real_own_ext": {"institution": "An engineering college in Hyderabad (private evaluation)",
                      "department": "Extension evidence", "kind": "real", "period": WIDE},
@@ -265,6 +270,13 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
         return {"route": "review", "cited_ruling": same[0]["id"],
                 "note": (f"Ruling {same[0]['id']} is about this defect, but the picture does not plainly show an activity "
                          "for the community, so more than a missing caption may be wrong. A person should look.")}
+    if cls == "photo_no_date":
+        # Measured: 8 of the 22 photographs settled from memory should have gone to a person. A photo says too little
+        # about itself for a ruling to be weighed against it, so memory names the ruling and the person decides.
+        agreed = {r["decision"] for r in same} == {"reject"}
+        return {"route": "review", "cited_ruling": same[0]["id"], "would_return": same[0]["id"] if agreed else "",
+                "note": (f"Ruling {same[0]['id']} covers undated photos, but a photo is never settled automatically: it "
+                         "says too little about itself. A person decides.")}
     plain = [r for r in same if not r["source_explanation"]]        # ruled on documents that gave no explanation
     exceptions = [r for r in same if r["source_explanation"]]      # ruled on documents that explained themselves
 
@@ -331,6 +343,79 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
                     "note": "Earlier rulings on this defect disagree (" + ", ".join(r["id"] for r in every)
                             + "). Withdraw one in the Memory tab. Not settled automatically."}
         return _settle(plain[0], score_of, institution, department, cls, query, "", None, backend)
+
+
+# What an accreditor may exclude that no check of the file can see: the kind of activity, or whom it was for. Letters
+# about seals, dates or language are left out, because every file is already checked for those.
+LETTER_CLASSES = ("not_valid_evidence", "not_for_community", "beneficiaries_unclear")
+
+
+def letters_for(institution: str, metric: str = METRIC_KEY) -> list[dict]:
+    return store.q("SELECT * FROM rulings WHERE institution=? AND origin='accreditor' AND decision='reject' AND active=1 "
+                   f"AND standing=1 AND (metric='' OR metric=?) AND defect_class IN ({','.join('?' * len(LETTER_CLASSES))}) "
+                   "ORDER BY created", (institution, metric, *LETTER_CLASSES))
+
+
+def against_letters(item: dict, out: dict, institution: str, metric: str = METRIC_KEY) -> dict:
+    """A file with nothing wrong in it can still be of a kind this accreditor has refused before. Only memory knows
+    that. Hindsight finds the letter and compares; the file then goes to a person. It is never returned from here, and
+    a college with no such letter pays for no call."""
+    if out["route"] != "clean" or BACKEND != "hindsight":
+        return out
+    letters = letters_for(institution, metric)
+    if not letters:
+        return out
+
+    def hold(r: dict, why: str, note: str, **more) -> dict:
+        item["defect_class"] = r["defect_class"]
+        item["reason"] = f"Nothing is wrong in the file itself, but the accreditor's letter ({r['id']}) may exclude it."
+        return {"route": "review", "cited_ruling": r["id"], "note": note,
+                "judgement": {"letter": True, "applies": True, "ruling_id": r["id"], "confidence": "", "why": why,
+                              "differences": ""}, **more}
+    text = (item.get("text") or "").strip()
+    if len(text) < 80:   # a scanned page: what the checker read is all there is to compare
+        text = " ".join(x for x in (item["title"], item.get("quote"), item.get("reason")) if x)
+    try:
+        bank = bank_for(institution)
+        found = {f["ruling_id"] for f in memory.recall_rulings(
+            bank, f"Evidence document: {item['title']}. {text[:300]} Has the accreditor said this kind of activity is "
+                  "not counted?")}
+        letters_found = [r for r in letters if r["id"] in found]
+        if not letters_found:
+            return {**out, "note": "Hindsight found no letter from the accreditor about this kind of activity."}
+        j = memory.letter_covers(bank, letters_found, item["title"], text)
+    except Exception as e:  # noqa: BLE001  not compared is not the same as cleared
+        return hold(letters[-1], "", "An accreditor's letter is on record, but memory could not be reached to compare "
+                    "this file with it. A person should look. " + _clip(str(e).splitlines()[0] if str(e) else "", 90),
+                    memory_down=True)
+    r = next((x for x in letters_found if x["id"] == j["ruling_id"]), letters_found[0])
+    if j["verdict"] == "still_counts":
+        return {**out, "note": f"Compared with the accreditor's letter ({r['id']}). Not excluded: {_clip(j['why'])}",
+                "judgement": {"letter": True, "applies": False, "ruling_id": "", "confidence": "", "why": j["why"],
+                              "differences": ""}}
+    sure = "excludes" if j["verdict"] == "excluded" else "may exclude"
+    return hold(r, j["why"], f"The checker found nothing wrong, but the accreditor's letter ({r['id']}) {sure} this: "
+                f"\"{_clip(r['quote'] or r['reason'], 200)}\" {_clip(j['why'])} A person decides.")
+
+
+def _release(ruling: dict) -> list[dict]:
+    """A withdrawn letter no longer holds anything back: files it alone was holding pass again. If another letter is
+    still in force, they stay with a person."""
+    if ruling["origin"] != "accreditor":
+        return []
+    others = letters_for(ruling["institution"], ruling["metric"] or METRIC_KEY)
+    held = [it for it in _checked_with_memory(ruling["institution"])
+            if it["route"] == "review" and it["decision"] is None and it["cited_ruling"] == ruling["id"]
+            and json.loads(it["judgement"] or "{}").get("letter")]
+    for it in held:
+        if others:
+            store.x("UPDATE items SET recall_note=? WHERE id=?",
+                    (f"The letter {ruling['id']} was withdrawn, but another is in force. Check this file again.", it["id"]))
+        else:
+            store.x("UPDATE items SET route='clean', decision='accept', decision_reason='Supports the claim.', "
+                    "defect_class=NULL, reason='', cited_ruling=NULL, judgement='', recall_note=? WHERE id=?",
+                    (f"Passed again: the letter that held it ({ruling['id']}) was withdrawn.", it["id"]))
+    return [] if others else held
 
 
 def _settle(top: dict, score_of: dict, institution: str, department: str, cls: str, query: str, why: str,
@@ -663,6 +748,8 @@ def run_batch(batch: str, memory_on: bool) -> int:
             elif memory_on:
                 out = consult(item, cfg["institution"], cfg["department"], metric_key)
                 memory_down = bool(out.get("memory_down"))
+        elif memory_on:
+            out = against_letters(item, out, cfg["institution"], metric_key)
         # Double claim: the same activity already claimed in another batch. Counted once by the accreditor, so a
         # person decides which claim stands; memory is not consulted for it. (A resubmission of a document that was
         # turned down is the opposite case, handled below, and is not a double claim.)
@@ -1126,13 +1213,16 @@ def ripple(ruling_id: str, reason: str = "") -> dict:
         raise ValueError("unknown ruling")
     resting = _resting_on(r[0])
     out = withdraw(ruling_id, reason)
+    released = _release(r[0])
     for it in resting:
         _unsettle(it["id"])
         store.x("UPDATE items SET route='review', decision=NULL, decision_reason=NULL, recall_note=? WHERE id=?",
                 (f"Reopened: ruling {ruling_id}, which had settled this document, was withdrawn.", it["id"]))
     store.audit("reviewer", "ripple", ruling=ruling_id, reopened=len(resting),
                 departments=sorted({it["department"] for it in resting}))
-    return {**out, "reopened": [{"item_id": it["id"], "title": it["title"], "department": it["department"],
+    return {**out, "released": [{"item_id": it["id"], "title": it["title"], "department": it["department"]}
+                                for it in released],
+            "reopened": [{"item_id": it["id"], "title": it["title"], "department": it["department"],
                                  "was": it["decision"]} for it in resting]}
 
 
@@ -1224,7 +1314,8 @@ def commons_bank() -> str:
 def shared_rulebook(exclude: str = "") -> list[dict]:
     """Every accreditor ruling known to this installation, once per (defect, decision, metric)."""
     out: dict[tuple, dict] = {}
-    for r in store.q("SELECT * FROM rulings WHERE origin='accreditor' AND active=1 ORDER BY created"):
+    for r in store.q("SELECT * FROM rulings WHERE origin='accreditor' AND active=1 "
+                     "AND source_file<>'accreditor letter' ORDER BY created"):
         k = (r["defect_class"], r["decision"], r["metric"])
         e = out.setdefault(k, {"defect_class": r["defect_class"], "defect_label": defect_label(r["defect_class"]),
                                "decision": r["decision"], "metric": r["metric"], "reason": r["reason"],
@@ -1901,6 +1992,8 @@ def precheck(name: str, data: bytes, institution: str, department: str, metric_k
     item, out = read_document(Path(name).name, data, suffix, metric_key, packs[metric_key], WIDE, {})
     if out["route"] == "review":
         out = consult(item, institution, department, metric_key)
+    else:
+        out = against_letters(item, out, institution, metric_key)
     after = (store.q("SELECT MAX(id) m FROM runs")[0]["m"] or 0) + 1   # compare with everything checked so far
     dup = claimed_before(item, institution, after, "")
     resub = resubmission_of(item["title"], item["sha"], institution, after)

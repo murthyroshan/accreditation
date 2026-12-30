@@ -32,6 +32,7 @@ metrics:
     unit: count
     one_proof_per_item: true
     accepted_documents: [report, circular, photo, attendance_sheet, certificate]
+    not_enough_alone: [photo, certificate]   # one picture or one student's certificate is not the programme
     rubric: >
       The proof must show ONE capacity-building / skill-enhancement programme conducted FOR STUDENTS in one of:
       soft skills, language and communication skills, life skills (yoga, physical fitness, health and hygiene),

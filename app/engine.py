@@ -5,6 +5,8 @@ Pipeline per proof:
   2. Gemini (multimodal, structured JSON) -> doc type, activity, date, seal present, verdict, citation
   3. Quote check (deterministic) -> the quoted text must really exist in the PDF text layer
   4. Date check (deterministic)  -> activity date inside the reporting period
+  5. Before a file may pass with no person looking, it must say who outside the college benefited (second, narrow
+     question to Gemini; the words it answers with must be on the page)
 Then per request: claimed vs supported (Deviation Preview).
 
 Honesty boundary: never authenticates seals, never fills numbers, abstains ('needs_review') when unsure.
@@ -114,13 +116,44 @@ def _cache_path(digest: str, model: str, metric_key: str) -> Path:
 
 
 def gemini_check(data: bytes, mime: str, metric: dict, model: str, digest: str, metric_key: str) -> dict:
-    cp = _cache_path(digest, model, metric_key)
-    for known in (cp, SEED_DIR / cp.name):
-        if known.exists():
-            return json.loads(known.read_text(encoding="utf-8")) | {"cached": True}
     system = metric.get("system") or SYSTEM          # a metric pack for another field brings its own framing
     prompt = (f"METRIC: {metric['framework']} {metric['id']} - {metric['name']}\n"
               f"RUBRIC: {metric['rubric']}\nReturn the JSON verdict for this single document.")
+    return _ask(data, mime, model, system, prompt, SCHEMA, _cache_path(digest, model, metric_key))
+
+
+AUDIENCE_VERSION = "audience-1"
+AUDIENCE_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "who_benefited": {"type": "STRING", "enum": ["people_outside_college", "public_place_outside_campus",
+                                                     "own_students_or_staff", "college_campus", "not_stated"]},
+        "quote": {"type": "STRING", "description": "The exact words on the page that show it, 4-25 words. Empty if none."},
+        "page": {"type": "INTEGER"},
+    },
+    "required": ["who_benefited", "quote", "page"],
+}
+AUDIENCE_PROMPT = (
+    "Answer one question about this report: who or what OUTSIDE the college benefited from the activity? "
+    "Students who organised it or took part do not count as people who benefited. General phrases such as 'for the "
+    "community', 'social responsibility' or 'to create awareness' do not count either: look for actual people "
+    "(villagers, patients, school children, residents) or an actual public place outside the campus. "
+    "If the activity took place on the college's own campus and no outside people are mentioned, answer "
+    "college_campus. If the document does not say, answer not_stated. Copy the words exactly as they appear."
+)
+
+
+def audience_check(data: bytes, mime: str, model: str, digest: str) -> dict:
+    """The second question, asked only about a file that would otherwise pass with no person looking."""
+    return _ask(data, mime, model, SYSTEM, AUDIENCE_PROMPT, AUDIENCE_SCHEMA,
+                _cache_path(digest, model, AUDIENCE_VERSION))
+
+
+def _ask(data: bytes, mime: str, model: str, system: str, prompt: str, schema: dict, cp: Path) -> dict:
+    """One Gemini call about one document, answered from the saved answer when there is one."""
+    for known in (cp, SEED_DIR / cp.name):
+        if known.exists():
+            return json.loads(known.read_text(encoding="utf-8")) | {"cached": True}
     last_err = None
     for attempt in range(4):  # retry on overload / rate limit
         try:
@@ -130,7 +163,7 @@ def gemini_check(data: bytes, mime: str, metric: dict, model: str, digest: str, 
                 contents=[types.Part.from_bytes(data=data, mime_type=mime), prompt],
                 config=types.GenerateContentConfig(
                     system_instruction=system, response_mime_type="application/json",
-                    response_schema=SCHEMA, temperature=0),
+                    response_schema=schema, temperature=0),
             )
             out = json.loads(resp.text)
             out["latency_s"] = round(time.perf_counter() - t0, 2)
@@ -311,7 +344,32 @@ def check_proof(name: str, data: bytes, mime: str, metric_key: str, metric: dict
     if r.verdict == "supports" and g.get("confidence") == "low":
         r.verdict, r.flags = "needs_review", r.flags + ["low_confidence"]
         r.reason = "The AI is not confident this proof fits the metric; reviewer to check."
+    # 5) nobody looks at a file that passes, so passing needs proof of its own
+    if r.verdict == "supports" and rule == "community":
+        ok, why = _audience_shown(data, mime, model, digest)
+        if not ok:
+            r.verdict, r.flags, r.reason = "needs_review", r.flags + ["beneficiaries_unclear"], why
+    if r.verdict == "supports" and g.get("document_type") in metric.get("not_enough_alone", []):
+        r.verdict, r.flags = "needs_review", r.flags + ["low_confidence"]
+        r.reason = f"A {g['document_type']} alone does not show that the whole programme took place; reviewer to check."
     return r
+
+
+def _audience_shown(data: bytes, mime: str, model: str, digest: str) -> tuple[bool, str]:
+    """Does the document itself say who outside the college benefited? The model points to the words; code checks
+    that they are there. Anything else, including no answer, goes to a person."""
+    try:
+        a = audience_check(data, mime, model, digest)
+    except (RuntimeError, KeyError):
+        return False, "Who benefited could not be checked automatically; reviewer to check."
+    if a.get("who_benefited") not in ("people_outside_college", "public_place_outside_campus"):
+        where = {"college_campus": "It took place on the college's own campus and names nobody from outside",
+                 "own_students_or_staff": "Only the college's own students or staff are mentioned"}
+        return False, where.get(a.get("who_benefited"), "The document does not say who outside the college benefited") \
+            + "; reviewer to check."
+    if verify_quote(data, mime, a.get("quote", ""), int(a.get("page") or 0)) != "verified":
+        return False, "The words said to show who benefited could not be found on the page; reviewer to check."
+    return True, ""
 
 
 def deviation_preview(claimed: float, results: list[ProofResult], metric: dict) -> dict:

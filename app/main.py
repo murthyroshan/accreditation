@@ -564,7 +564,9 @@ def replay_summary():
     if not p.exists():
         return {"available": False}
     d = json.loads(p.read_text("utf-8"))
+    again = REPLAY / "recount.json"   # two rules came after the measured run; see eval/recount.py
     return {"available": True, "finished": d["meta"]["finished"],
+            "recount": json.loads(again.read_text("utf-8"))["all"]["after"] if again.exists() else None,
             "modes": {m: {**d[m]["totals"], "repeat_defects": d[m]["repeat_defects"],
                           "repeat_settled": d[m]["repeat_settled"],
                           "steps": [{"batch": x["batch"], "stream": x["stream"], "documents": x["documents"],
@@ -694,6 +696,21 @@ def lab_state():
 def lab_examples():
     return {"race": judge_lab.RACE_PRESETS, "circulars": judge_lab.SAMPLE_CIRCULARS,
             "colleges": {"question": colleges.QUESTION, "policy": colleges.POLICY}}
+
+
+@app.get("/api/lab/letter")
+def lab_letter():
+    return judge_lab.letter_state()
+
+
+@app.post("/api/lab/letter/check")
+def lab_letter_check(payload: dict = Body(...)):
+    return _lab(judge_lab.letter_check, _text(payload, "file"))
+
+
+@app.post("/api/lab/letter/teach")
+def lab_letter_teach(payload: dict = Body(...)):
+    return _lab(judge_lab.letter_teach, _text(payload, "text"))
 
 
 @app.get("/api/lab/fairness")

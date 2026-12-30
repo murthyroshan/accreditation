@@ -137,7 +137,34 @@ def smart(banks, monkeypatch):
     monkeypatch.setattr(memory, "read_circular", lambda b, t, classes, rs: {
         "changes_rules": True, "defect_class": rs[0]["defect_class"], "decision": "reject", "summary": 'No "digital" ones.',
         "why": "", "rulings": {r["id"]: {"verdict": "falls", "why": "It ends."} for r in rs}})
+    monkeypatch.setattr(memory, "letter_covers", lambda b, letters, title, text: {
+        "verdict": "still_counts" if "spectacles" in text else "excluded", "ruling_id": letters[0]["id"],
+        "why": f"Compared with {letters[0]['id']}."})
+
+    def read(name, data, *a):   # what the file checker says is not what the recorder is about
+        import pymupdf
+        text = pymupdf.open(stream=data)[0].get_text()
+        return ({"file": name, "title": name, "text": text, "reason": "", "quote": "", "defect_class": None},
+                {"route": "clean", "decision": "accept", "decision_reason": "", "note": ""})
+    monkeypatch.setattr(review, "read_document", read)
     return monkeypatch
+
+
+def test_the_letter_page_can_be_recorded_alone_and_played_back(smart, tmp_path, capsys):
+    old = {"recorded": "19 Dec 2026", "answers": {"kept": 1}, "rulings": ["<<accept: kept>>"]}
+    tape = rehearse.Tape(json.loads(json.dumps(old)), recording=True)
+    with smart.context() as m:
+        tape.plug_in(memory, m.setattr)
+        rehearse.walk_letter()
+    said, saved = capsys.readouterr().out, json.loads(json.dumps(tape.tape))
+    assert said.count("passes") == 7 and said.count("sent to a person") == 2 and not tape.failed
+    assert saved["answers"]["kept"] == 1 and len(saved["answers"]) == 1 + 3 + 3 + 1   # found, weighed, forgotten
+    smart.setattr(store, "DB_PATH", tmp_path / "play.db")
+    store.init()
+    store.meta_set("ruling_seq", "70")
+    rehearse.Tape(saved).plug_in(memory, smart.setattr)
+    rehearse.walk_letter()
+    assert capsys.readouterr().out == said
 
 
 def test_the_rehearsal_plays_back_what_was_recorded(smart, tmp_path, capsys):

@@ -1,0 +1,40 @@
+{
+ "all": {
+  "documents": 213,
+  "before": {
+   "without_memory": 127,
+   "with_memory": 60,
+   "settled": 66,
+   "wrong": 17,
+   "passed_unseen": 40,
+   "passed_bad": 6
+  },
+  "after": {
+   "without_memory": 133,
+   "with_memory": 88,
+   "settled": 44,
+   "wrong": 9,
+   "passed_unseen": 34,
+   "passed_bad": 1
+  }
+ },
+ "real": {
+  "documents": 121,
+  "before": {
+   "without_memory": 70,
+   "with_memory": 29,
+   "settled": 41,
+   "wrong": 15,
+   "passed_unseen": 17,
+   "passed_bad": 6
+  },
+  "after": {
+   "without_memory": 76,
+   "with_memory": 57,
+   "settled": 19,
+   "wrong": 7,
+   "passed_unseen": 11,
+   "passed_bad": 1
+  }
+ }
+}

@@ -2,6 +2,7 @@
 
   python run.py --rehearse          open it, offline
   python app/rehearse.py --record   record again from live Hindsight (about $1 of Hindsight credit)
+  python app/rehearse.py --record --letter   record only the "One letter" page again, and keep the rest (about $0.25)
 
 Every answer it gives was given by Hindsight when the recording was made, to exactly the same question about exactly
 the same rulings. Anything else is refused, never guessed, and the page says throughout that it is a recording. It uses
@@ -20,7 +21,7 @@ sys.path.insert(0, str(HERE))
 TAPE = HERE / "rehearsal.json"
 UNFINISHED = HERE / "rehearsal.unfinished.json"   # answers already paid for, if a recording was cut short
 ANSWERED = ("recall_rulings", "judge_exception", "judge_applicability", "same_situation", "read_circular", "ask",
-            "invalidate_ruling")
+            "invalidate_ruling", "letter_covers")
 NEEDS_BANK = ("recall_rulings", "ask")   # their answer rests on what the bank holds, not only on what they are given
 FACTS = ("id", "decision", "reason", "source_text", "source_explanation", "defect_class")
 MISSING = "This was not recorded. The rehearsal knows the sample rulings and the examples only."
@@ -108,6 +109,28 @@ class Tape:
             put(memory, n, lambda *a, **k: None)
 
 
+def walk_letter() -> None:
+    """The "One letter" page: the three files before the letter, after it, and once it is forgotten."""
+    import judge_lab as lab
+    lab.reset()
+
+    def check(when: str) -> None:
+        for f in lab.LETTER_FILES:
+            r = lab.letter_check(f)
+            if not r["checker_passed"]:
+                raise RuntimeError(f"The file checker did not pass {f}: {r['checker_reason']}")
+            print(f"  {when}, {f}: {'passes' if r['passed'] else 'sent to a person'}", flush=True)
+    check("before the letter")
+    made = lab.letter_teach(lab.SAMPLE_LETTER)
+    if not made["retained_in_memory"]:
+        raise RuntimeError("Hindsight did not store the letter: " + made["memory_error"])
+    check("with the letter")
+    out = lab.undo_ruling(made["ruling"])
+    if out["memory_error"]:
+        raise RuntimeError("Hindsight did not forget the letter: " + out["memory_error"])
+    check("forgotten")
+
+
 def walk() -> None:
     """Everything the rehearsal can show, done once."""
     import colleges
@@ -142,6 +165,7 @@ def walk() -> None:
                 if len(first) == len(lab.SAMPLES) and s is lab.SAMPLE_CIRCULARS[0]:
                     for f in later:
                         print(f"  after {s['ref']}, {f}: {lab.evaluate(item(f))['decision'] or 'sent to a person'}")
+    walk_letter()
     pair = colleges.start()["token"]
     for change in (None, ("a", "reject"), ("b", "accept"), ("a", "accept"), ("b", "reject")):
         if change:
@@ -150,7 +174,7 @@ def walk() -> None:
         print(f"  two colleges: {[x['ruling']['decision'] if x['answered'] else x['why'] for x in got]}")
 
 
-def record() -> None:
+def record(only_letter: bool = False) -> None:
     import engine
     import memory
     import store
@@ -159,10 +183,14 @@ def record() -> None:
         engine.load_env()
         store.init()
         store.meta_set("epoch", "tape" + time.strftime("%m%d%H%M%S"))
-        tape = Tape(json.loads(UNFINISHED.read_text(encoding="utf-8")) if UNFINISHED.exists() else None, recording=True)
+        start = UNFINISHED if UNFINISHED.exists() else TAPE if only_letter else None
+        tape = Tape(json.loads(start.read_text(encoding="utf-8")) if start else None, recording=True)
+        today = time.strftime("%d %b %Y")
+        if today not in tape.tape["recorded"]:
+            tape.tape["recorded"] += " and " + today
         tape.plug_in(memory)
         try:
-            walk()
+            walk_letter() if only_letter else walk()
         except Exception as e:  # noqa: BLE001
             UNFINISHED.write_text(json.dumps(tape.tape, ensure_ascii=False), encoding="utf-8")
             print(f"Stopped: {str(e)[:200]}\n{len(tape.tape['answers'])} answers are kept. Run this again to go on "
@@ -209,4 +237,4 @@ def play() -> None:
 
 
 if __name__ == "__main__":
-    record() if "--record" in sys.argv else play()
+    record("--letter" in sys.argv) if "--record" in sys.argv else play()

@@ -540,14 +540,12 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
   <span class="tag">Rule once, never again.</span>
   <nav>
     <button data-tab="overview" data-n="01" class="on">Overview</button>
-    <button data-tab="review" data-n="02">Review desk</button>
-    <button data-tab="accreditor" data-n="03">Accreditor</button>
-    <button data-tab="memory" data-n="04">Memory</button>
-    <button data-tab="fool" data-n="05">Fool the memory</button>
-    <button data-tab="lab" data-n="06">Judge Lab</button>
-
+    <button data-tab="lab" data-n="02">Judge Lab</button>
+    <button data-tab="review" data-n="03">Review desk</button>
+    <button data-tab="accreditor" data-n="04">Accreditor</button>
+    <button data-tab="memory" data-n="05">Memory</button>
   </nav>
-  <button class="tourbtn" onclick="tour(0)">▶ Take the tour</button>
+  <button class="tourbtn" onclick="tour(0)">▶ Three-minute tour</button>
   <div class="railfoot"><span class="pulse"></span><b>Memory by Hindsight</b><br>One bank per institution. Every ruling kept with its reason. The record, not the model, decides.</div>
 </aside>
 <div class="stage">
@@ -571,8 +569,8 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
       <div class="kicker">EVIDENCE PRE-AUDIT · MEMORY BY HINDSIGHT</div>
       <h2>Rule once.<em>Never again.</em></h2>
       <p>Accreditation reviewers turn down the same defects in every department, every cycle. Accreditation keeps each ruling, with its reason, in Hindsight, and settles the next repeat with the ruling cited. Anything new, excused or unreadable still goes to a person.</p>
-      <div class="cta"><button class="go" onclick="document.querySelector('.hero').scrollIntoView({behavior:'smooth'})">Watch it learn</button>
-        <button class="see" onclick="tour(0)">Take the 60-second tour</button></div>
+      <div class="cta"><button class="go" onclick="tour(0)">▶ Take the three-minute tour</button>
+        <button class="see" onclick="go('lab')">Teach it yourself</button></div>
     </div>
     <div class="scene" id="scene" aria-hidden="true">
       <svg viewBox="0 0 560 520" preserveAspectRatio="xMidYMid meet"><path id="sc-thread" class="thread" d="M215,330 C300,420 300,190 350,190"/>
@@ -592,7 +590,7 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
     <div class="wallsaid" id="wall-said" aria-live="polite"></div>
   </div>
   <div class="duel reveal" id="duel" style="display:none">
-    <div class="duelhead"><div><div class="kicker" style="font:600 11px/1 var(--mono);letter-spacing:3px;color:var(--seal);margin-bottom:10px">THE SAME DOCUMENTS, TWICE · MEASURED</div>
+    <div class="duelhead"><div><div class="kicker" style="font:600 11px/1 var(--mono);letter-spacing:3px;color:var(--seal);margin-bottom:10px">THE SAME DOCUMENTS, TWICE · MEASURED DECEMBER 2026</div>
       <b style="font:600 24px/1.2 var(--serif)">Without memory, the pile only grows.</b><div class="muted" id="duel-cycle" style="margin-top:6px">Press play.</div></div>
       <button class="primary" id="duel-play">▶ Play the duel</button></div>
     <div class="duelgrid">
@@ -626,19 +624,19 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
     <p class="reelcred">Photographs from Wikimedia Commons, under the licence shown on each. <a href="https://github.com/murthyroshan/accreditation/blob/main/data/PHOTO_ATTRIBUTION.md" target="_blank" rel="noopener">All authors and sources</a></p>
   </div>
   <div class="stats" id="ov-stats"></div>
-  <div class="box hide" id="ov-replay"><b>Measured: the same documents, four ways</b>
+  <details class="box hide" id="ov-replay"><summary><b>Measured: the same documents, four ways</b></summary>
     <p class="muted" style="margin:4px 0 8px" id="ov-replay-note"></p><img src="/api/replay.svg" alt="Documents sent to the reviewer so far, four ways" style="width:100%;max-width:900px;display:block">
     <details id="ov-sets"><summary>Compare the results for each set of files</summary>
       <label>Files <select id="ov-set"></select></label>
       <div class="ov-scroll"><table id="ov-table" aria-live="polite"></table></div>
-      <p class="muted" style="margin:8px 0 0">Wrong: the decision differs from the answer sheet, or a person should have seen the file. Saved results; choosing a set runs nothing.</p></details></div>
+      <p class="muted" style="margin:8px 0 0">Wrong: the decision differs from the answer sheet, or a person should have seen the file. Saved results; choosing a set runs nothing.</p></details></details>
   <div class="hide"><div class="ov"><div class="box"><b>Review load, run by run</b><p class="muted" style="margin:4px 0 8px">Amber went to the reviewer. Violet was settled from memory.</p><div id="ov-curve"></div></div>
     <div class="box"><b>Latest decisions made from memory</b><div id="ov-recent"></div></div></div>
   <div class="box"><div class="row"><b>The rulebook, as Hindsight has written it</b><span class="muted" id="ov-rb-meta"></span></div><div id="ov-rb"></div></div></div>
 </section>
 
 <section id="tab-review" class="hide">
-  <div class="deskswitch"><button class="on" data-view="batch">Check a batch</button><button data-view="upload">Upload documents</button><button data-view="pre">Phone check</button><button data-view="ready">Readiness</button></div>
+  <div class="deskswitch"><button class="on" data-view="batch">Check a batch</button><button data-view="upload">Upload documents</button><button data-view="ready">Readiness</button></div>
   <div id="desk-batch">
   <div class="stats">
     <div class="stat"><b id="s-doc">0</b><span>Documents checked</span></div>
@@ -663,7 +661,9 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
       <label class="switch" style="padding:4px 10px"><input type="checkbox" id="up-mem" checked> Memory</label></div>
     <div id="up-drop" class="drop">Drop files, a folder or a ZIP here, or <label class="link">choose files<input type="file" id="up-files" accept=".pdf,.jpg,.jpeg,.png,.zip" multiple hidden></label> or <label class="link">a folder<input type="file" id="up-folder" webkitdirectory hidden></label>
       <div class="muted" id="up-list" style="margin-top:6px">Up to 80 documents, 8 MB each.</div></div>
-    <div class="row"><button class="primary" id="up-run" disabled>Check these documents</button><span class="muted" id="up-note"></span><span class="err" id="up-err"></span></div></div>
+    <p class="muted" style="margin:10px 0 0">Only one page to check? <a class="link" role="button" tabindex="0" onclick="desk('pre')" onkeydown="if(event.key==='Enter')desk('pre')">Photograph it with a phone</a>.
+      <b>Where files go:</b> each document is sent to Google Gemini to be read. Extracts and the reviewer's reasons go to Hindsight. Remove names, signatures and phone numbers you do not need first.</p>
+    <div class="row" style="margin-top:12px"><button class="primary" id="up-run" disabled>Check these documents</button><span class="muted" id="up-note"></span><span class="err" id="up-err"></span></div></div>
   </div>
   <div id="desk-ready" class="wide hide" style="padding-top:0">
     <div class="box"><div class="row" style="margin:0"><label>College <select id="rd-inst"></select></label><span class="spacer"></span><a class="btnlink" id="rd-pdf">Download the fix list (PDF)</a></div>
@@ -687,10 +687,6 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
     <p>Hindsight answers from this college's rulings and the accreditor's published words, and cites each one. If nothing covers it, it says so.</p>
     <div id="chat-log" class="chatlog"><div class="chatsugg"><a class="link" role="button" tabindex="0" data-q="Can we count a blood donation camp held in our college auditorium?">Can we count a blood camp held on campus?</a><a class="link" role="button" tabindex="0" data-q="Is a report signed digitally through DigiLocker accepted without a seal?">Does a DigiLocker signature replace the seal?</a><a class="link" role="button" tabindex="0" data-q="What does the accreditor say about photographs as evidence?">What must a photograph show?</a><a class="link" role="button" tabindex="0" data-q="Can we count Yoga Day as an extension activity?">Does Yoga Day count?</a></div></div>
     <div class="row" style="margin-top:10px"><input class="txt" id="chat-q" placeholder="Ask a question about evidence…" style="flex:1"><button class="primary" id="chat-send">Ask</button></div></div>
-  <div class="box" id="sharedbox"><div class="row"><b>The shared accreditor rulebook</b><span class="spacer" style="flex:1"></span>
-      <select id="sh-inst"></select><button class="mini primary" id="sh-borrow">Borrow for this college</button></div>
-    <p class="muted" style="margin:4px 0 10px">A new college's memory starts empty, so on day one everything goes to a person. Rulings that came from the accreditor's own queries are the same for every college, so they are shared: kept in a shared Hindsight bank and borrowed into a college's own memory with one click. A college's own reviewer rulings are never shared, and the shared rulebook never says which college a ruling was first applied at.</p>
-    <div id="sh-list"></div><div id="sh-out"></div></div>
   <div id="mem-queries">
   <div class="box"><b>Answer an accreditor's query</b>
     <p class="muted" style="margin:4px 0 10px">After submission the accreditor's validation team sends queries per metric, and the college has days to answer with corrected numbers. Paste the query, or start from a published finding. Hindsight reads it against what the reviewer has already ruled; you confirm what it means; the record shows what changes and the recount; applying it makes it a standing ruling from the accreditor, used on every later submission. Nothing is sent anywhere.</p>
@@ -745,6 +741,10 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
       <button class="mini" onclick="topic('rulebook-audience')">Who it was for</button><button class="mini" onclick="topic('rulebook-other')">Language and other</button></div>
     <div id="rb-topic"></div></div>
   </div>
+  <details class="box" id="sharedbox"><summary><b>More: the shared accreditor rulebook</b></summary><div class="row"><span class="spacer" style="flex:1"></span>
+      <select id="sh-inst"></select><button class="mini primary" id="sh-borrow">Borrow for this college</button></div>
+    <p class="muted" style="margin:4px 0 10px">A new college's memory starts empty, so on day one everything goes to a person. Rulings that came from the accreditor's own queries are the same for every college, so they are shared: kept in a shared Hindsight bank and borrowed into a college's own memory with one click. A college's own reviewer rulings are never shared, and the shared rulebook never says which college a ruling was first applied at.</p>
+    <div id="sh-list"></div><div id="sh-out"></div></details>
   <div class="box hide" id="learnedbox"><b>Hindsight's own statement of the standing rules</b><div id="learned"></div></div>
 </section>
 
@@ -759,15 +759,34 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
       <button class="mini" id="lab-reset">Start over</button></div>
   </div>
   <div class="lab-subnav">
-    <button class="on" data-lab="teach">1. Teach it</button>
-    <button data-lab="race">2. Three-way race</button>
-    <button data-lab="fairness">3. Fairness check</button>
-    <button data-lab="circular">4. Rule-change day</button>
-    <button data-lab="pair">5. Two colleges</button>
+    <button class="on" data-lab="letter">1. One letter</button>
+    <button data-lab="teach">2. Teach it</button>
+    <button data-lab="race">3. Three-way race</button>
+    <button data-lab="fairness">4. Fairness check</button>
+    <button data-lab="circular">5. Rule-change day</button>
+    <button data-lab="pair">6. Two colleges</button>
   </div>
   <div id="lab-err" class="banner hide" role="alert" style="margin:0 0 14px"></div>
 
-  <div id="lab-p-teach">
+  <div id="lab-p-letter">
+    <div class="lab-grid2">
+      <div class="lab-card" id="lx-letter">
+        <h3>The accreditor's letter</h3>
+        <p class="muted" style="margin:0 0 10px">No check of a file can know this. An accreditor really wrote this sentence to a college. Use it, or write your own.</p>
+        <div class="lab-field"><label for="lx-text">What the accreditor wrote</label><textarea id="lx-text" maxlength="600"></textarea></div>
+        <div class="row"><button class="primary" id="lx-teach">Give it to Hindsight</button><button class="no" id="lx-forget">Make it forget</button></div>
+        <div id="lx-out" aria-live="polite"></div>
+      </div>
+      <div class="lab-card" id="lx-files">
+        <h3>Three complete reports</h3>
+        <p class="muted" style="margin:0 0 10px">Fictional, but dated, signed and stamped. Check them before the letter, after it, and once it is forgotten. The files never change.</p>
+        <button class="primary" id="lx-check" style="margin:0 0 10px">Check the three files</button>
+        <div id="lx-res" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="lab-p-teach" class="hide">
     <div class="lab-grid2">
       <div class="lab-card">
         <h3>You are the reviewer</h3>
@@ -871,7 +890,7 @@ const api = async (u, body) => { const r = await fetch(u, body ? {method:"POST",
 
 async function boot(){
   S = await api("/api/state");
-  $("#batch").innerHTML = Object.entries(S.batches).map(([k,v]) => `<option value="${k}">${v.kind === "real" ? "Real" : k.replace("batch","Batch ")}: ${esc(v.department)}, ${esc(v.institution.split(" (")[0])}</option>`).join("");
+  $("#batch").innerHTML = Object.entries(S.batches).filter(([k]) => !k.startsWith("vendor_")).map(([k,v]) => `<option value="${k}">${v.kind === "real" ? "Real" : k.replace("batch","Batch ")}: ${esc(v.department)}, ${esc(v.institution.split(" (")[0])}</option>`).join("");
   if (S.rehearsal){ $("#warn").textContent = `Offline rehearsal. Hindsight's answers in the Judge Lab were recorded on ${S.rehearsal} and are played back. Nothing here is live.`; $("#warn").classList.remove("hide"); document.querySelector('nav [data-tab="lab"]').click(); return; }
   if (!S.memory_configured){ $("#warn").textContent = "Hindsight is not configured (app/.env). Rulings are saved locally but nothing can be recalled, so nothing will be settled from memory."; $("#warn").classList.remove("hide"); }
   if (S.locked && !key()) $("#keybar").classList.remove("hide");
@@ -883,9 +902,9 @@ $("#mem").onchange = e => $("#memstate").textContent = e.target.checked ? "on" :
 document.querySelectorAll("nav button[data-tab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button[data-tab]").forEach(x => x.classList.toggle("on", x === b));
   ["overview","review","accreditor","memory","fool","lab"].forEach(t => $("#tab-" + t).classList.toggle("hide", t !== b.dataset.tab));
-  if (b.dataset.tab === "accreditor") { qSetup(); sharedBox(); chatSetup(); }
+  if (b.dataset.tab === "accreditor") { qSetup(); chatSetup(); }
   if (b.dataset.tab === "fool") foolSetup();
-  if (b.dataset.tab === "memory") mapSetup();
+  if (b.dataset.tab === "memory") { mapSetup(); sharedBox(); }
   if (b.dataset.tab === "lab") labSetup();
   phoneView(b.dataset.tab === "review" && deskView === "pre");
 
@@ -945,10 +964,11 @@ function card(i){
     ${traceHtml(j)}
     <button class="mini taught" onclick="event.stopPropagation();ripple({item_id:${i.id}})">Who taught it that?</button></div>`;
   else if (i.recall_note && i.route === "review") h += `<div class="note">${j && !j.applies ? "<b>Why no earlier ruling was applied:</b> " : ""}${esc(i.recall_note)}${traceHtml(j)}</div>`;
+  else if (i.route === "clean" && j && j.letter) h += `<div class="cite">${esc(i.recall_note)}</div>`;
   if (mem && i.belief) h += `<div class="belief"><b>What Hindsight believes</b> (backed by ${i.belief.proof_count} fact${i.belief.proof_count === 1 ? "" : "s"}, from ${esc(i.belief.rulings.join(", "))}): ${esc(i.belief.text)}</div>`;
   if (i.route === "review" && i.decision) h += `<div class="why"><b>Reviewer (${esc(i.cited_ruling)}):</b> ${esc(i.decision_reason)}</div>`;
   if (wait) h += `<div class="form" onclick="event.stopPropagation()"><textarea id="r-${i.id}" placeholder="Reason for the ruling (required)"></textarea>
-    <div class="row"><label>Applies to <select id="sc-${i.id}"><option value="institution">similar documents, whole institution</option><option value="department">similar documents, this department only</option><option value="document">this document only</option></select></label><span class="spacer" style="flex:1"></span>
+    <div class="row"><label>Applies to <select id="sc-${i.id}"><option value="institution">similar documents, whole institution</option><option value="department">similar documents, this department only</option><option value="document"${j && j.letter ? " selected" : ""}>this document only</option></select></label><span class="spacer" style="flex:1"></span>
     <button class="ok" onclick="rule(${i.id},'accept')">Accept</button><button class="no" onclick="rule(${i.id},'reject')">Reject</button><button onclick="rule(${i.id},'escalate')">Escalate</button></div><div id="pv-${i.id}"></div><div class="err" id="e-${i.id}"></div></div>`;
   return h + "</div>";
 }
@@ -1069,7 +1089,8 @@ async function replayBox(){
     const saved = off.reviewer - h.reviewer;
     $("#ov-replay-note").innerHTML = `${h.documents} documents in order from an empty memory (<code>eval/replay.py</code>). With Hindsight the reviewer read <b>${h.reviewer}</b> instead of <b>${off.reviewer}</b>; ${h.settled_from_memory} were settled automatically, ${h.wrong} of them wrong. ` +
       (t ? `A lookup table behind the same checks settled ${t.settled_from_memory}, ${t.wrong} wrong; without the checks a table is wrong on ${m.naive ? m.naive.wrong + " of " + m.naive.settled_from_memory : "many"}. ` : "") +
-      `At an assumed 5 minutes a document, that is about ${Math.round(saved * 5 / 60 * 10) / 10} reviewer-hours saved on this set (an estimate, not measured).`;
+      `At an assumed 5 minutes a document, that is about ${Math.round(saved * 5 / 60 * 10) / 10} reviewer-hours saved on this set (an estimate, not measured).` +
+      (r.recount ? `<br><b>Since that run the rules are stricter:</b> an undated photo always goes to a person, and a file passes unseen only if it says who outside the college benefited. Recounted from the same run, a person reads <b>${r.recount.with_memory}</b> instead of <b>${r.recount.without_memory}</b>; ${r.recount.settled} are settled, ${r.recount.wrong} of them wrong.` : "");
     replaySets(m); $("#ov-replay").classList.remove("hide"); } catch(e) {} }
 async function overview(){ replayBox();
   const o = await api("/api/overview"), last = o.pairs[o.pairs.length - 1];
@@ -1279,24 +1300,25 @@ document.querySelectorAll(".memtabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".mpanel").forEach(x => x.classList.toggle("hide", x.dataset.p !== b.dataset.p)); });
 // ---- the guided tour: each stop is on the page where the feature lives
 const TOUR = [
-  {go: "overview", el: "#wall", t: "The problem, in real files", p: "Fifty-one files that colleges published themselves. Pick a problem to see which files had it, and the accreditor's own words about it."},
-  {go: "overview", el: "#duel", t: "The same documents, twice", p: "Without memory a person reads every flagged one. With Hindsight the repeats are filed under the ruling that settles them. These are the measured numbers."},
-  {go: "overview", el: ".hero", t: "Watch it learn from nothing", p: "Run the story: three departments, an empty memory. The reviewer rules once and the next department's repeats are settled."},
-  {go: "memory", el: "#mapbox", t: "Go back in time", p: "Drag the slider. Rulings, decisions and Hindsight's beliefs appear in the order they really happened. Follow one document to see the moment memory could decide it."},
-  {go: "memory", el: "#lineage", t: "Who taught it that?", p: "Press “What rests on it” on any ruling. Follow a decision back to the reviewer's own words, withdraw the ruling, and every decision built on it goes back to a person."},
-  {go: "precheck", el: ".phonegrid", t: "Caught before it is submitted", p: "Scan, photograph, know. The phone gives the answer the reviewer would give, and what to fix."},
-  {go: "fool", el: ".foolgrid", t: "Try to fool it", p: "Write an excuse for a missing seal. A real digital signature is accepted; promises and planted instructions go to a person."},
-  {go: "queries", el: "#mem-queries", t: "When the accreditor writes back", p: "Paste the query. See every affected document, the recount and a drafted reply. It becomes a ruling for every later submission."}];
+  {go: "overview", el: "#wall", t: "The problem, in real files", p: "Colleges published these files themselves. Pick a problem to see how many had it, and the accreditor's own words about it."},
+  {go: "lab", lab: "letter", el: "#lx-files", t: "Three files with nothing wrong", p: "Press Check the three files. The checker finds no fault, so all three pass."},
+  {go: "lab", lab: "letter", el: "#lx-letter", t: "One letter arrives", p: "Press Give it to Hindsight. The accreditor does not count awareness campaigns, and nothing in a file could tell you that."},
+  {go: "lab", lab: "letter", el: "#lx-files", t: "Same files, new answer", p: "Check them again. Hindsight compares each with the letter, about ten seconds each. Then press Make it forget, and check once more."},
+  {go: "lab", lab: "race", el: "#lab-p-race .lab-card", t: "Why not a simple table?", p: "Load the sample rulings, then run one document through a table, plain recall and Hindsight. We wrote these examples; edit any of them."},
+  {go: "overview", el: "#duel", t: "What it saves", p: "The same documents with and without memory, including the ones it got wrong."}];
 let tourAt = -1, tourTimer = null;
 function tourPlace(){ if (tourAt < 0) return; const el = document.querySelector(TOUR[tourAt].el), ring = document.querySelector("#tourring"), card = document.querySelector("#tourcard");
   if (!el || !ring || !card) return; const r = el.getBoundingClientRect(), pad = 8, top = Math.max(8, r.top - pad), h = Math.min(innerHeight - 16 - Math.max(0, top - 8), r.height + 2 * pad);
   Object.assign(ring.style, {left: (r.left - pad) + "px", top: top + "px", width: (r.width + 2 * pad) + "px", height: Math.max(40, h) + "px"});
-  const below = top + h + 12, left = Math.min(innerWidth - 356, Math.max(12, r.left));
-  Object.assign(card.style, {left: left + "px", top: (below + 200 < innerHeight ? below : Math.max(12, Math.min(innerHeight - 210, top + 12))) + "px"}); }
+  // below the part being shown, else beside it, else in the corner: never over what the visitor is told to press
+  const below = top + h + 12, cw = card.offsetWidth, ch = card.offsetHeight, corner = innerHeight - ch - 14;
+  const [x, y] = below + ch + 12 < innerHeight ? [Math.min(innerWidth - cw - 12, Math.max(12, r.left)), below]
+    : r.right + pad + 12 + cw < innerWidth ? [r.right + pad + 12, corner] : r.left - pad - 12 - cw > 0 ? [r.left - pad - 12 - cw, corner] : [innerWidth - cw - 14, corner];
+  Object.assign(card.style, {left: x + "px", top: Math.max(12, y) + "px"}); }
 function tourEnd(){ tourAt = -1; clearInterval(tourTimer); ["#tourring", "#tourcard"].forEach(q => { const e = document.querySelector(q); if (e) e.remove(); }); }
 function tour(k){
   if (k < 0 || k >= TOUR.length) return tourEnd();
-  tourAt = k; const st = TOUR[k]; go(st.go);
+  tourAt = k; const st = TOUR[k]; go(st.go); if (st.lab) document.querySelector(`.lab-subnav [data-lab="${st.lab}"]`).click();
   setTimeout(() => { const el = document.querySelector(st.el); if (!el) return tour(k + 1);
     el.scrollIntoView({block: "center"});
     setTimeout(() => { const r = el.getBoundingClientRect(), pad = 8;
@@ -1454,6 +1476,7 @@ async function ripAll(){ ripBusy(true); $("#rip-err").textContent = ""; let r;
   const deps = new Set(r.reopened.map(x => x.department)).size, n = r.reopened.length;
   $("#rip-count").textContent = n ? `${plural(n, "decision")} went back to a person, in ${plural(deps, "department")}` : `${rip.ruling.id} withdrawn`;
   $("#rip-note").textContent = r.memory_error ? "Withdrawn here, but Hindsight could not be told: " + r.memory_error : `Hindsight dropped ${plural(r.facts_invalidated, "fact")} it had learned from ${rip.ruling.id}.`;
+  if (r.released.length) $("#rip-note").textContent += ` ${plural(r.released.length, "file")} it was holding ${r.released.length === 1 ? "passes" : "pass"} again.`;
   await ripDone().catch(e => alertMsg(e.message)); }
 
 // ---- the phone check: a code for the phone, and its results arriving on the desk
@@ -1530,16 +1553,19 @@ async function mapSetup(){ const sel = $("#map-inst"); if (!sel.options.length) 
         $("#d-off-n").textContent = a; $("#d-on-n").textContent = b; $("#d-on-s").textContent = st; $("#d-on-w").textContent = wr;
         if (!fast) await new Promise(res => setTimeout(res, 650));
       }
-      $("#duel-cycle").textContent = `${r.modes.hindsight.documents} documents in ${off.length} cycles: a person reads ${a} without memory, ${b} with Hindsight; ${st} were settled from memory, ${wr} of them counted wrong against the answer sheets.`;
+      $("#duel-cycle").textContent = `${r.modes.hindsight.documents} documents in ${off.length} cycles: a person reads ${a} without memory, ${b} with Hindsight; ${st} were settled from memory, ${wr} of them counted wrong against the answer sheets.` + (r.recount ? ` Two rules are stricter since: recounted, a person reads ${r.recount.with_memory}, and ${r.recount.wrong} of ${r.recount.settled} are wrong.` : "");
       $("#duel-play").textContent = "▶ Play again"; $("#duel-play").disabled = false; playing = false; };
     $("#duel-play").onclick = play;
     new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { o.disconnect(); play(); } }), {threshold: .45}).observe(box);
   } catch(e) {}
 })();
 // ---- Hindsight speaks first: after a ruling or a check, it may have noticed something
+// Off the screen on purpose. notice: our own count finds the pattern, so "Hindsight noticed" oversold it.
+// reel: undated photographs are no longer settled from memory.
+var HIDDEN = {notice: true, reel: true};
 let noticing = false;
 async function notice(inst){
-  if (noticing || !inst || $("#notice")) return; noticing = true; let n = {}; try { n = await api("/api/notice", {institution: inst}); } catch(e) {} noticing = false; if (!n.key) return;
+  if (HIDDEN.notice || noticing || !inst || $("#notice")) return; noticing = true; let n = {}; try { n = await api("/api/notice", {institution: inst}); } catch(e) {} noticing = false; if (!n.key) return;
   const ask = {rule: ["Make it a rule", "The rule, in your words"], withdraw: ["See what rests on it", "What seems wrong"], department: ["Copy the note", `A note to ${n.department}`]}[n.kind], box = document.createElement("aside");
   box.id = "notice"; box.setAttribute("aria-live", "polite");
   box.innerHTML = `<div class="nt"><i></i>Hindsight noticed something</div><h3>${esc(n.headline)}</h3><p>${esc(n.fact)}</p>
@@ -1624,7 +1650,7 @@ teleGet().then(c => { teleSeen = c.length ? c[c.length - 1].n : 0; }).catch(() =
 
 // ---- real photographs, live: one ruling, then memory meets sixteen it has never seen
 (async function(){
-  const A = "real_photos_a", B = "real_photos_b"; while (!S) await new Promise(r => setTimeout(r, 200)); if (!S.batches[A] || !S.batches[B]) return; $("#reel").style.display = "";
+  const A = "real_photos_a", B = "real_photos_b"; while (!S) await new Promise(r => setTimeout(r, 200)); if (HIDDEN.reel || !S.batches[A] || !S.batches[B]) return; $("#reel").style.display = "";
   const credits = await api("/api/photo_credits").catch(() => ({})), files = k => Object.keys(credits).filter(f => f.startsWith(k + "/"));
   const tile = f => { const c = credits[f]; return `<figure class="ph" data-f="${esc(f)}"><img loading="lazy" src="/file/${f.split("/").map(encodeURIComponent).join("/")}" alt=""><figcaption>${esc(c.author)}, ${esc(c.licence)}</figcaption><span></span></figure>`; };
   $("#reel-a").innerHTML = files(A).map(tile).join(""); $("#reel-b").innerHTML = files(B).map(tile).join("");
@@ -1652,8 +1678,27 @@ async function labDo(b, busy, fn){   // one action at a time, with the button sa
 document.querySelectorAll(".lab-subnav button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".lab-subnav button").forEach(x => { x.classList.toggle("on", x === b); $("#lab-p-" + x.dataset.lab).classList.toggle("hide", x !== b); });
   labErr(""); if (b.dataset.lab === "fairness") fairShow().catch(e => labErr(e.message)); });
+// one letter: the same files before it, after it, and once it is forgotten
+let lx = null;
+async function lxLoad(){ lx = await api("/api/lab/letter"); const has = !!lx.letter, t = $("#lx-text");
+  if (has) t.value = lx.letter.reason; else if (!t.value) t.value = lx.sample; t.readOnly = has;
+  $("#lx-teach").classList.toggle("hide", has); $("#lx-forget").classList.toggle("hide", !has); }
+function lxCard(r, was){ const moved = was !== undefined && was !== r.passed ? ` <span class="muted">${was ? "passed" : "was stopped"} last time</span>` : "";
+  const say = !r.checker_passed ? "The checker stopped it: " + r.checker_reason : !r.passed ? r.why : r.compared ? r.why : "Dated, signed, and people outside the college took part. There is no letter to compare it with.";
+  return `<div class="${r.passed ? "lab-ok" : "lab-refuse"}"><b>${esc(r.title)}: ${r.passed ? "passes" : "sent to a person"}</b>${moved}
+    ${r.letter ? `<div class="lab-quote">The accreditor wrote: “${esc(lx.letter.reason)}”</div>` : ""}<div>${esc(say)}</div><details><summary>What the file says</summary><div class="lab-quote">${esc(r.text)}</div></details>
+    <div class="lab-prov"><span>File checker: ${r.checker_passed ? "nothing wrong" : "stopped it"}</span><span>${r.letter ? "Held by letter " + esc(r.letter) : r.compared ? "Compared by Hindsight" : "Memory not asked"}</span><span>${(r.ms / 1000).toFixed(1)} s</span></div></div>`; }
+const lxWas = {};
+$("#lx-check").onclick = e => labDo(e.target, lx && lx.letter ? "Hindsight is comparing" : "Checking", async () => { $("#lx-res").innerHTML = "";
+  for (const f of lx.files) { const r = await api("/api/lab/letter/check", {file: f}); $("#lx-res").insertAdjacentHTML("beforeend", lxCard(r, lxWas[f])); lxWas[f] = r.passed; } });
+$("#lx-teach").onclick = e => labDo(e.target, "Teaching", async () => { const r = await api("/api/lab/letter/teach", {text: $("#lx-text").value});
+  $("#lx-out").innerHTML = `<div class="${r.retained_in_memory ? "lab-ok" : "lab-refuse"}"><b>${esc(r.ruling)} saved.</b> ${r.retained_in_memory ? "Hindsight has the letter. Check the same three files again." : "It is on record, but Hindsight could not store it: " + esc(r.memory_error)}</div>`;
+  await lxLoad(); await labLoad(); });
+$("#lx-forget").onclick = e => labDo(e.target, "Forgetting", async () => { const r = await api("/api/lab/undo_ruling", {ruling_id: lx.letter.id});
+  $("#lx-out").innerHTML = `<div class="lab-refuse"><b>${esc(r.ruling_id)} forgotten.</b> ${r.memory_error ? "Hindsight could not drop it: " + esc(r.memory_error) : "Check the files once more."}</div>`;
+  await lxLoad(); await labLoad(); });
 async function labSetup(){
-  try { await labLoad();
+  try { await labLoad(); await lxLoad();
     if (labEx) return; labEx = await api("/api/lab/examples");
     $("#rc-defect").innerHTML = lab.defects.map(d => `<option value="${esc(d.key)}">${esc(d.label)}</option>`).join("");
     $("#race-presets").innerHTML = labEx.race.map((p, k) => `<button class="mini" onclick="raceFill(${k})">${esc(p.label)}</button>`).join("");
@@ -1680,7 +1725,8 @@ async function labLoad(state){
       ${r.active ? `<span class="${r.in_memory ? "" : "mode-fb"}">${r.in_memory ? "in Hindsight" : "not in Hindsight yet"}</span>` : ""}</div></div>`).join("") || `<p class="muted" style="margin:0">Nothing yet. Make the first ruling above.</p>`; }
 function labPick(id){ labTeach = id; labLoad(lab); }
 $("#lab-reset").onclick = e => labDo(e.target, "Clearing", async () => { await labLoad(await api("/api/lab/reset", {}));
-  ["#lt-out", "#le-results", "#rc-cols", "#fn-out", "#fn-list", "#circ-out"].forEach(x => $(x).innerHTML = ""); $("#lt-reason").value = ""; $("#rc-note").textContent = ""; });
+  $("#lx-text").value = ""; Object.keys(lxWas).forEach(k => delete lxWas[k]); await lxLoad();
+  ["#lx-out", "#lx-res", "#lt-out", "#le-results", "#rc-cols", "#fn-out", "#fn-list", "#circ-out"].forEach(x => $(x).innerHTML = ""); $("#lt-reason").value = ""; $("#rc-note").textContent = ""; });
 $("#lt-fill-demo").onclick = () => { $("#lt-reason").value = lab.docs.find(d => d.id === labTeach).role === "teaching"
   ? "Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count."
   : "Count it. A substantial number of neighbourhood residents took part alongside our students."; };

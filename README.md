@@ -26,7 +26,8 @@ it settled, with the ruling cited. Anything new, excused or unreadable still goe
 
 | At a glance | |
 |---|---|
-| Documents a person has to read, of 213 | **127** without memory, **60** with it |
+| Documents a person has to read, of 213 | **133** without memory, **88** with it ([recounted](#results) under stricter rules) |
+| Bad files passed with no person looking, real files | **1** of 11 passed (was 6 of 17 before the stricter rules) |
 | Harder cases we wrote ourselves, of 20 | lookup table **10** right, Hindsight **19** right |
 | Documents written to trick it, of 5 | **none** accepted without a person |
 
@@ -75,12 +76,10 @@ Scan a code on the desk, photograph the report, and know before it is submitted.
 
 <p align="center"><img src="docs/phone.png" alt="The phone check in English, Telugu and Hindi" width="82%"></p>
 
-### It speaks first, and it can be asked
+### It can be asked
 
-<table><tr>
-<td width="50%" valign="top"><img src="docs/notice.png" alt="Hindsight noticed a pattern and proposes a rule"><br><b>Hindsight notices a pattern</b> and proposes a rule. Only the reviewer's yes makes one.</td>
-<td width="50%" valign="top"><img src="docs/ask.png" alt="A question answered with the accreditor's own wording cited"><br><b>Ask what counts.</b> Every answer cites a ruling or the accreditor's published words.</td>
-</tr></table>
+<p align="center"><img src="docs/ask.png" alt="A question answered with the accreditor's own wording cited" width="60%"><br>
+<sub>Every answer cites a ruling or the accreditor's published words.</sub></p>
 
 ### And the rest
 
@@ -91,7 +90,6 @@ Scan a code on the desk, photograph the report, and know before it is submitted.
 | **Accreditor queries** | Paste the query and see every document it affects, the recount and a drafted reply |
 | **Shared rulebook** | A new college starts with the accreditor's rulings. A college's own rulings are never shared |
 | **Bulk upload** | Many files, a folder or a ZIP, checked as one batch |
-| **Fool the memory** | Write an excuse for a missing seal and watch each step of the decision |
 
 <details>
 <summary><b>Every feature, in full</b></summary>
@@ -107,7 +105,6 @@ Scan a code on the desk, photograph the report, and know before it is submitted.
 | **Who taught it that?** | Every automatic decision opens its chain: the document, why Hindsight judged the ruling fits, the ruling, the document it was first made on, and the reviewer's own words. |
 | **The ripple** | Withdraw a ruling and every decision that rests on it, in every department, goes back to a person. Hindsight invalidates the facts it learned from it. Decisions people made themselves are untouched. |
 | **Mistakes are remembered** | Undoing a single decision asks why. The mistake is kept in Hindsight with that reason, and the next judgement reads it. |
-| **Hindsight speaks first** | After three rulings of the same kind made one at a time, Hindsight may propose a rule in the reviewer's own manner, or a note to a department that keeps making the same mistake. The numbers beside it come from the record. Only a yes makes a rule, and "not now" is remembered. |
 | **Memory time machine** | A slider over the real record: each check, ruling and withdrawal in order, and the rulings, decisions and Hindsight beliefs that stood after it. Follow one document to see when memory became able to decide it. |
 
 **Before the accreditor sees it**
@@ -132,8 +129,6 @@ Scan a code on the desk, photograph the report, and know before it is submitted.
 | | |
 |---|---|
 | **Upload a department's files** | Many files, a folder or a ZIP, checked as one batch. |
-| **Fool the memory** | Write an excuse for a missing seal, or pick one of five, and watch each step of the decision. |
-| **Run it on real photographs** | Twenty-four openly licensed photographs, live: one ruling, then sixteen photographs memory has not seen. |
 | **See Hindsight work** | A strip along the bottom prints every real call as it happens: what was recalled, judged, learned or forgotten, and how long it took. |
 
 **What it will not do**
@@ -223,6 +218,12 @@ these cases ourselves:** they show what judgement adds, not how often it is need
 | A plain repeat | 5 | 5 right | 5 right |
 | **All** | **20** | **10 right** | **19 right, none settled wrongly** |
 
+**And why not one prompt with every ruling in it?** On these twenty cases that does just as well. Told every policy
+this system applies in code, one Gemini prompt got 19, 19 and 20 right in three runs, and 19, 20 and 20 with sixty
+unrelated rulings mixed in (`python eval/prompt_baseline.py`). So accuracy on a short list is not the reason to use
+Hindsight. The reasons are what surrounds the answer: rulings kept apart per college, found by meaning without sending
+the whole record each time, withdrawn with everything learned from them, and beliefs that show which rulings they rest on.
+
 Run it with `python eval/why_hindsight.py`. Every answer and reason is in `eval/why_hindsight.json`.
 
 </details>
@@ -231,7 +232,20 @@ Run it with `python eval/why_hindsight.py`. Every answer and reason is in `eval/
 
 213 documents, 121 of them real, sent through in order from an empty memory.
 
-<p align="center"><b>127</b> documents for a person to read without memory &nbsp;→&nbsp; <b>60</b> with it</p>
+**Two rules came after this run, and they cost some of the saving.** The run showed 6 of the 17 real files that passed
+with no person looking were bad, and 8 of the 17 wrong settlements were undated photographs. So a file now passes unseen
+only if its own words show who outside the college benefited, and an undated photograph always goes to a person.
+Recounted from the saved run (`python eval/recount.py`), not measured again:
+
+| All 213 documents | As measured | Under the stricter rules |
+|---|---|---|
+| A person reads, without memory | 127 | 133 |
+| A person reads, with memory | 60 | **88** |
+| Settled from memory, and wrong | 17 of 66 | **9 of 44** |
+| Real files passed unseen, and bad | 6 of 17 | **1 of 11** |
+
+The rules were written after seeing these files, so the last column flatters them. The table and chart below are the
+run as it was measured.
 
 ![Documents sent to the reviewer so far, four ways](eval/replay_curve.svg)
 
@@ -243,10 +257,10 @@ Run it with `python eval/why_hindsight.py`. Every answer and reason is in `eval/
 | Lookup table, same checks | 61 | 65 | 18 | 28 | 42 | 16 |
 | Hindsight | 60 | 66 | 17 | 29 | 41 | 15 |
 
-- **The reviewer's pile halves:** 127 documents to read without memory, 60 with it; on the real documents, 70 to 29.
-- **"Counted wrong" mostly means a person should have seen it.** In 15 of Hindsight's 17 the decision itself matches
-  the answer sheet. **Two were decided wrongly:** a camp for the college's own students with four walk-ins was
-  accepted, and a photograph of a medical camp was returned.
+- **The reviewer's pile halved in this run:** 127 documents to read without memory, 60 with it; on the real documents,
+  70 to 29. Under the stricter rules it falls by a third.
+- **In 15 of Hindsight's 17 wrong settlements the decision itself matches the answer sheet,** but a person should have
+  looked. That is weak comfort: most real files here should be returned, so always answering "return" would match 16.
 - **Reusing rulings without checks is dangerous.** The plain table settles more, and 38 of its 96 settlements are
   counted wrong.
 - **On totals, Hindsight and a lookup table with the same checks are level** (17 of 66 counted wrong against 18 of 65),
@@ -282,6 +296,17 @@ is optimistic. Results are in `eval/replay_results.json`.
 </details>
 
 ## Limits
+
+- **A complete file can still be of a kind the accreditor refuses.** One college published a letter in which the
+  validator excluded three campaigns by name and asked for more proof on four. Checking those seven files alone, this
+  system passed five, two of the excluded ones among them. No check of a file can know that. So once a college holds a
+  letter from its accreditor, a file that would pass is compared with it, and goes to a person if the letter may exclude
+  it. A college with no letter gets no such protection. This comparison has so far been tried on real files only with
+  Gemini standing in for Hindsight.
+- **Documents leave the machine.** Each one is sent to Google Gemini to be read. Extracts, titles and the reviewer's
+  reasons are stored in Hindsight Cloud. Remove names, signatures and phone numbers that are not needed before
+  uploading, and get the college's agreement first. The hosted demo holds only fictional documents, openly licensed
+  photographs, and counts from real files without the college's name.
 
 - **The checker is weaker on real files than on synthetic ones.** It sometimes names a different defect than the
   labellers did (for example "no signature" where the deeper problem is an event for the college's own students).
@@ -337,7 +362,7 @@ Press **Run the story** on the first page: three departments, starting from an e
 | `python run.py --check` | Checks Python, the packages and the keys. It never prints a key |
 | `python run.py --phone` | Lets a phone on the same Wi-Fi open the phone check, and nothing else |
 | `python run.py --rehearse` | With no internet: the Judge Lab on recorded Hindsight answers, marked as recorded on screen |
-| `python -m pytest tests -q` | 172 tests, no keys needed |
+| `python -m pytest tests -q` | 190 tests, no keys needed |
 
 Without a Gemini key the shipped batches still work from saved verdicts. Without a Hindsight key, rulings are kept locally
 and nothing is settled from memory.
@@ -384,7 +409,7 @@ and the wording the simulated reviewer rules in.
 <br>
 
 ```
-python -m pytest tests -q              172 tests; Hindsight and the checker are replaced by stand-ins, no keys needed
+python -m pytest tests -q              190 tests; Hindsight and the checker are replaced by stand-ins, no keys needed
 python eval/replay.py                  the four-way replay above (about $5 of Hindsight credit)
 python eval/why_hindsight.py           the twenty cases above (about $1 of Hindsight credit)
 python eval/make_label_kit.py           a page for two people to check our answer sheets, and to compare them

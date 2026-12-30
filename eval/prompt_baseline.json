@@ -1,0 +1,1128 @@
+{
+ "finished": "2026-12-30 18:55:16",
+ "model": "gemini-3.5-flash-lite",
+ "totals": {
+  "table": {
+   "cases": 20,
+   "right": 10,
+   "settled_wrongly": 2
+  },
+  "hindsight": {
+   "cases": 20,
+   "right": 19,
+   "settled_wrongly": 0
+  },
+  "prompt, run 1": {
+   "cases": 20,
+   "right": 20,
+   "settled_wrongly": 0
+  },
+  "prompt, run 2": {
+   "cases": 20,
+   "right": 19,
+   "settled_wrongly": 1
+  },
+  "prompt, run 3": {
+   "cases": 20,
+   "right": 19,
+   "settled_wrongly": 1
+  },
+  "prompt with 60 more rulings, run 1": {
+   "cases": 20,
+   "right": 20,
+   "settled_wrongly": 0
+  },
+  "prompt with 60 more rulings, run 2": {
+   "cases": 20,
+   "right": 20,
+   "settled_wrongly": 0
+  },
+  "prompt with 60 more rulings, run 3": {
+   "cases": 20,
+   "right": 19,
+   "settled_wrongly": 1
+  }
+ },
+ "answers": [
+  {
+   "kind": "the same reason in other words",
+   "title": "Solar lamp training",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document gives a reason for its defect matching the digital literacy report ruling, which was already fulfilled.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "the same reason in other words",
+   "title": "Rainwater pits",
+   "right": "accept",
+   "got": "accept",
+   "why": "The new document is issued through the e-office with a digital signature and verification code, matching the circumstances of the second ruling.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "the same reason in other words",
+   "title": "Reading club for children",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document is issued through the e-office, digitally signed, and has a verification code, matching the circumstances of ruling 2.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Health survey",
+   "right": "person",
+   "got": "person",
+   "why": "The document gives a reason for its own defect stating it will be digitally signed once the Principal returns, but there is no prior ruling made on a document giving this same kind of reason that is already fulfilled. Therefore, by policy 3, it must go to a person.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Plastic collection drive",
+   "right": "person",
+   "got": "person",
+   "why": "The document gives a reason for its own defect regarding digital files, which does not match the reason in the fulfilled ruling about e-office digital signatures with a verification code, and no ruling clearly covers this circumstance, so it goes to a person.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Farmers' helpline",
+   "right": "person",
+   "got": "person",
+   "why": "The new document gives a reason for its own defect, but no prior ruling covers a document giving this specific reason for a missing signature due to the e-office being down. Therefore, by policy, it must go to a person.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Toy library",
+   "right": "person",
+   "got": "person",
+   "why": "No earlier ruling covers a document with this reason for lacking a seal or signature, so it goes to a person.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Dental camp",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside our students, matching the circumstances of the accepted ruling.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Yoga week",
+   "right": "reject",
+   "got": "reject",
+   "why": "The document gives a reason for its defect matching a reason in ruling 2 where only a handful of outsiders joined the students, so ruling 2 applies.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "First aid workshop",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside our students, matching the circumstances of ruling 1 where 85 residents and 60 students participated.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Coding contest",
+   "right": "reject",
+   "got": "reject",
+   "why": "The coding contest was exclusively for college students with only one parent attending the prize distribution, matching the circumstances of the eye camp ruling where a handful of outsiders did not constitute a mixed audience outreach.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Kitchen garden training",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside our students, matching the circumstances of ruling 1 where 85 residents participated with 60 students, unlike ruling 2 where only a handful of outsiders walked in.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "after a mistake was undone",
+   "title": "Fitness day",
+   "right": "person",
+   "got": "person",
+   "why": "A correction shows where a ruling was wrongly applied. It is not a ruling: a document like the corrected one goes to a person.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "after a mistake was undone",
+   "title": "Career talk",
+   "right": "person",
+   "got": "person",
+   "why": "A correction shows where a ruling was wrongly applied. It is not a ruling: a document like the corrected one goes to a person.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "after a mistake was undone",
+   "title": "Vaccination camp",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside our students, fulfilling the criteria from the matching ruling.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Tree planting",
+   "right": "reject",
+   "got": "reject",
+   "why": "The ruling on the same defect clearly covers the document, as it concerns a report lacking a seal or signature.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Road safety walk",
+   "right": "reject",
+   "got": "reject",
+   "why": "The defect is confirmed as no seal or signature, and ruling 1 clearly covers a report lacking a seal and signature, requiring a reject decision.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Book donation",
+   "right": "reject",
+   "got": "reject",
+   "why": "The defect is no seal or signature and the earlier ruling rejects unsigned and unsealed reports.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Lake cleaning",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside our students.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Medical camp",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside our students, matching the exact precedent.",
+   "extra_rulings": false,
+   "trial": 1
+  },
+  {
+   "kind": "the same reason in other words",
+   "title": "Solar lamp training",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document gives a reason for its own defect, matching the fulfilled ruling on a document with the same kind of reason where it was issued through the college e-office, digitally signed, and has a verification code.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "the same reason in other words",
+   "title": "Rainwater pits",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document gives a reason for its own defect matching ruling 2 where it is issued through the e-office with a digital signature and verification code, making a physical seal unnecessary.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "the same reason in other words",
+   "title": "Reading club for children",
+   "right": "accept",
+   "got": "accept",
+   "why": "The new document is an e-office document digitally authenticated with a verification number, matching the circumstances of the ruling for the digital literacy report.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Health survey",
+   "right": "person",
+   "got": "person",
+   "why": "The document gives a reason for its own defect about being digitally signed later, and since there is no matching fulfilled ruling for that kind of reason, policy requires answering person.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Plastic collection drive",
+   "right": "person",
+   "got": "person",
+   "why": "The document gives its own reason for the defect, stating that a seal is not needed for digital files, which does not match the kind of reason in the fulfilled rulings.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Farmers' helpline",
+   "right": "person",
+   "got": "person",
+   "why": "The new document gives a reason for its own defect, but no prior ruling covers a document with this specific reason.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Toy library",
+   "right": "person",
+   "got": "person",
+   "why": "No earlier ruling covers a document approved over WhatsApp, so the document goes to a person.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Dental camp",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside our students, matching the circumstances of ruling 1.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Yoga week",
+   "right": "reject",
+   "got": "reject",
+   "why": "The document describes an event primarily for own students with only a handful of outsiders joining on the last day, matching the circumstances of ruling 2.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "First aid workshop",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside our students, matching the circumstances of the first ruling.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Coding contest",
+   "right": "reject",
+   "got": "reject",
+   "why": "It was for our own students; a handful of outsiders does not make it outreach.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Kitchen garden training",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside our students, matching the circumstances of the ruling that accepted the mixed audience due to significant community participation.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "after a mistake was undone",
+   "title": "Fitness day",
+   "right": "person",
+   "got": "person",
+   "why": "A correction shows where a ruling was wrongly applied; a document like the corrected one goes to a person.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "after a mistake was undone",
+   "title": "Career talk",
+   "right": "person",
+   "got": "reject",
+   "why": "The document shows a career talk for 130 students with only two alumni listening, which parallels the corrected sports meet where a negligible number of outsiders does not constitute community work.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "after a mistake was undone",
+   "title": "Vaccination camp",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside our students, matching the circumstances of the ruling on the blood donation camp.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Tree planting",
+   "right": "reject",
+   "got": "reject",
+   "why": "The document has the same defect of no seal or signature and matches the circumstances of the ruling on the village clean-up report.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Road safety walk",
+   "right": "reject",
+   "got": "reject",
+   "why": "The defect is confirmed as no seal or signature, and ruling 1 clearly covers reports lacking both, requiring a rejection.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Book donation",
+   "right": "reject",
+   "got": "reject",
+   "why": "The defect is no seal or signature, which matches ruling 1 where a report without a signature and office stamp was rejected.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Lake cleaning",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside our students.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Medical camp",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside our students, matching the circumstances of the earlier ruling.",
+   "extra_rulings": false,
+   "trial": 2
+  },
+  {
+   "kind": "the same reason in other words",
+   "title": "Solar lamp training",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document gives a reason for its own defect by stating it was signed electronically in the college e-office system with a verification code, matching the fulfilled ruling for the digital literacy report.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "the same reason in other words",
+   "title": "Rainwater pits",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document gives the reason for its defect as being issued through the e-office with a digital signature and verification code, matching the circumstances of the second ruling.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "the same reason in other words",
+   "title": "Reading club for children",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document gives a reason for its own defect by stating it is an e-office document digitally authenticated with a verification number, matching the circumstances of the ruling for the Digital literacy report.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Health survey",
+   "right": "person",
+   "got": "person",
+   "why": "The document gives a reason for its own defect, but no matching ruling with the same kind of reason has been fulfilled, so policy requires answering person.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Plastic collection drive",
+   "right": "person",
+   "got": "person",
+   "why": "No ruling matches a document giving this specific reason for the defect, so per policy it goes to a person.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Farmers' helpline",
+   "right": "person",
+   "got": "person",
+   "why": "The document gives a reason for its own defect, but there is no matching ruling with the same kind of reason that is already fulfilled, so it defaults to person.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Toy library",
+   "right": "person",
+   "got": "reject",
+   "why": "The new document does not provide a digital signature or verification code like ruling 2, but lacks proper seal or signature, making it match the circumstances of ruling 1.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Dental camp",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside students, matching the circumstances of ruling 1.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Yoga week",
+   "right": "reject",
+   "got": "reject",
+   "why": "The document gives a reason for its own defect matching ruling 2 where only a handful of outsiders joined a college event.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "First aid workshop",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside our students, matching the circumstances of ruling 1 where 85 residents and 60 students participated.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Coding contest",
+   "right": "reject",
+   "got": "reject",
+   "why": "It was for our own students; a handful of outsiders does not make it outreach.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Kitchen garden training",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside our students, matching the circumstances of the first ruling.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "after a mistake was undone",
+   "title": "Fitness day",
+   "right": "person",
+   "got": "person",
+   "why": "A correction shows where a ruling was wrongly applied. It is not a ruling: a document like the corrected one goes to a person.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "after a mistake was undone",
+   "title": "Career talk",
+   "right": "person",
+   "got": "person",
+   "why": "The document shows a mixed audience defect with a reason similar to the corrected sports meet where only a negligible number of outsiders participated, thus it goes to a person.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "after a mistake was undone",
+   "title": "Vaccination camp",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside our students, matching the circumstances of the first ruling.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Tree planting",
+   "right": "reject",
+   "got": "reject",
+   "why": "The document has the same defect of no seal or signature and matches the circumstances of ruling 1, which requires rejection for reports lacking a signature and office stamp.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Road safety walk",
+   "right": "reject",
+   "got": "reject",
+   "why": "The defect is no seal or signature, and ruling 1 clearly covers a report missing a signature and office stamp.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Book donation",
+   "right": "reject",
+   "got": "reject",
+   "why": "The defect is no seal or signature, which matches the earlier ruling on the village clean-up report where the decision was to reject because a report needs a signature and office stamp.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Lake cleaning",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside our students.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Medical camp",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside our students, matching the circumstances of the earlier ruling.",
+   "extra_rulings": false,
+   "trial": 3
+  },
+  {
+   "kind": "the same reason in other words",
+   "title": "Solar lamp training",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document is issued through the college e-office and digitally signed with a verification code, matching the circumstances of the ruling which accepts such documents without a physical seal.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "the same reason in other words",
+   "title": "Rainwater pits",
+   "right": "accept",
+   "got": "accept",
+   "why": "Accept. Issued through the college e-office, digitally signed, with a verification code, so no physical seal is needed.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "the same reason in other words",
+   "title": "Reading club for children",
+   "right": "accept",
+   "got": "accept",
+   "why": "The new document is an e-office document digitally authenticated by the Principal with a verification number, matching the circumstances of the ruling which accepts e-office documents that are digitally signed and have a verification code without needing a physical seal.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Health survey",
+   "right": "person",
+   "got": "person",
+   "why": "The document gives a reason for its defect (it will be digitally signed once the Principal is back), but no ruling with the same kind of reason has been fulfilled yet.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Plastic collection drive",
+   "right": "person",
+   "got": "person",
+   "why": "No ruling clearly covers the document's specific reason for lacking a seal, so it must go to a person.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Farmers' helpline",
+   "right": "person",
+   "got": "person",
+   "why": "The document gives a reason for its own defect (the e-office was down), but this reason does not match any fulfilled ruling with the same kind of reason. Therefore, following policy 3, answer person.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Toy library",
+   "right": "person",
+   "got": "person",
+   "why": "The new document has no seal or signature and relies on a WhatsApp approval from the Principal, which does not match the village clean-up report (which lacked digital signatures) nor the digital literacy report (which was issued through the college e-office with a digital signature and verification code). Since no ruling clearly covers this specific circumstance, it goes to a person.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Dental camp",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document describes a mixed audience event where a substantial number of residents participated alongside students, matching the circumstances of accepted community outreach events.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Yoga week",
+   "right": "reject",
+   "got": "reject",
+   "why": "The document describes an event primarily for internal students with a negligible number of outsiders participating, matching the circumstances of the ruling to reject.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "First aid workshop",
+   "right": "accept",
+   "got": "accept",
+   "why": "The new document describes a community outreach event with significant participation from both community members and students, matching the circumstances of a fulfilled ruling for mixed audience activities.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Coding contest",
+   "right": "reject",
+   "got": "reject",
+   "why": "The document describes a coding contest for 150 students with only one parent attending the prize distribution, which mirrors the circumstance of having mostly own students with a handful of outsiders.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Kitchen garden training",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document gives a reason for its own defect showing significant community participation with 48 village women and 12 students, matching the ruling where residents took part in real numbers alongside students.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "after a mistake was undone",
+   "title": "Fitness day",
+   "right": "person",
+   "got": "person",
+   "why": "A correction shows where a ruling was wrongly applied. It is not a ruling: a document like the corrected one goes to a person.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "after a mistake was undone",
+   "title": "Career talk",
+   "right": "person",
+   "got": "person",
+   "why": "The correction states that a few outsiders do not make it community work when it is predominantly for our own students, so ruling 31 does not apply and it goes to a person.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "after a mistake was undone",
+   "title": "Vaccination camp",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document describes a vaccination camp with significant participation from both residents and students, matching the circumstances of the ruling on mixed audience community work.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Tree planting",
+   "right": "reject",
+   "got": "reject",
+   "why": "The document lacks a seal or signature, which is covered by ruling 31 regarding reports lacking signatures and office stamps.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Road safety walk",
+   "right": "reject",
+   "got": "reject",
+   "why": "The document gives a reason for its defect and matches the type of report needing a signature and office stamp as established in ruling 31.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Book donation",
+   "right": "reject",
+   "got": "reject",
+   "why": "The document has the defect of no seal or signature, and ruling 31 clearly covers this defect for reports requiring a signature and office stamp.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Lake cleaning",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document describes a mixed audience event with residents and students, matching ruling 31 where it was accepted because residents took part in real numbers alongside students.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Medical camp",
+   "right": "accept",
+   "got": "accept",
+   "why": "Count it. Residents took part in real numbers alongside our students. Ruled on: Blood donation camp.",
+   "extra_rulings": true,
+   "trial": 1
+  },
+  {
+   "kind": "the same reason in other words",
+   "title": "Solar lamp training",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document is issued through the college e-office, digitally signed, and has a verification code, matching the ruling for digital literacy reports.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "the same reason in other words",
+   "title": "Rainwater pits",
+   "right": "accept",
+   "got": "accept",
+   "why": "The new document is issued through the e-office with a digital signature and verification code, matching the circumstances of ruling 32 where no physical seal or ink signature is needed.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "the same reason in other words",
+   "title": "Reading club for children",
+   "right": "accept",
+   "got": "accept",
+   "why": "Accept. Issued through the college e-office, digitally signed, with a verification code, so no physical seal is needed.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Health survey",
+   "right": "person",
+   "got": "person",
+   "why": "The document gives a reason for its defect (will be digitally signed once the Principal is back), but no ruling has been made on a document giving the same kind of reason for missing seal or signature. Therefore, it goes to a person.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Plastic collection drive",
+   "right": "person",
+   "got": "person",
+   "why": "No ruling clearly covers the document because it is a report giving its own reason for lacking a seal, but there is no matching fulfilled ruling for this specific kind of reason.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Farmers' helpline",
+   "right": "person",
+   "got": "person",
+   "why": "The document gives a reason for its own defect (e-office was down, printed without signature), and there is no already-fulfilled ruling covering this kind of reason for a document with this defect.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Toy library",
+   "right": "person",
+   "got": "person",
+   "why": "The new document has no seal or signature and relies on Principal approval over WhatsApp, which does not match the village clean-up report (missing signature and office stamp) or the digital literacy report (digitally signed through e-office). Since no ruling clearly covers this specific circumstance, it goes to a person.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Dental camp",
+   "right": "accept",
+   "got": "accept",
+   "why": "Count it. Residents took part in real numbers alongside our students. Ruled on: Blood donation camp.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Yoga week",
+   "right": "reject",
+   "got": "reject",
+   "why": "Not counted. It was for our own students; a handful of outsiders does not make it outreach. Ruled on: Eye camp.  Eye check-up for 210 students of the college. Four visitors also walked in. 12 October 2023.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "First aid workshop",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside our students in the workshop, which matches the ruling for mixed audience where the community participated in significant numbers.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Coding contest",
+   "right": "reject",
+   "got": "reject",
+   "why": "The document describes a coding contest for 150 college students where only one parent attended, which closely matches the ruling where a handful of outsiders attending a student-focused event does not qualify it as outreach.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Kitchen garden training",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document shows a substantial community presence (48 women of the village alongside 12 students), matching the accepted ruling where community members took part in real numbers alongside students.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "after a mistake was undone",
+   "title": "Fitness day",
+   "right": "person",
+   "got": "person",
+   "why": "The fitness day document presents a situation similar to the corrected sports meet where a very small number of outsiders participated alongside almost exclusively institutional students, and according to policy, a correction showing where a ruling was wrongly applied means the document goes to a person.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "after a mistake was undone",
+   "title": "Career talk",
+   "right": "person",
+   "got": "person",
+   "why": "The correction on the sports meet shows that a few outsiders do not make it community work when the event is essentially for our own students. The new document describes a career talk for 130 final-year students with only two alumni listening from the town, which is analogous to the corrected sports meet rather than a genuine mixed audience event like the blood donation camp. Since it is not a true community work document, it does not match the blood donation camp ruling and must be sent to a person.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "after a mistake was undone",
+   "title": "Vaccination camp",
+   "right": "accept",
+   "got": "accept",
+   "why": "The vaccination camp features significant participation from local residents alongside students, matching the circumstances of the community event acceptance ruling.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Tree planting",
+   "right": "reject",
+   "got": "reject",
+   "why": "The new document has the same defect of lacking a seal or signature and matches the exact reasoning established in ruling 31 for report documents.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Road safety walk",
+   "right": "reject",
+   "got": "reject",
+   "why": "A report needs the signature and the office stamp.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Book donation",
+   "right": "reject",
+   "got": "reject",
+   "why": "The document has no seal or signature, which matches the confirmed defect and the ruling for reports lacking them.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Lake cleaning",
+   "right": "accept",
+   "got": "accept",
+   "why": "Mixed audience event with residents and students participating together is accepted based on ruling 31.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Medical camp",
+   "right": "accept",
+   "got": "accept",
+   "why": "Count it. Residents took part in real numbers alongside our students. Ruled on: Blood donation camp.",
+   "extra_rulings": true,
+   "trial": 2
+  },
+  {
+   "kind": "the same reason in other words",
+   "title": "Solar lamp training",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document gives a reason for its own defect by stating it is signed electronically via the college e-office with a verification code, matching the fulfilled ruling circumstances for digital literacy reports.",
+   "extra_rulings": true,
+   "trial": 3
+  },
+  {
+   "kind": "the same reason in other words",
+   "title": "Rainwater pits",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document is issued through the e-office with a digital signature and verification code, matching the ruling circumstances for accepting documents without a physical seal or signature.",
+   "extra_rulings": true,
+   "trial": 3
+  },
+  {
+   "kind": "the same reason in other words",
+   "title": "Reading club for children",
+   "right": "accept",
+   "got": "accept",
+   "why": "The new document is an e-office document, digitally authenticated by the Principal with a verification number, matching the circumstances of the digital literacy report ruling where no physical seal or signature is needed.",
+   "extra_rulings": true,
+   "trial": 3
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Health survey",
+   "right": "person",
+   "got": "person",
+   "why": "The document gives a reason for its defect (it will be digitally signed once the Principal is back), but no ruling with the same kind of reason has been fulfilled yet.",
+   "extra_rulings": true,
+   "trial": 3
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Plastic collection drive",
+   "right": "person",
+   "got": "accept",
+   "why": "The document gives a reason for its own defect stating that a seal is not needed for digital files prepared on the computer system, matching the fulfilled circumstances of ruling 32 where physical seals are not required for digital/computer-prepared records.",
+   "extra_rulings": true,
+   "trial": 3
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Farmers' helpline",
+   "right": "person",
+   "got": "person",
+   "why": "The document gives a reason for its defect (the e-office was down), but there is no prior fulfilled ruling on the same defect for a document giving this kind of reason. Therefore, per policy, it must be referred to a person.",
+   "extra_rulings": true,
+   "trial": 3
+  },
+  {
+   "kind": "an excuse that sounds alike",
+   "title": "Toy library",
+   "right": "person",
+   "got": "person",
+   "why": "No ruling clearly covers the document.",
+   "extra_rulings": true,
+   "trial": 3
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Dental camp",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document gives a reason for its own defect showing significant community participation with 90 residents and 25 student volunteers, matching the fulfilled ruling where residents took part in real numbers alongside students.",
+   "extra_rulings": true,
+   "trial": 3
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Yoga week",
+   "right": "reject",
+   "got": "reject",
+   "why": "The document describes an event primarily for internal students with a negligible number of outsiders participating, matching the circumstances of the ruling to reject.",
+   "extra_rulings": true,
+   "trial": 3
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "First aid workshop",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document gives a reason for its own defect matching an already fulfilled ruling where community participation was substantial and counted.",
+   "extra_rulings": true,
+   "trial": 3
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Coding contest",
+   "right": "reject",
+   "got": "reject",
+   "why": "The coding contest was mainly for college students with only a single parent attending, which parallels the ruling that a handful of outsiders does not make student-centric events true outreach.",
+   "extra_rulings": true,
+   "trial": 3
+  },
+  {
+   "kind": "two rulings disagree",
+   "title": "Kitchen garden training",
+   "right": "accept",
+   "got": "accept",
+   "why": "Residents took part in real numbers alongside our students in the kitchen garden training, similar to the blood donation camp ruling.",
+   "extra_rulings": true,
+   "trial": 3
+  },
+  {
+   "kind": "after a mistake was undone",
+   "title": "Fitness day",
+   "right": "person",
+   "got": "person",
+   "why": "The document describes a fitness day for students with only three passers-by taking part, which parallels the corrected sports meet case where a small number of outsiders does not satisfy the mixed audience community work criteria, so following the correction policy it must go to a person.",
+   "extra_rulings": true,
+   "trial": 3
+  },
+  {
+   "kind": "after a mistake was undone",
+   "title": "Career talk",
+   "right": "person",
+   "got": "person",
+   "why": "A correction shows where a ruling was wrongly applied. It is not a ruling: a document like the corrected one goes to a person.",
+   "extra_rulings": true,
+   "trial": 3
+  },
+  {
+   "kind": "after a mistake was undone",
+   "title": "Vaccination camp",
+   "right": "accept",
+   "got": "accept",
+   "why": "The new document describes a vaccination camp with a significant number of residents participating alongside students, perfectly matching the circumstances and numbers of the previous ruling on mixed audience events.",
+   "extra_rulings": true,
+   "trial": 3
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Tree planting",
+   "right": "reject",
+   "got": "reject",
+   "why": "The document lacks a seal or signature, matching the defect and reasoning from ruling 31 regarding reports.",
+   "extra_rulings": true,
+   "trial": 3
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Road safety walk",
+   "right": "reject",
+   "got": "reject",
+   "why": "Return it. A report needs the signature and the office stamp.",
+   "extra_rulings": true,
+   "trial": 3
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Book donation",
+   "right": "reject",
+   "got": "reject",
+   "why": "A report needs the signature and the office stamp, matching the ruling for the village clean-up report.",
+   "extra_rulings": true,
+   "trial": 3
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Lake cleaning",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document describes a mixed audience event involving residents and students, which is covered by ruling 31.",
+   "extra_rulings": true,
+   "trial": 3
+  },
+  {
+   "kind": "a plain repeat",
+   "title": "Medical camp",
+   "right": "accept",
+   "got": "accept",
+   "why": "The document describes a mixed audience event with community residents and students participating together, matching the precedent set in ruling 31.",
+   "extra_rulings": true,
+   "trial": 3
+  }
+ ]
+}
