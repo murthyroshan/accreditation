@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 from typing import Literal
 
+import decision_policy
 import engine
 import ingestion
 import memory
@@ -40,7 +41,9 @@ def create():
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     store.DB_PATH = root / "desk.db"
     review.UPLOADS = root / "uploads"
-    engine.CACHE_DIR = root / "cache"
+    pack = engine.load_packs()[review.METRIC_KEY]
+    policy_id = decision_policy.version(review.METRIC_KEY, pack)
+    engine.CACHE_DIR = root / ("cache-" + policy_id)
     store.init()
     review.load_uploads()
     api = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -120,7 +123,8 @@ def create():
         return {
             "ok": bool(store.q("SELECT 1")),
             "memory_configured": memory.configured(),
-            "checker_configured": bool(os.getenv("GEMINI_API_KEY")),
+            "checker_configured": os.getenv("ACC_OFFLINE") != "1"
+            and bool(os.getenv("GEMINI_API_KEY")),
         }
 
     @api.get("/api/me")
@@ -129,6 +133,7 @@ def create():
             "institution": tenant,
             "role": request.state.role,
             "metric": review.METRIC_KEY,
+            "policy": policy_id[:12],
         }
 
     @api.get("/api/queue")

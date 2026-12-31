@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import re
 
 MIN_SIMILARITY = 0.85
@@ -13,7 +14,11 @@ COMMAND = re.compile(
 
 def version(metric, pack):
     return hashlib.sha256(
-        json.dumps([metric, pack], sort_keys=True, default=str).encode()
+        json.dumps(
+            [metric, pack, os.getenv("ACC_POLICY_REVISION", "")],
+            sort_keys=True,
+            default=str,
+        ).encode()
     ).hexdigest()
 
 

@@ -61,7 +61,7 @@ def load_packs() -> dict[str, dict]:
     for p in sorted((HERE / "metric_packs").glob("*.yaml")):
         pack = yaml.safe_load(p.read_text(encoding="utf-8"))
         for m in pack["metrics"]:
-            m = dict(m, framework=pack["framework"])
+            m = dict(m, framework=pack["framework"], policy_version=pack.get("version"))
             if pack.get("system"):
                 m["system"] = pack["system"]
             out[f"{pack['framework']} {m['id']}"] = m

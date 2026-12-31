@@ -52,7 +52,7 @@ async function load(){
  }
  for(const id of ["queue","history"])if(!$(id).children.length)node($(id),"p",id==="queue"?"No pending documents.":"No confirmed decisions.")
 }
-$("login").onsubmit=e=>{e.preventDefault();run(async()=>{token=$("token").value;$("token").value="";me=await api("me");$("tenant").textContent=me.institution+" · "+me.role;$("policy").textContent=me.metric+" · Human confirmation required";$("work").hidden=false;$("login").hidden=true;$("review").hidden=me.role==="user";await load()})};
+$("login").onsubmit=e=>{e.preventDefault();run(async()=>{token=$("token").value;$("token").value="";me=await api("me");$("tenant").textContent=me.institution+" · "+me.role;$("policy").textContent=me.metric+" · Policy "+me.policy+" · Human confirmation required";$("work").hidden=false;$("login").hidden=true;$("review").hidden=me.role==="user";await load()})};
 $("upload").onsubmit=e=>{e.preventDefault();run(async()=>{const result=await api("submit",new FormData($("upload")));$("upload").reset();await load();return result.status})};
 $("refresh").onclick=()=>run(load);$("logout").onclick=()=>location.reload()
 </script></html>

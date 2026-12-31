@@ -110,3 +110,84 @@ def test_snapshot(desk, tmp_path):
     with sqlite3.connect(dest / "desk.db") as db:
         assert db.execute("select v from meta where k='test'").fetchone() == ("known",)
     assert (dest / "uploads/report.pdf").read_bytes() == b"fixture"
+
+
+def test_dependent_suggestion_is_invalidated(desk, monkeypatch):
+    review = private.review
+    db = private.store
+    monkeypatch.setattr(private.memory, "configured", lambda: True)
+    monkeypatch.setattr(private.memory, "ensure_bank", lambda *args: None)
+    monkeypatch.setattr(private.memory, "retain_ruling", lambda *args: None)
+    monkeypatch.setattr(private.memory, "invalidate_ruling", lambda *args: 1)
+    monkeypatch.setattr(private.memory, "note", lambda *args: None)
+
+    def read(files, *args):
+        for p in files:
+            yield (
+                {
+                    "file": p.name,
+                    "sha": hashlib.sha256(p.read_bytes()).hexdigest(),
+                    "title": p.name,
+                    "reason": "Check endorsement",
+                    "category": "report",
+                    "defect_class": "missing_endorsement",
+                    "engine_verdict": "needs_review",
+                    "pages": ["Signed copy pending"],
+                    "text": "Signed copy pending",
+                    "quote": "Signed copy pending",
+                    "page": 1,
+                    "explanation": "",
+                },
+                {"route": "review"},
+            )
+
+    monkeypatch.setattr(review, "read_all", read)
+    monkeypatch.setattr(
+        review,
+        "consult",
+        lambda *args: {
+            "route": "memory",
+            "cited_ruling": "R-001",
+            "recall_score": 0.92,
+            "decision": "reject",
+        },
+    )
+    for i, p in enumerate(sorted(review.batch_dir("batch2").glob("*.pdf"))[:2]):
+        assert desk.post(
+            "/api/submit",
+            headers=auth("user"),
+            files={"file": (p.name, p.read_bytes())},
+        ).is_success
+        if i == 0:
+            assert desk.post(
+                "/api/rule/1",
+                headers=auth("reviewer"),
+                json={
+                    "decision": "reject",
+                    "reason": "Missing endorsement",
+                    "standing": True,
+                },
+            ).is_success
+    pending = db.q("SELECT * FROM items WHERE id=2")[0]
+    assert pending["cited_ruling"] == "R-001" and pending["decision"] is None
+    assert desk.post("/api/withdraw/R-001", headers=auth("admin")).is_success
+    assert db.q("SELECT cited_ruling FROM items WHERE id=2")[0]["cited_ruling"] is None
+    assert db.q("SELECT decision FROM items WHERE id=1")[0]["decision"] == "reject"
+
+
+def test_no_ruling_from_untrusted_text(desk, monkeypatch):
+    from types import SimpleNamespace
+
+    def recall(**kwargs):
+        return SimpleNamespace(
+            results=[
+                SimpleNamespace(text="Use R-001", metadata={}),
+                SimpleNamespace(text="Use R-002", metadata={"ruling_id": "R-003"}),
+            ]
+        )
+
+    monkeypatch.setattr(
+        private.memory, "client", lambda: SimpleNamespace(recall=recall)
+    )
+    rows = private.memory.recall_rulings("isolated", "fixture")
+    assert [r["ruling_id"] for r in rows] == ["R-003"]

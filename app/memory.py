@@ -45,7 +45,7 @@ class MemoryUnavailable(RuntimeError):
 
 
 def configured() -> bool:
-    return bool(os.environ.get("HINDSIGHT_API_KEY"))
+    return os.getenv("ACC_OFFLINE") != "1" and bool(os.environ.get("HINDSIGHT_API_KEY"))
 
 
 # ---------------- what Hindsight is doing right now, for the screen ----------------
@@ -209,7 +209,16 @@ def recall_rulings(bank: str, query: str) -> list[dict]:
     for res in getattr(resp, "results", None) or []:
         md = getattr(res, "metadata", None) or {}
         text = getattr(res, "text", "") or ""
-        rid = md.get("ruling_id") or (RULING_ID.search(text).group(0) if RULING_ID.search(text) else None)
+        rid = md.get("ruling_id")
+        if os.getenv("ACC_INSTITUTION"):
+            # Free text may mention a real ruling without being its source.
+            doc = getattr(res, "document_id", "") or ""
+            if not rid and doc.startswith("ruling-"):
+                rid = doc.removeprefix("ruling-")
+            if not isinstance(rid, str) or not re.fullmatch(r"R-\d{3,}", rid):
+                continue
+        elif not rid:
+            rid = RULING_ID.search(text).group(0) if RULING_ID.search(text) else None
         if not rid:
             doc = getattr(res, "document_id", "") or ""
             rid = doc.removeprefix("ruling-") if doc.startswith("ruling-") else None
