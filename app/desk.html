@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accreditation · Private review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#222f2a;background:#f7f4eb;font:16px/1.55 system-ui}main{max-width:1080px;margin:auto;padding:4vw}
+header,footer,nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header{padding-bottom:20px;border-bottom:1px solid #c6ccbf}small,b{font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:#216550}h1,h2{font:normal clamp(2.4rem,5vw,4.5rem)/1.04 Georgia;margin:.4em 0;letter-spacing:-.04em}h2{font-size:1.8rem}section{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;margin:32px 0}article,aside{background:#fffef9;border:1px solid #d8dacf;border-radius:16px;padding:clamp(20px,3vw,36px)}aside{background:#e6eee5}blockquote{margin:24px 0;border-left:3px solid #39715e;padding-left:16px;font:1.35rem/1.45 Georgia}button,input,select,textarea{font:inherit;border-radius:9px;border:1px solid #aab6ae;padding:12px;max-width:100%}button{cursor:pointer;background:#185944;color:white;padding:12px 21px}button:disabled{opacity:.55}button.secondary{background:transparent;color:#245444}button:focus-visible,input:focus-visible{outline:3px solid #ab661e;outline-offset:3px}progress{accent-color:#20644d;width:100%;height:8px}p{max-width:68ch}#status{color:#77430d}label{display:block;margin:.8em 0}form{margin:1em 0}textarea{width:100%}article{overflow-wrap:anywhere}@media(max-width:700px){section{grid-template-columns:1fr;gap:12px;margin:16px 0}main{padding:20px}header{padding-bottom:12px}h1{font-size:2.45rem}}
+article h2{font:600 1.06rem system-ui;letter-spacing:0}article{margin-bottom:1em}article button{margin:4px}#notice{font-weight:600;color:#71440d}</style>
+<main><header><strong>Accreditation / Private desk</strong><small id="tenant">Institution access</small></header>
+<h1>Evidence review</h1>
+<form id="login"><label>Personal access token <input autocomplete="off" type="password" id="token" required></label><button>Open desk</button></form>
+<p role="status" id="notice"></p>
+<div hidden id="work"><nav><span id="policy"></span><button id="logout" class="secondary">Sign out</button></nav>
+<form id="upload"><label>Submit one PDF, PNG or JPEG up to 8 MiB <input type="file" name="file" required accept=".pdf,.png,.jpg,.jpeg"></label>
+<button>Submit evidence</button></form>
+<div id="review"><nav><h2>Review queue</h2><button id="refresh" class="secondary">Refresh</button></nav><div id="queue"></div>
+<h2>Decision history</h2><div id="history"></div></div></div></main>
+<script>
+const $=id=>document.getElementById(id);let token="",me;
+async function api(path,body,download=false){
+ const headers={Authorization:"Bearer "+token};
+ if(body && !(body instanceof FormData)){headers["Content-Type"]="application/json";body=JSON.stringify(body)}
+ const r=await fetch("/api/"+path,{method:body?"POST":"GET",headers,body,cache:"no-store"});
+ if(!r.ok)throw Error(({401:"Check your token.",403:"Permission denied.",409:"Already decided. Refresh the queue.",413:"File too large.",429:"Too many requests. Wait a minute.",400:"Check the file or reason.",422:"Check your input."})[r.status]||"Service unavailable. Verify the queue before retrying.");
+ return download?r.blob():r.json()
+}
+async function run(fn){$("notice").textContent="Working…";try{$("notice").textContent=await fn()||""}catch(e){$("notice").textContent=e.message}}
+function node(parent,tag,text){let e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
+async function load(){
+ if(me.role==="user")return;
+ const rows=await api("queue");$("queue").replaceChildren();$("history").replaceChildren();
+ for(const row of rows){
+  const card=node($(row.decision?"history":"queue"),"article","");
+  node(card,"b",row.decision?"Human decision · "+row.decision:"Pending human review");
+  node(card,"h2",row.file);node(card,"p",row.reason||"Verify the original evidence.");
+  node(card,"blockquote",row.quote?"Page "+row.page+" · "+row.quote:"No citation available");
+  node(card,"p",row.decision?row.decision_reason:row.recall_note);
+  if(row.cited_ruling)node(card,"p",row.cited_ruling+(row.active?" · Active":" · Withdrawn"));
+  node(card,"button","Download original").onclick=()=>run(async()=>{
+    const url=URL.createObjectURL(await api("evidence/"+row.id,null,true));const a=document.createElement("a");a.href=url;a.download=row.file;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)
+  });
+  if(!row.decision){
+   const form=node(card,"form","");const choice=node(node(form,"label","Decision "),"select","");
+   for(const value of ["","accept","reject","escalate"])choice.add(new Option(value||"Choose…",value));choice.required=true;
+   const why=node(node(form,"label","Reviewer reason"),"textarea","");why.required=true;why.minLength=4;why.maxLength=800;
+   const standing=node(node(form,"label","Allow future suggestions from this ruling "),"input","");standing.type="checkbox";
+   node(form,"button","Confirm decision");form.onsubmit=e=>{e.preventDefault();run(async()=>{
+    const result=await api("rule/"+row.id,{decision:choice.value,reason:why.value,standing:standing.checked});await load();
+    return result.synced?"Ruling saved and synced.":"Saved locally. Memory sync pending."
+   })}
+  }else if(row.active&&me.role==="admin")node(card,"button","Withdraw ruling").onclick=()=>{if(confirm("Withdraw this precedent and remove dependent suggestions?"))run(async()=>{
+   const result=await api("withdraw/"+row.cited_ruling,{});await load();return result.status+(result.synced?"":". Memory sync unconfirmed.")
+  })};
+ }
+ for(const id of ["queue","history"])if(!$(id).children.length)node($(id),"p",id==="queue"?"No pending documents.":"No confirmed decisions.")
+}
+$("login").onsubmit=e=>{e.preventDefault();run(async()=>{token=$("token").value;$("token").value="";me=await api("me");$("tenant").textContent=me.institution+" · "+me.role;$("policy").textContent=me.metric+" · Human confirmation required";$("work").hidden=false;$("login").hidden=true;$("review").hidden=me.role==="user";await load()})};
+$("upload").onsubmit=e=>{e.preventDefault();run(async()=>{const result=await api("submit",new FormData($("upload")));$("upload").reset();await load();return result.status})};
+$("refresh").onclick=()=>run(load);$("logout").onclick=()=>location.reload()
+</script></html>

@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accreditation · Evidence walkthrough</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#222f2a;background:#f7f4eb;font:16px/1.55 system-ui}main{max-width:1080px;margin:auto;padding:4vw}
+header,footer,nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header{padding-bottom:20px;border-bottom:1px solid #c6ccbf}small,b{font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:#216550}h1,h2{font:normal clamp(2.4rem,5vw,4.5rem)/1.04 Georgia;margin:.4em 0;letter-spacing:-.04em}h2{font-size:1.8rem}section{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;margin:32px 0}article,aside{background:#fffef9;border:1px solid #d8dacf;border-radius:16px;padding:clamp(20px,3vw,36px)}aside{background:#e6eee5}blockquote{margin:24px 0;border-left:3px solid #39715e;padding-left:16px;font:1.35rem/1.45 Georgia}button,input,select,textarea{font:inherit;border-radius:9px;border:1px solid #aab6ae;padding:12px;max-width:100%}button{cursor:pointer;background:#185944;color:white;padding:12px 21px}button:disabled{opacity:.55}button.secondary{background:transparent;color:#245444}button:focus-visible,input:focus-visible{outline:3px solid #ab661e;outline-offset:3px}progress{accent-color:#20644d;width:100%;height:8px}p{max-width:68ch}#status{color:#77430d}label{display:block;margin:.8em 0}form{margin:1em 0}textarea{width:100%}article{overflow-wrap:anywhere}@media(max-width:700px){section{grid-template-columns:1fr;gap:12px;margin:16px 0}main{padding:20px}header{padding-bottom:12px}h1{font-size:2.45rem}}
+</style>
+<main><header><strong>Accreditation / Review desk</strong><small>Offline simulation · Fictional evidence</small></header>
+<h1>When does a ruling apply?</h1><p>Follow a missing seal from submission to correction. This scripted walkthrough makes no model calls and saves no decisions.</p>
+<progress max="5" value="1" aria-label="Step"></progress>
+<section aria-live="polite"><article><b id="doc"></b><h2 id="title"></h2><blockquote id="quote"></blockquote><p id="source"></p></article>
+<aside><b id="status"></b><h2 id="action"></h2><p id="reason"></p><p id="trail"></p></aside></section>
+<footer><button class="secondary" id="back">Back</button><small id="count"></small><button id="next"></button></footer></main>
+<script>
+const steps=[
+["A01","Community eye camp","48 residents received free spectacles.","Page 1 · Signature present · Seal missing","Pending review","Check the seal","The draft suggests acceptance. The institutional rule requires a seal or verified digital endorsement.","No ruling cited","Correct and return"],
+["A01","Community eye camp","48 residents received free spectacles.","Page 1 · Seal missing","Human decision · simulated","Return for endorsement","The reviewer corrected the draft and recorded the missing endorsement as the reason.","R-001 · Fictional college · Policy 1","Submit similar report"],
+["A02","Village health camp","The camp reached 84 villagers.","Page 1 · Seal missing","Suggestion · pending review","Request endorsement","The same category, policy and criterion apply. The reviewer still has to check the original.","R-001 · Simulated similarity 0.92","Try a conflicting report"],
+["A03","Digital submission","The principal signed electronically. Verification is pending.","Page 1 · Digital exception claimed","Abstention · pending review","Ask for verification","A digital signature may qualify. Reusing the previous ruling would ignore the exception.","No applicable ruling","Withdraw R-001"],
+["A02","Village health camp","The camp reached 84 villagers.","Page 1 · Original evidence preserved","Pending review","Suggestion removed","R-001 has been withdrawn. A02 needs a fresh review. The original human decision on A01 remains in the history.","R-001 · Inactive","Restart walkthrough"]];
+let i=0;function render(){["doc","title","quote","source","status","action","reason","trail","next"].forEach((id,k)=>document.getElementById(id).textContent=steps[i][k]);document.querySelector("progress").value=i+1;document.querySelector("#count").textContent="Step "+(i+1)+" of 5";document.querySelector("#back").disabled=!i}
+document.querySelector("#next").onclick=()=>{i=(i+1)%5;render()};document.querySelector("#back").onclick=()=>{if(i)i--;render()};render()
+</script></html>

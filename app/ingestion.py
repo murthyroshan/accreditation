@@ -1,14 +1,19 @@
 """Private intake accepts a single bounded PDF or raster image."""
+
 import io
 import re
-from PIL import Image
+
 import pymupdf
+from PIL import Image
 
 LIMIT = 8 * 1024 * 1024
 
 
 def validate(name: str, data: bytes):
-    if not re.fullmatch(r"[\w -]{1,96}\.(pdf|jpe?g|png)", name, re.I) or not 0 < len(data) <= LIMIT:
+    if (
+        not re.fullmatch(r"[\w -]{1,96}\.(pdf|jpe?g|png)", name, re.IGNORECASE)
+        or not 0 < len(data) <= LIMIT
+    ):
         raise ValueError("Invalid filename or size")
     ext = name.lower().split(".")[-1]
     try:
@@ -20,7 +25,10 @@ def validate(name: str, data: bytes):
                     raise ValueError
         else:
             with Image.open(io.BytesIO(data)) as image:
-                if image.format != ("PNG" if ext == "png" else "JPEG") or image.width * image.height > 16000000:
+                if (
+                    image.format != ("PNG" if ext == "png" else "JPEG")
+                    or image.width * image.height > 16000000
+                ):
                     raise ValueError
                 image.verify()
     except Exception as exc:

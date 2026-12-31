@@ -884,7 +884,7 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
 const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let S = null, cur = null, sel = null;
 const key = () => sessionStorage.getItem("demoKey") || "";
-const api = async (u, body) => { const r = await fetch(u, body ? {method:"POST", headers:{"Content-Type":"application/json", "X-Demo-Key": key()}, body:JSON.stringify(body)} : {});
+const api = async (u, body) => { const r = await fetch(u, body ? {method:"POST", headers:{"Content-Type":"application/json", "X-Demo-Key": key()}, body:JSON.stringify(body)} : {headers:{"X-Demo-Key":key()}});
   if (r.status === 401) $("#keybar").classList.remove("hide");
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.detail || r.statusText); return j; };
 
@@ -916,7 +916,7 @@ $("#run").onclick = async () => { const b = $("#run"); b.disabled = true; b.text
   catch(e){ alertMsg(e.message); } b.disabled = false; b.textContent = "Check batch"; };
 $("#reset").onclick = async () => { await api("/api/reset", {}); cur = null; $("#list").innerHTML = '<p class="muted" style="padding:10px">New demo started with an empty memory bank.</p>'; ["doc","clean","rule","review","memory","wrong"].forEach(k => $("#s-"+k).textContent = 0); $("#doc").src = "about:blank"; $("#doc").dataset.u = ""; $("#docimg").removeAttribute("src"); $("#docimg").dataset.u = ""; $("#claim").classList.add("hide"); };
 $("#export").onclick = async () => { if (!cur) return; const u = `/api/report/${cur.run.id}.csv`;
-  const r = await fetch(u, {method: "GET"}); if (!r.ok) { const j = await r.json().catch(() => ({})); alertMsg(j.detail || "Export failed."); return; }
+  const r = await fetch(u, {method: "GET", headers: {"X-Demo-Key":key()}}); if (!r.ok) { const j = await r.json().catch(() => ({})); alertMsg(j.detail || "Export failed."); return; }
   location.href = u; };
 function dealOut(){ const l = $("#list"); l.classList.add("deal"); l.scrollTop = 0; setTimeout(() => l.classList.remove("deal"), 2200); }
 function alertMsg(m){ $("#warn").textContent = m; $("#warn").classList.remove("hide"); }
@@ -1687,7 +1687,7 @@ function lxCard(r, was){ const moved = was !== undefined && was !== r.passed ? `
   const say = !r.checker_passed ? "The checker stopped it: " + r.checker_reason : !r.passed ? r.why : r.compared ? r.why : "Dated, signed, and people outside the college took part. There is no letter to compare it with.";
   return `<div class="${r.passed ? "lab-ok" : "lab-refuse"}"><b>${esc(r.title)}: ${r.passed ? "passes" : "sent to a person"}</b>${moved}
     ${r.letter ? `<div class="lab-quote">The accreditor wrote: “${esc(lx.letter.reason)}”</div>` : ""}<div>${esc(say)}</div><details><summary>What the file says</summary><div class="lab-quote">${esc(r.text)}</div></details>
-    <div class="lab-prov"><span>File checker: ${r.checker_passed ? "nothing wrong" : "stopped it"}</span><span>${r.letter ? "Held by letter " + esc(r.letter) : r.compared ? "Compared by Hindsight" : "Memory not asked"}</span><span>${(r.ms / 1000).toFixed(1)} s</span></div></div>`; }
+    <div class="lab-prov"><span>${r.offline_checker ? "Offline structural check" : "File checker"}: ${r.checker_passed ? "nothing wrong" : "stopped it"}</span><span>${r.letter ? "Held by letter " + esc(r.letter) : r.compared ? "Compared by Hindsight" : "Memory not asked"}</span><span>${(r.ms / 1000).toFixed(1)} s</span></div></div>`; }
 const lxWas = {};
 $("#lx-check").onclick = e => labDo(e.target, lx && lx.letter ? "Hindsight is comparing" : "Checking", async () => { $("#lx-res").innerHTML = "";
   for (const f of lx.files) { const r = await api("/api/lab/letter/check", {file: f}); $("#lx-res").insertAdjacentHTML("beforeend", lxCard(r, lxWas[f])); lxWas[f] = r.passed; } });
