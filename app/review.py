@@ -255,6 +255,11 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
     same = [r for r in rulings if r["defect_class"] == cls and r["standing"]
             and (r["scope"] != "department" or r["department"] == department)
             and (cls in FORM_DEFECTS or not r["metric"] or r["metric"] == metric)]
+    if os.getenv("ACC_INSTITUTION"):
+        version = policy.version(metric, engine.load_packs()[metric])
+        same = [{**r, "source_file":"Private report", "source_text":"", "quote":""}
+                for r in same if r["policy_version"]==version and r["category"]==item.get("category")
+                and not policy.COMMAND.search(r["reason"]+" "+(r["source_explanation"] or ""))]
     if not same:
         return {"route": "review",
                 "note": f"Recalled {len(ids)} earlier ruling(s), none is a standing rule for this defect."}
@@ -714,6 +719,9 @@ def read_all(files: list, metric_key: str, metric: dict, period: tuple) -> list[
     by one. Memory is consulted afterwards, one document at a time, on its own thread."""
     import hashlib
     from concurrent.futures import ThreadPoolExecutor
+    if os.getenv("ACC_INSTITUTION"):
+        import parser_worker
+        return [parser_worker.process(f,metric_key,period,engine.CACHE_DIR) for f in files]
     datas = [f.read_bytes() for f in files]
     first: dict[str, str] = {}
     dup_of: dict[int, dict] = {}

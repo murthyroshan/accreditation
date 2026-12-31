@@ -14,6 +14,8 @@ Honesty boundary: never authenticates seals, never fills numbers, abstains ('nee
 from __future__ import annotations
 
 import hashlib
+import shutil
+import provider_guard
 import json
 import os
 import re
@@ -34,6 +36,8 @@ PROMPT_VERSION = "v5"  # bump when the prompt/schema changes so cached answers a
 
 
 def load_env() -> None:
+    if os.getenv("ACC_INSTITUTION"):
+        return
     env = HERE / ".env"
     if env.exists():
         for line in env.read_text(encoding="utf-8-sig").splitlines():
@@ -159,6 +163,7 @@ def _ask(data: bytes, mime: str, model: str, system: str, prompt: str, schema: d
     last_err = None
     for attempt in range(4):  # retry on overload / rate limit
         try:
+            provider_guard.reserve("checker")
             t0 = time.perf_counter()
             resp = client().models.generate_content(
                 model=model,
@@ -177,6 +182,9 @@ def _ask(data: bytes, mime: str, model: str, system: str, prompt: str, schema: d
             return out | {"cached": False}
         except Exception as e:  # noqa: BLE001
             last_err = e
+            if os.getenv("ACC_INSTITUTION"):
+                provider_guard.trip("checker")
+                break
             msg = str(e)
             # Overload, rate limits and dropped connections are all worth another try, with growing waits;
             # several documents are read at once, so these happen more often than when reading one at a time.
@@ -200,7 +208,8 @@ def pdf_text_pages(data: bytes) -> list[str] | None:
         return None
 
 
-TESSERACT = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+TESSERACT = os.getenv("TESSERACT_CMD") or shutil.which("tesseract") or ""
+
 
 
 def ocr_text(data: bytes, mime: str) -> str:
@@ -211,7 +220,7 @@ def ocr_text(data: bytes, mime: str) -> str:
 
     from PIL import Image
 
-    if not Path(TESSERACT).exists():
+    if not TESSERACT or not Path(TESSERACT).is_file():
         return ""
     images = []
     if mime == "application/pdf":
@@ -225,11 +234,15 @@ def ocr_text(data: bytes, mime: str) -> str:
         for rot in (0, 90, 180, 270):
             fd, tmp = tempfile.mkstemp(suffix=".png")
             os.close(fd)
-            (img if rot == 0 else img.rotate(rot, expand=True)).save(tmp)
-            r = subprocess.run([TESSERACT, tmp, "stdout"], capture_output=True, text=True, encoding="utf-8",
-                               errors="ignore")
-            os.remove(tmp)
-            texts.append(r.stdout)
+            try:
+                (img if rot == 0 else img.rotate(rot, expand=True)).save(tmp)
+                r = subprocess.run([TESSERACT, tmp, "stdout"], capture_output=True, text=True, encoding="utf-8",
+                                   errors="ignore", timeout=8)
+                texts.append(r.stdout)
+            except (OSError,subprocess.TimeoutExpired):
+                return ""
+            finally:
+                Path(tmp).unlink(missing_ok=True)
     return "\n".join(texts)
 
 

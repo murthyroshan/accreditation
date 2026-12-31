@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from engine import load_env
+import provider_guard
 
 load_env()
 DEFAULT_BASE_URL = "https://api.hindsight.ai"
@@ -100,16 +101,18 @@ class _Announced:
 
     def __getattr__(self, name):
         fn = getattr(self._inner, name)
-        if name not in _OPS:
+        if name not in _OPS and (not os.getenv("ACC_INSTITUTION") or not callable(fn)):
             return fn
 
         def call(*a, **k):
-            e, t = _announce(_OPS[name], _about(name, k)), time.time()
+            provider_guard.reserve("memory")
+            e, t = _announce(_OPS.get(name,name), "private" if os.getenv("ACC_INSTITUTION") else _about(name, k)), time.time()
             try:
                 r = fn(*a, **k)
                 e["got"] = _got(name, r)
                 return r
             except Exception as err:
+                provider_guard.trip("memory")
                 e["got"] = "failed"
                 said = {402: "The Hindsight credit has run out.", 401: "Hindsight refused the key.",
                         429: "Hindsight is busy. Try again in a moment."}.get(getattr(err, "status", None))
@@ -209,6 +212,10 @@ def recall_rulings(bank: str, query: str) -> list[dict]:
     for res in getattr(resp, "results", None) or []:
         md = getattr(res, "metadata", None) or {}
         text = getattr(res, "text", "") or ""
+        if os.getenv("ACC_INSTITUTION"):
+            from decision_policy import COMMAND
+            if COMMAND.search(text):
+                continue
         rid = md.get("ruling_id")
         if os.getenv("ACC_INSTITUTION"):
             # Free text may mention a real ruling without being its source.
@@ -724,10 +731,23 @@ def invalidate_ruling(bank: str, ruling_id: str, reason: str) -> int:
     from hindsight_client_api.models.update_memory_request import UpdateMemoryRequest
     c = client()
     e, t, n = _announce("forget", f"everything learned from {ruling_id}"), time.time(), 0
-    for m in getattr(c.list_memories(bank_id=bank, document_id=f"ruling-{ruling_id}", limit=50), "items", None) or []:
-        d = _d(m)
-        if d.get("fact_type") == "observation" or d.get("state") == "invalidated":
-            continue
+    # List before mutating to avoid skipping rows when the provider hides invalid facts.
+    facts = {}
+    offset = 0
+    for _ in range(100):
+        resp = c.list_memories(bank_id=bank,document_id=f"ruling-{ruling_id}",limit=50,offset=offset)
+        page = getattr(resp,"items",None) or []
+        for m in page:
+            d = _d(m)
+            if d.get("fact_type") != "observation" and d.get("state") != "invalidated":
+                facts[d["id"]] = d
+        offset += len(page)
+        if not page or offset >= (getattr(resp,"total",None) or float("inf")):
+            break
+    else:
+        raise MemoryUnavailable("Remote listing incomplete")
+    for d in facts.values():
+        provider_guard.reserve("memory")
         _run_async(c.memory.update_memory(bank_id=bank, memory_id=d["id"],
                                           update_memory_request=UpdateMemoryRequest(state="invalidated", reason=reason)))
         n += 1

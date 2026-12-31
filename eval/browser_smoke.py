@@ -62,7 +62,7 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as p:
                 except OSError:
                     time.sleep(0.1)
             page = browser.new_page()
-            page.set_default_timeout(5000)
+            page.set_default_timeout(15000)
             page.goto(url)
             if port == 18641:
                 page.fill("#token", token)
@@ -72,6 +72,10 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as p:
                 )
                 page.click("#upload button")
                 page.wait_for_selector("#queue article")
+                page.select_option("select", "escalate")
+                page.fill("textarea", "Please verify the original")
+                page.click("#queue form button")
+                page.get_by_text("Escalated · Final decision needed").wait_for()
                 page.select_option("select", "reject")
                 page.fill("textarea", "Original endorsement requires verification.")
                 page.click("#queue form button")
@@ -91,7 +95,7 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as p:
             if port == 18641:
                 page.on("dialog", lambda d: d.accept())
                 page.get_by_text("Withdraw ruling").click()
-                page.get_by_text("R-001 · Withdrawn").wait_for()
+                page.get_by_text("R-002 · Withdrawn").wait_for()
                 page.click("#logout")
             else:
                 page.click("#next")

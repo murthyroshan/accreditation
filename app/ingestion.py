@@ -9,12 +9,18 @@ from PIL import Image
 LIMIT = 8 * 1024 * 1024
 
 
-def validate(name: str, data: bytes):
+def envelope(name: str, data: bytes):
     if (
         not re.fullmatch(r"[\w -]{1,96}\.(pdf|jpe?g|png)", name, re.IGNORECASE)
         or not 0 < len(data) <= LIMIT
     ):
         raise ValueError("Invalid filename or size")
+    if not data.startswith((b"%PDF-", b"\x89PNG", b"\xff\xd8")):
+        raise ValueError("Invalid header")
+
+
+def validate(name: str, data: bytes):
+    envelope(name, data)
     ext = name.lower().split(".")[-1]
     try:
         if ext == "pdf":

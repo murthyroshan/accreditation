@@ -19,17 +19,36 @@ async function api(path,body,download=false){
  const headers={Authorization:"Bearer "+token};
  if(body && !(body instanceof FormData)){headers["Content-Type"]="application/json";body=JSON.stringify(body)}
  const r=await fetch("/api/"+path,{method:body?"POST":"GET",headers,body,cache:"no-store"});
- if(!r.ok)throw Error(({401:"Check your token.",403:"Permission denied.",409:"Already decided. Refresh the queue.",413:"File too large.",429:"Too many requests. Wait a minute.",400:"Check the file or reason.",422:"Check your input."})[r.status]||"Service unavailable. Verify the queue before retrying.");
+ if(!r.ok)throw Error(({401:"Check your token.",403:"Permission denied.",409:"Decision or policy changed. Refresh the queue before confirming.",413:"File too large.",429:"Too many requests. Wait a minute.",400:"Check the file or reason.",422:"Check your input."})[r.status]||"Service unavailable. Verify the queue before retrying.");
  return download?r.blob():r.json()
 }
-async function run(fn){$("notice").textContent="Working…";try{$("notice").textContent=await fn()||""}catch(e){$("notice").textContent=e.message}}
+let busy=false;
+async function run(fn){
+ if(busy)return;
+ busy=true;
+ const buttons=[...document.querySelectorAll("button:not(:disabled)")];
+ buttons.forEach(b=>b.disabled=true);
+ $("notice").textContent="Working…";
+ try{$("notice").textContent=await fn()||""}
+ catch(e){$("notice").textContent=e.message}
+ finally{busy=false;buttons.forEach(b=>b.disabled=false)}
+}
 function node(parent,tag,text){let e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
 async function load(){
  if(me.role==="user")return;
- const rows=await api("queue");$("queue").replaceChildren();$("history").replaceChildren();
+ me=await api("me");
+ $("policy").textContent=me.metric+" · Policy "+me.policy+" · Human confirmation required";
+ const rows=[];
+ let page;
+ do{
+   page=await api("queue"+(rows.length?"?before="+rows[rows.length-1].id:""));
+   rows.push(...page);
+ }while(page.length===100);
+ $("queue").replaceChildren();$("history").replaceChildren();
  for(const row of rows){
-  const card=node($(row.decision?"history":"queue"),"article","");
-  node(card,"b",row.decision?"Human decision · "+row.decision:"Pending human review");
+  const pending=!row.decision||row.decision==="escalate";
+  const card=node($(!pending?"history":"queue"),"article","");
+  node(card,"b",row.decision==="escalate"?"Escalated · Final decision needed":row.decision?"Human decision · "+row.decision:"Pending human review");
   node(card,"h2",row.file);node(card,"p",row.reason||"Verify the original evidence.");
   node(card,"blockquote",row.quote?"Page "+row.page+" · "+row.quote:"No citation available");
   node(card,"p",row.decision?row.decision_reason:row.recall_note);
@@ -37,14 +56,14 @@ async function load(){
   node(card,"button","Download original").onclick=()=>run(async()=>{
     const url=URL.createObjectURL(await api("evidence/"+row.id,null,true));const a=document.createElement("a");a.href=url;a.download=row.file;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)
   });
-  if(!row.decision){
+  if(pending){
    const form=node(card,"form","");const choice=node(node(form,"label","Decision "),"select","");
-   for(const value of ["","accept","reject","escalate"])choice.add(new Option(value||"Choose…",value));choice.required=true;
+   for(const value of (row.decision?["","accept","reject"]:["","accept","reject","escalate"]))choice.add(new Option(value||"Choose…",value));choice.required=true;
    const why=node(node(form,"label","Reviewer reason"),"textarea","");why.required=true;why.minLength=4;why.maxLength=800;
    const standing=node(node(form,"label","Allow future suggestions from this ruling "),"input","");standing.type="checkbox";
    node(form,"button","Confirm decision");form.onsubmit=e=>{e.preventDefault();run(async()=>{
-    const result=await api("rule/"+row.id,{decision:choice.value,reason:why.value,standing:standing.checked});await load();
-    return result.synced?"Ruling saved and synced.":"Saved locally. Memory sync pending."
+    const result=await api("rule/"+row.id,{policy:me.policy,decision:choice.value,reason:why.value,standing:standing.checked});await load();
+    return !result.sync_required?"Decision saved locally.":result.synced?"Ruling saved and synced.":"Saved locally. Memory sync pending."
    })}
   }else if(row.active&&me.role==="admin")node(card,"button","Withdraw ruling").onclick=()=>{if(confirm("Withdraw this precedent and remove dependent suggestions?"))run(async()=>{
    const result=await api("withdraw/"+row.cited_ruling,{});await load();return result.status+(result.synced?"":". Memory sync unconfirmed.")
