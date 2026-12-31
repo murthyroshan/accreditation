@@ -2,9 +2,11 @@
 
 import csv
 import hashlib
+import json
 import os
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 from statistics import mean
 
@@ -28,6 +30,7 @@ engine.CACHE_DIR = engine.SEED_DIR
 
 os.environ["ACC_OFFLINE"] = "1"
 outputs = {}
+citations = []
 for case in cases:
     path = ROOT / "data" / case["path"]
     data = path.read_bytes()
@@ -39,6 +42,13 @@ for case in cases:
     item, out = review.read_document(
         path.name, data, ".pdf", metric, pack, review.PERIOD, {}
     )
+    if item.get("quote"):
+        pages = item.get("pages") or []
+        page = item["page"]
+        citations.append(
+            1 <= page <= len(pages)
+            and " ".join(item["quote"].split()) in " ".join(pages[page - 1].split())
+        )
     baseline = out.get("decision") or "review"
     # Frozen simulated recall from batch1/a05 only. No in-test learning.
     if baseline == "review" and item["defect_class"] == "missing_endorsement":
@@ -84,6 +94,13 @@ for i, mode in enumerate(("cached baseline", "simulated recall", "human confirma
         round(pending / 38, 3),
     )
     if labels:
+        decided = [k for k, r in outputs.items() if r[i] != "review"]
+        print(
+            "decision agreement among covered cases",
+            sum(outputs[k][i] == labels[k] for k in decided) / len(decided)
+            if decided
+            else None,
+        )
         approvals = [k for k, r in outputs.items() if r[i] == "accept"]
         tp = sum(labels[k] == "accept" for k in approvals)
         positives = list(labels.values()).count("accept")
@@ -99,3 +116,28 @@ for i, mode in enumerate(("cached baseline", "simulated recall", "human confirma
         print(
             "incorrect approvals / precision / recall unavailable pending independent labels"
         )
+
+
+print(
+    "Literal page matches",
+    sum(citations),
+    "of",
+    len(citations),
+    "quoted. Semantic correctness unverified.",
+)
+historical = json.loads((HERE / "replay_results.json").read_text())
+counts = Counter(c["path"].split("/")[0] for c in cases)
+for mode in ("off", "hindsight"):
+    steps = [r for r in historical[mode]["steps"] if r["batch"] in counts]
+    assert (
+        len(steps) == len(counts)
+        and {r["batch"]: r["documents"] for r in steps} == counts
+    )
+    print(
+        "Recorded batch totals only",
+        mode,
+        {
+            k: sum(r[k] for r in steps)
+            for k in ("documents", "reviewer", "settled_from_memory", "wrong")
+        },
+    )
