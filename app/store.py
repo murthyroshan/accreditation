@@ -61,16 +61,19 @@ CREATE TABLE IF NOT EXISTS circulars (        -- a reading of a circular; applie
 
 
 def db() -> sqlite3.Connection:
-    con = sqlite3.connect(DB_PATH, check_same_thread=False)
+    con = sqlite3.connect(DB_PATH, timeout=10, check_same_thread=False)
     con.row_factory = sqlite3.Row
     return con
 
 
 def init() -> None:
     with _lock, db() as con:
+        con.execute("PRAGMA journal_mode=WAL")
         con.executescript(SCHEMA)
+        con.execute("CREATE INDEX IF NOT EXISTS item_digest ON items(sha)")
+        con.execute("CREATE INDEX IF NOT EXISTS ruling_scope ON rulings(institution,active,defect_class)")
         # columns added after the first release, for databases made before them
-        for table, col in (("items", "judgement"), ("items", "page_text"), ("rulings", "source_text"),
+        for table, col in (("items", "category"), ("items", "judgement"), ("items", "page_text"), ("rulings", "source_text"),
                            ("items", "resubmission"), ("items", "activity_date"), ("items", "img_hash"),
                            ("items", "double_claim"), ("items", "settled_by"),
                            ("items", "unsettled_at"), ("rulings", "origin"), ("rulings", "origin_ref"),

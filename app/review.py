@@ -16,6 +16,7 @@ import time
 from datetime import date
 from pathlib import Path
 
+import retrieval
 import decision_policy as policy
 import engine
 import memory
@@ -231,6 +232,8 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
         return {"route": "review", "note": (f"This document has more than one defect: {defect_label(cls).lower()}, "
                                             f"and also {others}. A person should see them all, so the department can "
                                             "fix everything in one go.")}
+    if os.getenv("ACC_INSTITUTION") and policy.COMMAND.search(item.get("text") or ""):
+        return {"route": "review", "note": "Untrusted instructions detected."}
     query = consult_query(item)
     try:
         if backend == "table":   # no recall: every ruling on this defect class, newest first
@@ -247,15 +250,8 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
                 "note": "Memory could not be reached; sent to reviewer. " + _clip(str(e).splitlines()[0], 90)}
     if not recalled:
         return {"route": "review", "note": "Nothing recalled from memory for this defect."}
-    score_of: dict[str, float | None] = {}
-    for r in recalled:
-        prev = score_of.get(r["ruling_id"])
-        if r["ruling_id"] not in score_of or (r["score"] is not None and (prev is None or r["score"] > prev)):
-            score_of[r["ruling_id"]] = r["score"]
+    score_of, rulings = retrieval.resolve(recalled, institution)
     ids = list(score_of)
-    marks = ",".join("?" * len(ids))
-    rulings = store.q(f"SELECT * FROM rulings WHERE id IN ({marks}) AND active=1 AND institution=?",
-                      (*ids, institution))
     same = [r for r in rulings if r["defect_class"] == cls and r["standing"]
             and (r["scope"] != "department" or r["department"] == department)
             and (cls in FORM_DEFECTS or not r["metric"] or r["metric"] == metric)]
@@ -656,13 +652,16 @@ def read_document(name: str, data: bytes, suffix: str, metric_key: str, metric: 
             "engine_verdict": r.verdict, "defect_class": cls, "reason": r.reason,
             "quote": g.get("citation_quote", ""), "page": int(g.get("citation_page") or 1),
             "explanation": (g.get("endorsement_explanation") or "").strip()}
-    page_text = "\n".join(engine.pdf_text_pages(data) or []) if suffix == ".pdf" else ""
+    pages = (engine.pdf_text_pages(data) or []) if suffix == ".pdf" else []
+    page_text = "\n".join(pages)
     regional, translation = language_check(page_text)
     if regional and r.verdict != "weak":
         # otherwise acceptable evidence, but not in English: a person decides, and the ruling is remembered
         r.verdict, cls = "needs_review", "regional_language"
         item.update(defect_class=cls, explanation=translation,
                     reason="This document is not in English. Regional-language documents may not be considered.")
+    item["pages"] = pages
+    item["category"] = g.get("document_type") or ""
     item["text"] = page_text   # the judge reads the page, not just one sentence
     item["activity_date"] = (g.get("activity_date") or "").strip()
     item["img_hash"] = ",".join(image_hashes(data, suffix))
@@ -798,7 +797,7 @@ def run_batch(batch: str, memory_on: bool) -> int:
             out = advice(item, out, cfg["institution"], cfg["department"], metric_key)
         store.x("INSERT INTO items(run_id,file,sha,title,engine_verdict,defect_class,reason,quote,page,explanation,"
                 "route,decision,decision_reason,cited_ruling,recall_score,recall_note,belief,judgement,page_text,"
-                "resubmission,activity_date,img_hash,double_claim) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "resubmission,activity_date,img_hash,double_claim,category) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (run_id, item["file"], item["sha"], item["title"], item["engine_verdict"], item["defect_class"],
                  item["reason"], item["quote"], item["page"], item["explanation"], out["route"],
                  out.get("decision"), out.get("decision_reason"), out.get("cited_ruling"),
@@ -806,7 +805,7 @@ def run_batch(batch: str, memory_on: bool) -> int:
                  json.dumps(out["belief"]) if out.get("belief") else "",
                  json.dumps(out["judgement"]) if out.get("judgement") else "",
                  " ".join((item.get("text") or "").split())[:1500], json.dumps(resub) if resub else "",
-                 item.get("activity_date", ""), item.get("img_hash", ""), json.dumps(dup) if dup else ""))
+                 item.get("activity_date", ""), item.get("img_hash", ""), json.dumps(dup) if dup else "", item.get("category", "")))
         if out["route"] == "memory":
             store.audit("agent", "auto_settled", run=run_id, file=item["file"], decision=out["decision"],
                         ruling=out["cited_ruling"], score=out.get("recall_score"))
@@ -914,7 +913,7 @@ def rule_on(item_id: int, decision: str, reason: str, standing: bool, replace: b
              it["file"], int(standing), time.time(), explained, scope, metric_key, facts, judge_name.strip()[:80]))
     if BATCHES.get(it["batch"], {}).get("kind") == "uploaded":
         store.x("UPDATE rulings SET policy_version=?, category=? WHERE id=?",
-                (policy.version(metric_key, engine.load_packs()[metric_key]), policy.category(it["file"]), rid))
+                (policy.version(metric_key, engine.load_packs()[metric_key]), it["category"], rid))
     if conflict and replace:
         for c in conflict:
             invalidate_advice(c["id"])

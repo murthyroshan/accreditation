@@ -128,7 +128,7 @@ def client():
             raise MemoryUnavailable("Set HINDSIGHT_API_KEY in app/.env")
         from hindsight_client import Hindsight
         _client = _Announced(Hindsight(base_url=(os.environ.get("HINDSIGHT_BASE_URL") or DEFAULT_BASE_URL).rstrip("/"),
-                            api_key=os.environ["HINDSIGHT_API_KEY"], timeout=120.0))
+                            api_key=os.environ["HINDSIGHT_API_KEY"], timeout=20.0 if os.getenv("ACC_INSTITUTION") else 120.0))
     return _client
 
 

@@ -12,6 +12,7 @@ the demo. There is no local imitation of Hindsight: when memory is out of reach,
 from __future__ import annotations
 
 import json
+import os
 import re
 import threading
 import time
@@ -234,8 +235,18 @@ def letter_check(file: str) -> dict:
         raise ValueError("That document is not in the Judge Lab.")
     t0 = time.perf_counter()
     metric = engine.load_packs()[review.METRIC_KEY]
-    item, out = review.read_document(file, (LETTER_DIR / file).read_bytes(), ".pdf", review.METRIC_KEY, metric,
-                                     review.PERIOD, {})
+    data = (LETTER_DIR / file).read_bytes()
+    offline = not os.getenv("GEMINI_API_KEY") or os.getenv("ACC_OFFLINE") == "1"
+    if offline:
+        # Local structural check for the three allowlisted fictional reports only.
+        text = " ".join(" ".join(engine.pdf_text_pages(data) or []).split())
+        supported = all(x in text for x in ("SYNTHETIC TEST DOCUMENT", "Sd/- Principal", "OFFICE STAMP"))
+        supported = supported and bool(re.search(r"Date of the activity: \d+ \w+ 2024", text))
+        supported = supported and bool(re.search(r"\d+ (villagers|residents)", text))
+        item = {"title": file, "text": text, "reason": "Check signature, date and community participation."}
+        out = {"route": "clean" if supported else "review"}
+    else:
+        item, out = review.read_document(file, data, ".pdf", review.METRIC_KEY, metric, review.PERIOD, {})
     checker = out["route"]
     letter = letter_state()["letter"]
     if checker == "clean" and letter and not memory.configured():
@@ -243,7 +254,7 @@ def letter_check(file: str) -> dict:
     out = review.against_letters(item, out, LAB)
     if out.get("memory_down"):
         raise ValueError("Hindsight could not compare this file with the letter. " + out["note"].split("look. ")[-1])
-    return {"file": file, "title": item["title"], "text": " ".join(item["text"].split()), "checker_passed": checker == "clean",
+    return {"offline_checker": offline, "file": file, "title": item["title"], "text": " ".join(item["text"].split()), "checker_passed": checker == "clean",
             "checker_reason": item["reason"] if checker != "clean" else "", "passed": out["route"] == "clean",
             "compared": bool(letter) and checker == "clean", "letter": out.get("cited_ruling") or "",
             "why": (out.get("judgement") or {}).get("why") or out.get("note", ""),

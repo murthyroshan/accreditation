@@ -7,7 +7,7 @@ import decision_policy as policy
 
 
 def sample(change=None, extra=False, score=.92, text="missing seal"):
-    item = dict(text=text, quote="missing seal", page=1, file="doc.pdf", defect_class="seal")
+    item = dict(text=text, pages=[text], category="report", quote="missing seal", page=1, file="doc.pdf", defect_class="seal")
     result = dict(route="memory", recall_score=score, cited_ruling="R1", decision="reject")
     row = dict(id="R1", institution="A", department="D", scope="department", metric="M", active=1,
                standing=1, policy_version="v", category="report", defect_class="seal", decision="reject",

@@ -58,3 +58,17 @@ def test_confirm(desk):
     assert desk.post("/api/rule/1", headers=auth("reviewer"), json=data).json()["ruling"] == "R-001"
     assert desk.post("/api/rule/1", headers=auth("reviewer"), json=data).status_code == 409
     assert desk.post("/api/withdraw/R-001", headers=auth("admin")).is_success
+
+
+def test_snapshot(desk, tmp_path):
+    import snapshot
+    import sqlite3
+    root = private.store.DB_PATH.parent
+    (root / "uploads").mkdir()
+    (root / "uploads/report.pdf").write_bytes(b"fixture")
+    private.store.meta_set("test", "known")
+    dest = tmp_path / "snapshot"
+    snapshot.backup(root, dest)
+    with sqlite3.connect(dest / "desk.db") as db:
+        assert db.execute("select v from meta where k='test'").fetchone() == ("known",)
+    assert (dest / "uploads/report.pdf").read_bytes() == b"fixture"
