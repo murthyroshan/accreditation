@@ -191,3 +191,73 @@ def test_no_ruling_from_untrusted_text(desk, monkeypatch):
     )
     rows = private.memory.recall_rulings("isolated", "fixture")
     assert [r["ruling_id"] for r in rows] == ["R-003"]
+
+
+def submit_sample(desk):
+    pdf = sorted(private.review.batch_dir("batch2").glob("*.pdf"))[0]
+    return desk.post("/api/submit", headers=auth("user"), files={"file": (pdf.name,pdf.read_bytes())})
+
+
+def decide(desk, decision="reject", **fields):
+    return desk.post("/api/rule/1", headers=auth("reviewer"), json={"reason":"Verify signature", "decision":decision, **fields})
+
+
+def test_final_after_escalation(desk):
+    assert submit_sample(desk).is_success
+    assert decide(desk,"escalate").is_success
+    assert decide(desk).is_success
+    assert len(private.store.q("SELECT * FROM rulings")) == 2
+    assert decide(desk).status_code == 409
+
+
+def test_policy_restart(desk,monkeypatch):
+    assert submit_sample(desk).is_success
+    private.store.x("UPDATE items SET recall_note='stale',cited_ruling='R-099',recall_score=.97")
+    old=desk.get("/api/me",headers=auth("user")).json()["policy"]
+    monkeypatch.setenv("ACC_POLICY_REVISION","new")
+    fresh=TestClient(private.create())
+    row=fresh.get("/api/queue",headers=auth("admin")).json()[0]
+    assert row["cited_ruling"] is None and row["recall_note"]!="stale"
+    assert decide(fresh,policy=old).status_code == 409
+
+
+def test_retry_failed_processing(desk,monkeypatch):
+    with monkeypatch.context() as m:
+        def fail(*args,**kwargs):
+            raise RuntimeError("interrupted")
+        m.setattr(private.review,"run_batch",fail)
+        try:
+            response=submit_sample(desk)
+            assert response.status_code==503
+        except RuntimeError:
+            pass
+    assert not private.store.q("SELECT * FROM upload_sets")
+    assert not list(private.review.UPLOADS.glob("sets/*"))
+    assert submit_sample(desk).is_success
+
+
+def test_configured_cycle(desk,monkeypatch):
+    monkeypatch.setenv("ACC_CYCLE_START","2027-07-01")
+    monkeypatch.setenv("ACC_CYCLE_END","2028-06-30")
+    fresh=TestClient(private.create())
+    assert submit_sample(fresh).is_success
+    batch=private.store.q("SELECT batch FROM runs")[0]["batch"]
+    assert tuple(map(str,private.review.BATCHES[batch]["period"]))==("2027-07-01","2028-06-30")
+
+
+def test_integrity_and_rollback(desk,monkeypatch):
+    import sqlite3
+    db=private.store
+    with pytest.raises(sqlite3.IntegrityError):
+        db.x("INSERT INTO items(run_id,sha) VALUES(9999,'absent')")
+    assert submit_sample(desk).is_success
+    original=db.audit
+    def fail(actor,action,**kwargs):
+        if action=="confirmed":
+            raise RuntimeError("audit unavailable")
+        original(actor,action,**kwargs)
+    monkeypatch.setattr(db,"audit",fail)
+    with pytest.raises(RuntimeError):
+        decide(desk)
+    assert not db.q("SELECT * FROM rulings")
+    assert db.q("SELECT decision FROM items")[0]["decision"] is None

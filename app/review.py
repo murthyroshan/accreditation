@@ -741,7 +741,7 @@ def invalidate_advice(rid):
             "WHERE route='review' AND decision IS NULL AND cited_ruling=? AND recall_note LIKE 'Human confirmation%'", (rid,))
 
 
-def run_batch(batch: str, memory_on: bool) -> int:
+def run_batch(batch: str, memory_on: bool, *, prepared=None) -> int:
     cfg = BATCHES[batch]
     packs = engine.load_packs()
     metric_key = cfg.get("metric", METRIC_KEY)
@@ -750,11 +750,14 @@ def run_batch(batch: str, memory_on: bool) -> int:
                      (batch, cfg["institution"], cfg["department"], int(memory_on), time.time()))
     store.audit("system", "run_started", run=run_id, batch=batch, memory_on=memory_on)
     memory_down = False
-    if memory_on and BACKEND == "hindsight" and memory.configured() and unstored(cfg["institution"]):
+    if prepared is None and memory_on and BACKEND == "hindsight" and memory.configured() and unstored(cfg["institution"]):
         retry_unstored(cfg["institution"])   # rulings that missed Hindsight earlier get another chance first
     files = sorted(p for p in batch_dir(batch).iterdir() if p.suffix.lower() in MIME)
-    for f, (item, out) in zip(files, read_all(files, metric_key, metric, cfg.get("period", PERIOD))):
-        if out["route"] == "review":
+    results = prepared if prepared is not None else read_all(files, metric_key, metric, cfg.get("period", PERIOD))
+    for f, (item, out) in zip(files, results, strict=True):
+        if prepared is not None:
+            pass
+        elif out["route"] == "review":
             out["note"] = "Memory is off." if not memory_on else ""
             if memory_on and memory_down:
                 # one failed attempt is enough: do not make every remaining document wait for a timeout
@@ -920,6 +923,11 @@ def rule_on(item_id: int, decision: str, reason: str, standing: bool, replace: b
             store.x("UPDATE rulings SET active=0, superseded_by=? WHERE id=?", (rid, c["id"]))
     store.x("UPDATE items SET route='review', decision=?, decision_reason=?, cited_ruling=? WHERE id=?",
             (decision, reason.strip(), rid, item_id))
+    if os.getenv("ACC_INSTITUTION"):
+        if standing:
+            store.x("INSERT INTO sync_jobs(rid,operation) VALUES(?, 'retain')", (rid,))
+        store.audit("reviewer", "ruling", ruling=rid, item=item_id, decision=decision, scope=scope)
+        return {"ruling": rid, "retained_in_memory": False}
     stored, err = False, ""
     try:
         if BACKEND != "hindsight":
@@ -1017,6 +1025,10 @@ def withdraw(ruling_id: str, reason: str = "") -> dict:
     why = reason.strip() or "Withdrawn by the reviewer."
     store.x("UPDATE rulings SET active=0 WHERE id=?", (ruling_id,))
     invalidate_advice(ruling_id)
+    if os.getenv("ACC_INSTITUTION"):
+        store.x("INSERT OR REPLACE INTO sync_jobs(rid,operation) VALUES(?, 'withdraw')", (ruling_id,))
+        store.audit("reviewer", "ruling_withdrawn", ruling=ruling_id, reason=why)
+        return {"facts_invalidated": 0, "memory_error": "pending"}
     forgotten, err = 0, ""
     try:
         forgotten = memory.invalidate_ruling(bank_for(r[0]["institution"]), ruling_id, why)
@@ -1945,7 +1957,7 @@ def register_upload(files: list[tuple[str, bytes]], institution: str, department
         raise ValueError("unknown metric")
     docs = unpack(files)
     n = (store.q("SELECT COUNT(*) c FROM upload_sets")[0]["c"] or 0) + 1
-    sid = f"up_{n:03d}_{int(time.time()) % 100000}"
+    sid = ("up_" + os.urandom(16).hex()) if os.getenv("ACC_INSTITUTION") else f"up_{n:03d}_{int(time.time()) % 100000}"
     folder = UPLOADS / "sets" / sid
     folder.mkdir(parents=True, exist_ok=True)
     taken: set = set()

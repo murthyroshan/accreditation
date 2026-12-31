@@ -15,7 +15,7 @@ COMMAND = re.compile(
 def version(metric, pack):
     return hashlib.sha256(
         json.dumps(
-            [metric, pack, os.getenv("ACC_POLICY_REVISION", "")],
+            [metric, pack, os.getenv("ACC_POLICY_REVISION", ""), os.getenv("ACC_CYCLE_START"), os.getenv("ACC_CYCLE_END")],
             sort_keys=True,
             default=str,
         ).encode()

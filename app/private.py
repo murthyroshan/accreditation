@@ -12,6 +12,7 @@ from typing import Literal
 import decision_policy
 import engine
 import ingestion
+import lifecycle
 import memory
 import review
 import store
@@ -25,6 +26,7 @@ class Decision(BaseModel):
     decision: Literal["accept", "reject", "escalate"]
     reason: str = Field(min_length=4, max_length=800)
     standing: bool = False
+    policy: str | None = None
 
 
 def create():
@@ -45,9 +47,11 @@ def create():
     policy_id = decision_policy.version(review.METRIC_KEY, pack)
     engine.CACHE_DIR = root / ("cache-" + policy_id)
     store.init()
-    review.load_uploads()
+    store.migrate_private()
+    period = lifecycle.cycle()
+    lifecycle.recover(tenant,policy_id,period)
     api = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-    lock = threading.Lock()
+    slots = threading.BoundedSemaphore(2)
     requests: dict[str, int] = {}
     window = 0
 
@@ -171,19 +175,28 @@ def create():
             ingestion.validate(name, data)
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
-        with lock:
-            digest = hashlib.sha256(data).hexdigest()
-            if not store.q("SELECT id FROM items WHERE sha=?", (digest,)):
-                batch = review.register_upload(
-                    [(name, data)], tenant, "Intake", review.METRIC_KEY
-                )
-                review.run_batch(batch, memory.configured())
-            return {"status": "Submitted for human review"}
+        if not slots.acquire(blocking=False):
+            raise HTTPException(429)
+        try:
+            lifecycle.submit(name,data,tenant,period,policy_id)
+        except Exception as exc:
+            raise HTTPException(503,"Processing interrupted. Retry the same file.") from exc
+        finally:
+            slots.release()
+        return {"status":"Submitted for human review"}
 
     @api.post("/api/rule/{i}")
     def rule(i: int, body: Decision, request: Request):
-        with lock:
-            if item(i)["decision"] is not None:
+        with store.transaction():
+            row=item(i)
+            if (store.meta_get("policy") != policy_id or
+                (body.policy is not None and body.policy != policy_id[:12]) or
+                (store.meta_get("require_policy") and not body.policy)):
+                raise HTTPException(409,"Policy changed. Reload before confirming.")
+            if row["decision"] == "escalate" and body.decision != "escalate":
+                store.x("UPDATE rulings SET active=0 WHERE id=?",(row["cited_ruling"],))
+                store.audit(request.state.actor,"escalation_resolved",previous=row["cited_ruling"],item=i)
+            elif row["decision"] is not None:
                 raise HTTPException(409, "Already reviewed")
             if len(body.reason.strip()) < 4:
                 raise HTTPException(400)
@@ -201,7 +214,7 @@ def create():
 
     @api.post("/api/withdraw/{rid}")
     def withdraw(rid: str, request: Request):
-        with lock:
+        with store.transaction():
             if not store.q(
                 "SELECT id FROM rulings WHERE id=? AND institution=? AND active=1",
                 (rid, tenant),

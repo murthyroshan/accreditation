@@ -62,6 +62,7 @@ CREATE TABLE IF NOT EXISTS circulars (        -- a reading of a circular; applie
 
 def db() -> sqlite3.Connection:
     con = sqlite3.connect(DB_PATH, timeout=10, check_same_thread=False)
+    con.execute("PRAGMA foreign_keys=ON")
     con.row_factory = sqlite3.Row
     return con
 
@@ -84,11 +85,15 @@ def init() -> None:
 
 
 def q(sql: str, args: tuple = ()) -> list[dict]:
+    if conn := getattr(_local, "connection", None):
+        return [dict(r) for r in conn.execute(sql, args)]
     with _lock, db() as con:
         return [dict(r) for r in con.execute(sql, args).fetchall()]
 
 
 def x(sql: str, args: tuple = ()) -> int:
+    if conn := getattr(_local, "connection", None):
+        return conn.execute(sql, args).lastrowid
     with _lock, db() as con:
         cur = con.execute(sql, args)
         con.commit()
@@ -137,3 +142,51 @@ def load_seed() -> bool:
             cols = [c for c in r if c in have]
             x(f"INSERT INTO {table}({','.join(cols)}) VALUES({','.join('?' * len(cols))})", tuple(r[c] for c in cols))
     return True
+
+# A private request can group the existing review helpers in one SQLite commit.
+from contextlib import contextmanager
+_local = threading.local()
+
+
+@contextmanager
+def transaction():
+    if getattr(_local, "connection", None):
+        raise RuntimeError("Nested write transaction")
+    connection = db()
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        _local.connection = connection
+        yield connection
+        connection.commit()
+    except BaseException:
+        connection.rollback()
+        raise
+    finally:
+        _local.connection = None
+        connection.close()
+
+
+def migrate_private():
+    """Rebuild only the private desk table, preserving all legacy extension columns."""
+    with transaction() as con:
+        version = con.execute("PRAGMA user_version").fetchone()[0]
+        if version > 1:
+            raise RuntimeError("Unsupported private schema")
+        if version == 0:
+            for table, field, target in (("runs", "batch TEXT", "batch TEXT NOT NULL REFERENCES upload_sets(id)"),
+                                         ("items", "run_id INTEGER", "run_id INTEGER NOT NULL REFERENCES runs(id)")):
+                ddl = con.execute("SELECT sql FROM sqlite_master WHERE name=?", (table,)).fetchone()[0]
+                if field not in ddl:
+                    raise RuntimeError("Unrecognized schema; restore a verified snapshot")
+                con.execute(ddl.replace("CREATE TABLE "+table, "CREATE TABLE new_"+table, 1).replace(field,target,1))
+                con.execute(f"INSERT INTO new_{table} SELECT * FROM {table}")
+                con.execute(f"DROP TABLE {table}")
+                con.execute(f"ALTER TABLE new_{table} RENAME TO {table}")
+            con.execute("CREATE UNIQUE INDEX unique_document ON items(sha)")
+            con.execute("CREATE UNIQUE INDEX unique_submission ON runs(batch)")
+            con.execute("CREATE INDEX pending_ruling ON items(cited_ruling,decision)")
+            con.execute("PRAGMA user_version=1")
+        con.execute("CREATE TABLE IF NOT EXISTS sync_jobs(rid TEXT PRIMARY KEY REFERENCES rulings(id), "
+                    "operation TEXT NOT NULL, attempts INTEGER DEFAULT 0, retry_at REAL DEFAULT 0)")
+        if con.execute("PRAGMA foreign_key_check").fetchone():
+            raise RuntimeError("Private integrity failure")
