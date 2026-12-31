@@ -1,3 +1,5 @@
+> **Vijay branch pilot** — See [private setup, access boundaries and judging report](docs/PRIVATE_REVIEW.md). The original guide below describes the legacy demonstration and historical results. The updated Render blueprint serves the synthetic offline walkthrough only. Keep institutional evidence out of the legacy demo.
+
 <p align="center"><img src="docs/banner.svg" alt="Accreditation. Rule once, never again. A report is returned for having no seal, Hindsight learns the ruling, and the next report is settled from it." width="100%"></p>
 
 <p align="center">
