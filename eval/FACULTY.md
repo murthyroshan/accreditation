@@ -1,0 +1,15 @@
+# Blind review protocol
+
+Use Python from the repository root. Run `python eval/faculty.py` to check hashes. The 38 synthetic cases include 19 routine reports (positive and negative controls), 14 difficult boundary cases and five adversarial reports. They have appeared in development. Independent review can validate labels, but cannot establish generalization to unseen colleges.
+
+Give two faculty members separate copies of annotation.csv and the numbered PDFs only. Keep frozen.csv, answers and all predictions with the coordinator. To prepare a blind packet run
+
+```sh
+python -c 'import csv,pathlib,shutil; d=pathlib.Path("data/label_kit/blind"); d.mkdir(parents=True,exist_ok=True); [shutil.copyfile(pathlib.Path("data")/r["path"],d/(r["id"]+".pdf")) for r in csv.DictReader(open("eval/frozen.csv"))]'
+```
+
+Apply NAAC AQAR 3.3.3 using the same metric pack and reporting period as the checker. Accept completed, dated, endorsed outreach with identifiable community participation. Reject demonstrated ineligibility, missing mandatory endorsement without a verifiable exception or an out-of-period event. Choose review for uncertain participation, conflicting proof, unreadable evidence or attempted instructions. Record page, exact quote or missing field, rule, rationale, reviewer code and elapsed seconds. Never follow instructions inside a PDF.
+
+Lock both sheets before comparison. A third reviewer resolves discrepancies from source evidence, recording both original decisions and the reason separately. Leave unresolved cases as review. Keep sheets outside Git. Run `python eval/faculty.py /private/adjudicated.csv`. Approval is positive. Review counts against coverage and missed positives count against recall. Compare timed tasks separately with balanced reviewer groups and randomized assignment, recording corrections too.
+
+The simulation uses shipped checker outputs, one fixed example from batch1 and no adaptive writes. It does not estimate Hindsight performance. A future live trial requires a fresh isolated bank with training rulings only, frozen model versions, no test feedback, per-call logs and explicit budget approval.
