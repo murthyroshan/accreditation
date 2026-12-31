@@ -1,3 +1,5 @@
+> Current private operating instructions and measured results are in [RELEASE_CHECK.md](RELEASE_CHECK.md). Use those instructions where they differ below.
+
 # Private reviewer pilot and judging notes
 
 ## Choose the entry point
