@@ -29,7 +29,7 @@ if os.environ.get("DEMO_SEED") == "1":
 review.load_uploads()   # uploaded sets survive a restart
 
 # When hosted, every action that changes anything or calls a paid service needs the demo key, and there is a
-# daily cap on such actions. Reading is open. On a laptop with no APP_PASSWORD set, nothing is locked.
+# daily cap on such actions. Use only fictional data. On a laptop with no APP_PASSWORD set, nothing is locked.
 PASSWORD = os.environ.get("APP_PASSWORD", "")
 DAILY_LIMIT = int(os.environ.get("DAILY_ACTION_LIMIT", "400"))
 
@@ -43,6 +43,13 @@ def _this_machine(request) -> bool:
 
 @app.middleware("http")
 async def gate(request, call_next):
+    path = request.url.path
+    if os.getenv("ACC_INSTITUTION"):
+        return JSONResponse({"detail": "Use the private application."}, 403)
+    if PASSWORD and request.method != "POST" and path not in {"/", "/m", "/api/health", "/api/phone/session"}:
+        if not path.startswith("/api/lab/") and not hmac.compare_digest(
+                request.headers.get("x-demo-key", "").encode(), PASSWORD.encode()):
+            return JSONResponse({"detail": "Demo key required."}, 401)
     by_phone = request.url.path == "/m" or request.url.path.startswith("/api/phone/")
     if not PASSWORD and not by_phone and request.url.path != "/api/health" and not _this_machine(request):
         # started for the phone check with no demo key set: other devices on the Wi-Fi get the phone page only
@@ -51,7 +58,7 @@ async def gate(request, call_next):
     if request.method == "POST" and PASSWORD:
         paired = request.url.path == "/api/phone/check" and phone.get(request.headers.get("x-phone-code", ""))
         if not paired and not hmac.compare_digest(request.headers.get("x-demo-key", ""), PASSWORD):
-            return JSONResponse({"detail": "Enter the demo key to run or change anything. Reading is open."}, 401)
+            return JSONResponse({"detail": "Enter the demo key to run or change anything. Use only fictional data."}, 401)
         day = time.strftime("%Y%m%d")
         used = int(store.meta_get(f"actions_{day}", "0"))
         if used >= DAILY_LIMIT:
@@ -247,7 +254,7 @@ def handbook(institution: str, learned: int = 0):
 @app.post("/api/withdraw")
 def withdraw(payload: dict = Body(...)):
     try:
-        return {"ok": True, **review.withdraw(str(payload["ruling_id"]), str(payload.get("reason") or ""))}
+        return {"ok": True, **review.ripple(str(payload["ruling_id"]), str(payload.get("reason") or ""))}
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
 

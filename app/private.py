@@ -1,0 +1,156 @@
+"""One tenant per process and storage namespace. No legacy routes are mounted."""
+import hashlib
+import hmac
+import json
+import os
+import threading
+import time
+from pathlib import Path
+from typing import Literal
+
+from fastapi import FastAPI, HTTPException, Request, UploadFile
+from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
+from pydantic import BaseModel, Field, ConfigDict
+
+import engine
+import ingestion
+import memory
+import review
+import store
+
+
+class Decision(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    decision: Literal["accept", "reject", "escalate"]
+    reason: str = Field(min_length=4, max_length=800)
+    standing: bool = False
+
+
+def create():
+    tenant = os.environ["ACC_INSTITUTION"].strip()
+    users = json.loads(os.environ["ACC_USERS"])
+    if not tenant or not users or len({v["digest"] for v in users.values()}) != len(users):
+        raise RuntimeError("Require distinct accounts and an institution")
+    namespace = hashlib.sha256(tenant.encode()).hexdigest()
+    root = Path(os.environ["ACC_ROOT"]).resolve() / namespace
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    store.DB_PATH = root / "desk.db"
+    review.UPLOADS = root / "uploads"
+    engine.CACHE_DIR = root / "cache"
+    store.init()
+    review.load_uploads()
+    api = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    lock = threading.Lock()
+    requests = {}
+    window = 0
+
+    @api.middleware("http")
+    async def gate(request: Request, call_next):
+        nonlocal window
+        path = request.url.path
+        if path in {"/", "/api/health"} and request.method == "GET":
+            return await call_next(request)
+        if request.method not in {"POST", "GET"}:
+            return JSONResponse({}, 405)
+        current = int(time.monotonic() // 60)
+        if current != window:
+            window = current
+            requests.clear()
+        key = request.client.host if request.client else "unknown"
+        requests[key] = requests.get(key, 0) + 1
+        if requests[key] > 90:
+            return JSONResponse({}, 429)
+        auth = request.headers.get("authorization", "")
+        digest = hashlib.sha256(auth[7:].encode()).hexdigest()
+        actor = next((a for a, u in users.items() if u["institution"] == tenant and
+                      hmac.compare_digest(u["digest"], digest)), None)
+        if not actor or not auth.startswith("Bearer ") or len(auth) < 39:
+            return JSONResponse({}, 401)
+        role = users[actor]["role"]
+        if role not in {"admin", "reviewer", "user"} or (role == "user" and path not in {"/api/me", "/api/submit"}):
+            return JSONResponse({}, 403)
+        if path.startswith("/api/withdraw/") and role != "admin":
+            return JSONResponse({}, 403)
+        request.state.actor = actor
+        request.state.role = role
+        if request.method == "POST":
+            size = request.headers.get("content-length", "")
+            cap = ingestion.LIMIT + 4096 if path == "/api/submit" else 8192
+            if not size.isdecimal() or len(size) > 9 or int(size) > cap or "transfer-encoding" in request.headers:
+                return JSONResponse({}, 413)
+        response = await call_next(request)
+        response.headers.update({"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+        if request.method == "POST":
+            store.audit(actor, "private_action", route=request.scope.get("route").path if request.scope.get("route") else "unknown",
+                        status=response.status_code)
+        return response
+
+    @api.get("/")
+    def home():
+        return HTMLResponse(Path(__file__).with_name("desk.html").read_text())
+
+    @api.get("/api/health")
+    def health():
+        return {"ok": bool(store.q("SELECT 1")), "memory_configured": memory.configured(),
+                "checker_configured": bool(os.getenv("GEMINI_API_KEY"))}
+
+    @api.get("/api/me")
+    def me(request: Request):
+        return {"institution": tenant, "role": request.state.role, "metric": review.METRIC_KEY}
+
+    @api.get("/api/queue")
+    def queue():
+        return store.q("SELECT i.id,i.file,i.page,i.quote,i.reason,i.decision,i.decision_reason,i.recall_note,"
+                       "i.cited_ruling,i.recall_score,t.active FROM items i JOIN runs r ON r.id=i.run_id "
+                       "LEFT JOIN rulings t ON t.id=i.cited_ruling WHERE r.institution=? ORDER BY i.id DESC", (tenant,))
+
+    def item(i):
+        rows = store.q("SELECT i.*,r.batch FROM items i JOIN runs r ON r.id=i.run_id "
+                       "WHERE r.institution=? AND i.id=?", (tenant, i))
+        if not rows:
+            raise HTTPException(404)
+        return rows[0]
+
+    @api.get("/api/evidence/{i}")
+    def evidence(i: int):
+        row = item(i)
+        p = (review.batch_dir(row["batch"]) / row["file"]).resolve()
+        if review.UPLOADS.resolve() not in p.parents or not p.is_file():
+            raise HTTPException(404)
+        return FileResponse(p, filename=p.name, media_type="application/octet-stream")
+
+    @api.post("/api/submit")
+    def submit(file: UploadFile):
+        data = file.file.read(ingestion.LIMIT + 1)
+        name = file.filename or ""
+        try:
+            ingestion.validate(name, data)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        with lock:
+            digest = hashlib.sha256(data).hexdigest()
+            if not store.q("SELECT id FROM items WHERE sha=?", (digest,)):
+                batch = review.register_upload([(name, data)], tenant, "Intake", review.METRIC_KEY)
+                review.run_batch(batch, memory.configured())
+            return {"status": "Submitted for human review"}
+
+    @api.post("/api/rule/{i}")
+    def rule(i: int, body: Decision, request: Request):
+        with lock:
+            if item(i)["decision"] is not None:
+                raise HTTPException(409, "Already reviewed")
+            if len(body.reason.strip()) < 4:
+                raise HTTPException(400)
+            result = review.rule_on(i, body.decision, body.reason, body.standing, judge_name=request.state.actor)
+            store.audit(request.state.actor, "confirmed", item=i, ruling=result["ruling"])
+            return {"ruling": result["ruling"], "synced": result["retained_in_memory"]}
+
+    @api.post("/api/withdraw/{rid}")
+    def withdraw(rid: str, request: Request):
+        with lock:
+            if not store.q("SELECT id FROM rulings WHERE id=? AND institution=? AND active=1", (rid, tenant)):
+                raise HTTPException(404)
+            result = review.ripple(rid, "Administrator withdrawal")
+            store.audit(request.state.actor, "withdrawn", ruling=rid)
+            return {"status": "Withdrawn locally", "synced": not bool(result.get("memory_error"))}
+    return api

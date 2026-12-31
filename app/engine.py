@@ -50,7 +50,7 @@ _client = None
 def client() -> genai.Client:
     global _client
     if _client is None:
-        _client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+        _client = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options=types.HttpOptions(timeout=20000))
     return _client
 
 
@@ -154,6 +154,8 @@ def _ask(data: bytes, mime: str, model: str, system: str, prompt: str, schema: d
     for known in (cp, SEED_DIR / cp.name):
         if known.exists():
             return json.loads(known.read_text(encoding="utf-8")) | {"cached": True}
+    if not os.getenv("GEMINI_API_KEY") or os.getenv("ACC_OFFLINE") == "1":
+        raise RuntimeError("No recorded verdict available offline")
     last_err = None
     for attempt in range(4):  # retry on overload / rate limit
         try:

@@ -1,22 +1,9 @@
-# Blueprint for hosting on Render. The three secrets are entered in Render's dashboard, never in this file.
+# Offline public demonstration. No institutional credentials or model keys required.
 services:
   - type: web
     name: accreditation
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: cd app && python -m uvicorn main:app --host 0.0.0.0 --port $PORT
+    startCommand: cd app && python -m uvicorn public_demo:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
-    envVars:
-      - key: PYTHON_VERSION
-        value: 3.12.7
-      - key: GEMINI_API_KEY
-        sync: false
-      - key: HINDSIGHT_API_KEY
-        sync: false
-      - key: APP_PASSWORD
-        sync: false
-      - key: DEMO_SEED          # the free plan forgets its disk on every restart: open with the saved demo
-        value: "1"
-      - key: DAILY_ACTION_LIMIT
-        value: "400"

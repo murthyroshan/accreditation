@@ -2,6 +2,7 @@
 import csv
 import hashlib
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -22,12 +23,7 @@ training = {hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT / "data/ba
 engine.CACHE_DIR = engine.SEED_DIR
 
 
-def offline(*args):
-    raise RuntimeError("Missing recorded verdict")
-
-
-engine.client = offline
-engine.time = type("Offline", (), {"sleep": staticmethod(lambda _: None), "perf_counter": time.perf_counter})
+os.environ["ACC_OFFLINE"] = "1"
 outputs = {}
 for case in cases:
     path = ROOT / "data" / case["path"]

@@ -164,6 +164,9 @@ def epoch() -> str:
 
 
 def bank_for(institution: str) -> str:
+    if os.getenv("ACC_INSTITUTION"):
+        import hashlib
+        return "private-" + hashlib.sha256(institution.encode()).hexdigest() + "-" + epoch()
     return memory.bank_id(institution, epoch() + store.meta_get("round:" + institution, ""))
 
 
@@ -933,7 +936,7 @@ def rule_on(item_id: int, decision: str, reason: str, standing: bool, replace: b
         stored = True
         store.x("UPDATE rulings SET in_memory=1 WHERE id=?", (rid,))
     except Exception as e:  # noqa: BLE001
-        err = str(e)[:200]
+        err = "Memory unavailable" if os.getenv("ACC_INSTITUTION") else str(e)[:200]
     store.audit("reviewer", "ruling", ruling=rid, file=it["file"], defect=it["defect_class"], decision=decision,
                 reason=reason.strip(), scope=scope, metric=metric_key, exception_ruling=bool(explained),
                 retained_in_memory=stored, superseded=[c["id"] for c in conflict] if replace else [],
@@ -1019,7 +1022,7 @@ def withdraw(ruling_id: str, reason: str = "") -> dict:
     try:
         forgotten = memory.invalidate_ruling(bank_for(r[0]["institution"]), ruling_id, why)
     except Exception as e:  # noqa: BLE001
-        err = str(e)[:160]
+        err = "Memory unavailable" if os.getenv("ACC_INSTITUTION") else str(e)[:160]
     kept = _remember(r[0]["institution"],
                      f"Reviewer ruling {ruling_id} has been withdrawn by the reviewer and must no longer be applied. "
                      f"Reason: {why}", f"withdraw-{ruling_id}", ["ruling_event"])
