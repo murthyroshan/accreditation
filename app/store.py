@@ -74,7 +74,7 @@ def init() -> None:
                            ("items", "resubmission"), ("items", "activity_date"), ("items", "img_hash"),
                            ("items", "double_claim"), ("items", "settled_by"),
                            ("items", "unsettled_at"), ("rulings", "origin"), ("rulings", "origin_ref"),
-                           ("rulings", "judge_name")):
+                           ("rulings", "judge_name"), ("rulings", "policy_version"), ("rulings", "category")):
             if col not in {r[1] for r in con.execute(f"PRAGMA table_info({table})")}:
                 con.execute(f"ALTER TABLE {table} ADD COLUMN {col} TEXT DEFAULT ''")
         con.commit()

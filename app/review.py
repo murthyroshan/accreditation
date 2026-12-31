@@ -16,6 +16,7 @@ import time
 from datetime import date
 from pathlib import Path
 
+import decision_policy as policy
 import engine
 import memory
 import store
@@ -727,6 +728,17 @@ def read_all(files: list, metric_key: str, metric: dict, period: tuple) -> list[
 
     with ThreadPoolExecutor(max_workers=max(1, CHECK_WORKERS)) as pool:
         return list(pool.map(one, range(len(files))))
+def advice(item, out, institution, department, metric):
+    rows = store.q("SELECT * FROM rulings WHERE institution=? AND active=1", (institution,))
+    return policy.advise(item, out, institution, department, metric,
+                         policy.version(metric, engine.load_packs()[metric]), rows)
+
+
+def invalidate_advice(rid):
+    store.x("UPDATE items SET cited_ruling=NULL, recall_score=NULL, recall_note='Ruling inactive. Review again.' "
+            "WHERE route='review' AND decision IS NULL AND cited_ruling=? AND recall_note LIKE 'Human confirmation%'", (rid,))
+
+
 def run_batch(batch: str, memory_on: bool) -> int:
     cfg = BATCHES[batch]
     packs = engine.load_packs()
@@ -772,13 +784,15 @@ def run_batch(batch: str, memory_on: bool) -> int:
             line = (f"Resubmitted: '{resub['title']}' was returned for {resub['defect_label'].lower() or 'a defect'}"
                     + (f" ({resub['ruling']})" if resub["ruling"] else "") + f"; in this version that {fixed_text}.")
             out["note"] = (line + " " + (out.get("note") or "")).strip()
-            if memory_on and BACKEND == "hindsight":
+            if memory_on and BACKEND == "hindsight" and cfg.get("kind") != "uploaded":
                 _remember(cfg["institution"],
                           f"Resubmission at {cfg['institution']} ({cfg['department']}): the document "
                           f"'{resub['title']}', returned for {resub['defect_label'] or 'a defect'}, was sent again; "
                           f"the defect {fixed_text}.", f"resubmit-{run_id}-{item['sha'][:8]}", ["resubmission"])
             store.audit("system", "resubmission", run=run_id, file=item["file"], earlier_item=resub["item_id"],
                         defect=resub["defect_class"], fixed=resub["fixed"])
+        if cfg.get("kind") == "uploaded":
+            out = advice(item, out, cfg["institution"], cfg["department"], metric_key)
         store.x("INSERT INTO items(run_id,file,sha,title,engine_verdict,defect_class,reason,quote,page,explanation,"
                 "route,decision,decision_reason,cited_ruling,recall_score,recall_note,belief,judgement,page_text,"
                 "resubmission,activity_date,img_hash,double_claim) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -895,8 +909,12 @@ def rule_on(item_id: int, decision: str, reason: str, standing: bool, replace: b
             "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (rid, it["institution"], it["department"], it["defect_class"], decision, reason.strip(), it["quote"],
              it["file"], int(standing), time.time(), explained, scope, metric_key, facts, judge_name.strip()[:80]))
+    if BATCHES.get(it["batch"], {}).get("kind") == "uploaded":
+        store.x("UPDATE rulings SET policy_version=?, category=? WHERE id=?",
+                (policy.version(metric_key, engine.load_packs()[metric_key]), policy.category(it["file"]), rid))
     if conflict and replace:
         for c in conflict:
+            invalidate_advice(c["id"])
             store.x("UPDATE rulings SET active=0, superseded_by=? WHERE id=?", (rid, c["id"]))
     store.x("UPDATE items SET route='review', decision=?, decision_reason=?, cited_ruling=? WHERE id=?",
             (decision, reason.strip(), rid, item_id))
@@ -996,6 +1014,7 @@ def withdraw(ruling_id: str, reason: str = "") -> dict:
         raise ValueError("unknown or already withdrawn ruling")
     why = reason.strip() or "Withdrawn by the reviewer."
     store.x("UPDATE rulings SET active=0 WHERE id=?", (ruling_id,))
+    invalidate_advice(ruling_id)
     forgotten, err = 0, ""
     try:
         forgotten = memory.invalidate_ruling(bank_for(r[0]["institution"]), ruling_id, why)
@@ -1994,6 +2013,8 @@ def precheck(name: str, data: bytes, institution: str, department: str, metric_k
         out = consult(item, institution, department, metric_key)
     else:
         out = against_letters(item, out, institution, metric_key)
+    if os.getenv("ACC_INSTITUTION"):
+        out = advice(item, out, institution, department, metric_key)
     after = (store.q("SELECT MAX(id) m FROM runs")[0]["m"] or 0) + 1   # compare with everything checked so far
     dup = claimed_before(item, institution, after, "")
     resub = resubmission_of(item["title"], item["sha"], institution, after)
@@ -2025,6 +2046,8 @@ def precheck(name: str, data: bytes, institution: str, department: str, metric_k
     if dup:
         outcome, headline = "will_be_returned", (f"This activity is already claimed ({dup['how']}): "
                                                  f"'{dup['title']}', {dup['department']}. The accreditor counts it once.")
+    if os.getenv("ACC_INSTITUTION"):
+        outcome, headline = "reviewer_will_look", "Pending human verification"
     UPLOADS.mkdir(exist_ok=True)
     stored = f"{item['sha'][:16]}{suffix}"
     (UPLOADS / stored).write_bytes(data)
