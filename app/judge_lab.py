@@ -25,6 +25,7 @@ from datetime import date
 import engine
 import memory
 import review
+import second_look as checker
 import store
 
 LAB = "Lakeside College (fictional, Judge Lab)"
@@ -337,6 +338,30 @@ def teach(item_id: int, decision: str, reason: str, scope: str = "institution", 
     return {**out, "ruling_detail": _show(store.q("SELECT * FROM rulings WHERE id=?", (out["ruling"],))[0])}
 
 
+def _look_at(item_id: int, decision: str, reason: str) -> tuple[dict, dict]:
+    it = _item(item_id)
+    if decision not in ("accept", "reject"):
+        raise ValueError("Choose accept or reject.")
+    if not reason.strip():
+        raise ValueError("A reason is required before a ruling is saved.")
+    if len(reason) > MAX_WORDS:
+        raise ValueError(f"Keep the ruling under {MAX_WORDS} characters.")
+    return it, {"title": it["title"], "text": it["page_text"] or ""}
+
+
+def second_look(item_id: int, decision: str, reason: str) -> dict:
+    """Try a ruling on past files before it is taught. Nothing is saved, and Hindsight is not asked."""
+    it, source = _look_at(item_id, decision, reason)
+    against = [r for r in _active() if r["defect_class"] == it["defect_class"] and r["decision"] != decision]
+    return {**checker.check(source, it["defect_class"], decision, reason),
+            "against": [{"id": r["id"], "decision": r["decision"], "reason": r["reason"]} for r in against]}
+
+
+def second_look_fix(item_id: int, decision: str, reason: str, file: str) -> dict:
+    it, source = _look_at(item_id, decision, reason)
+    return checker.fix(source, it["defect_class"], decision, reason, file)
+
+
 def _consult(doc: dict, backend: str | None = None) -> dict:
     if not store.q("SELECT 1 FROM rulings WHERE institution=? LIMIT 1", (here(),)):   # do not make a bank just to ask it
         return {"route": "review", "note": "Nothing recalled from memory for this defect."}
@@ -386,6 +411,14 @@ SAMPLES = {
         "reject", "department", "Dr. Anil Kumar",
         "Return it. More students than residents gave blood, so this is not community outreach."),
 }
+
+
+# A hurried ruling reaches further than the reviewer would want; the careful one says what it rests on.
+LOOK_EXAMPLES = {
+    "missing_endorsement": {"hurried": "Accept it. It came from the college e-office, so no seal is needed.",
+                            "careful": SAMPLES["cse_digital_literacy_eoffice.pdf"][3]},
+    "beneficiaries_unclear": {"hurried": "Accept it. Local people also took part.",
+                              "careful": SAMPLES["cse_blood_camp_mixed.pdf"][3]}}
 
 
 def load_samples(files: list[str]) -> dict:

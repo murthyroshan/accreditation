@@ -166,7 +166,8 @@ def _refused(msg: str) -> bool:
     return "INVALID_ARGUMENT" in msg and "api key" not in msg.lower()
 
 
-def _ask(data: bytes, mime: str, model: str, system: str, prompt: str, schema: dict, cp: Path, tries: int = 4) -> dict:
+def _ask(data: bytes, mime: str, model: str, system: str, prompt: str, schema: dict, cp: Path, tries: int = 4,
+         thinking: str | None = None) -> dict:
     """One Gemini call about one document, answered from the saved answer when there is one."""
     for known in (cp, SEED_DIR / cp.name):
         if known.exists():
@@ -180,7 +181,8 @@ def _ask(data: bytes, mime: str, model: str, system: str, prompt: str, schema: d
                 contents=[types.Part.from_bytes(data=data, mime_type=mime), prompt],
                 config=types.GenerateContentConfig(
                     system_instruction=system, response_mime_type="application/json",
-                    response_schema=schema, temperature=0),
+                    response_schema=schema, temperature=0,
+                    thinking_config=types.ThinkingConfig(thinking_level=thinking) if thinking else None),
             )
             out = json.loads(resp.text)
             out["latency_s"] = round(time.perf_counter() - t0, 2)

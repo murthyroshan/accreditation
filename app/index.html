@@ -492,6 +492,21 @@ html,body{overflow-x:clip}
 .lab-subnav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
 .lab-subnav button{border:0;background:transparent;padding:9px 15px;border-radius:8px;font-weight:600;font-size:13px;color:var(--ink2)}
 .lab-subnav button:hover{background:var(--card2);box-shadow:none}
+#lab-more::after{content:" \25B8"}#lab-more[aria-expanded="true"]::after{content:" \25C2"}#lab-extra:not(.hide){display:flex;gap:8px;flex-wrap:wrap}
+/* second look: papers on a desk, one of them lifted out */
+.sl-rule{background:var(--rail);color:#f6f1e4;border-radius:16px;padding:24px 28px;background-image:radial-gradient(640px 260px at 95% 0,rgba(75,63,196,.45),transparent 70%)}
+.sl-rule small{display:block;color:#b9b4a6;font-size:13px;margin-bottom:6px}.sl-rule p{margin:0;font:400 27px/1.3 var(--serif);overflow-wrap:anywhere}.sl-rule ins{text-decoration:none;color:#9be3c0;border-bottom:2px solid #9be3c0}
+.sl-files{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:30px 0 22px}
+.sl-doc{position:relative;display:flex;flex-direction:column;min-height:250px;padding:14px;background:var(--card);border:1px solid var(--line2);border-radius:5px;box-shadow:0 12px 26px -20px rgba(19,25,38,.55);overflow:hidden;transition:transform .45s,box-shadow .45s,opacity .45s}
+.sl-doc b{font-size:14px;line-height:1.3}.sl-doc .d{font-size:12px;color:var(--mute);margin-bottom:8px}.sl-doc .x{font-size:12px;line-height:1.45;color:var(--ink2)}.sl-doc mark{background:#f9d4cb;color:#7b2717;border-radius:2px;padding:0 1px}
+.sl-doc svg{height:30px;width:84px;margin-top:auto}.sl-doc .blank{margin-top:auto;height:30px;border-bottom:1.5px solid var(--line2)}
+.sl-doc .v{margin-top:9px;font-size:12.5px;font-weight:600;min-height:19px;color:var(--mute)}.sl-doc .v.ok{color:var(--ok)}.sl-doc .v.bad{color:var(--seal)}
+.sl-busy .sl-doc::after{content:"";position:absolute;left:0;right:0;height:46px;top:-46px;background:linear-gradient(transparent,rgba(75,63,196,.2),rgba(75,63,196,.5));animation:slscan 3.5s linear infinite;animation-delay:calc(var(--i)*.7s)}@keyframes slscan{0%{top:-46px}20%,100%{top:100%}}
+.sl-ask .sl-doc{opacity:.45}.sl-ask .sl-doc.hit{opacity:1;transform:translateY(-8px) scale(1.06);border:2px solid var(--seal);box-shadow:0 26px 40px -22px rgba(194,63,40,.7);z-index:2}.sl-ask .hit .blank{border-color:var(--seal)}
+.sl-talk{display:flex;align-items:center;justify-content:space-between;gap:16px 26px;flex-wrap:wrap;min-height:92px}.sl-talk>div:first-child{flex:1 1 420px}.sl-talk p{margin:0;font:400 23px/1.32 var(--serif)}.sl-talk .sub{font-size:14px;color:var(--ink2);margin-top:6px}.sl-talk .tiny{font-size:12px;color:var(--mute);margin-top:4px}
+.sl-talk button{padding:11px 20px;font-size:14.5px}.sl-why{margin-top:12px;font-size:13.5px}.sl-why summary{cursor:pointer;color:var(--mem);font-weight:600}.sl-why ul{margin:8px 0 0;padding-left:20px}
+@media(max-width:900px){.sl-files{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}.sl-doc{min-height:0}.sl-rule p{font-size:21px}.sl-talk p{font-size:19px}.sl-doc.hit{order:-1;grid-column:1/-1}.sl-ask .sl-doc.hit{transform:none}}
+@media(prefers-reduced-motion:reduce){.sl-busy .sl-doc::after{animation:none}.sl-doc{transition:none}}
 .lab-subnav button.on{background:var(--ink);color:#fdf9f0}
 .lab-grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .lab-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
@@ -811,9 +826,8 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
     <button class="on" data-lab="letter">1. One letter</button>
     <button data-lab="teach">2. Teach it</button>
     <button data-lab="race">3. Three-way race</button>
-    <button data-lab="fairness">4. Fairness check</button>
-    <button data-lab="circular">5. Rule-change day</button>
-    <button data-lab="pair">6. Two colleges</button>
+    <button id="lab-more" aria-expanded="false" aria-controls="lab-extra">More</button>
+    <span id="lab-extra" class="hide"><button data-lab="fairness">Fairness check</button><button data-lab="circular">Rule-change day</button><button data-lab="pair">Two colleges</button></span>
   </div>
   <div id="lab-err" class="banner hide" role="alert" style="margin:0 0 14px"></div>
 
@@ -836,6 +850,13 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
   </div>
 
   <div id="lab-p-teach" class="hide">
+    <div id="sl" class="hide" aria-live="polite">
+      <div class="sl-rule"><small id="sl-what"></small><p id="sl-words"></p></div>
+      <div class="sl-files" id="sl-files"></div>
+      <div class="sl-talk" id="sl-talk"></div>
+      <div class="sl-why" id="sl-why"></div>
+    </div>
+    <div id="lt-desk">
     <div class="lab-grid2">
       <div class="lab-card">
         <h3>You are the reviewer</h3>
@@ -850,7 +871,8 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
             <select id="lt-scope"><option value="institution">Whole college</option><option value="department">This department only</option><option value="document">This document only</option></select></div>
         </div>
         <div class="row"><button class="ok" id="lt-accept">Accept</button><button class="no" id="lt-reject">Return</button>
-          <button class="mini ghost" id="lt-fill-demo">Suggest wording</button></div>
+          <button class="mini ghost" id="lt-loose">A hurried ruling</button><button class="mini ghost" id="lt-fill-demo">A careful one</button></div>
+        <p class="muted" style="margin:8px 0 0">Before it is remembered, your ruling is tried on five past files.</p>
         <div id="lt-out"></div>
       </div>
       <div class="lab-card">
@@ -865,6 +887,7 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
       <h3>What it has been taught</h3>
       <p class="muted" style="margin:0 0 10px">Undo a ruling and Hindsight forgets it. Every document settled on it goes back to a person.</p>
       <div id="lab-rulings"></div>
+    </div>
     </div>
   </div>
 
@@ -1796,8 +1819,10 @@ async function labDo(b, busy, fn){   // one action at a time, with the button sa
   if (b.disabled) return; const t = b.textContent; b.disabled = true; b.textContent = busy; labErr("");
   try { await fn(); } catch(e) { labErr(e.message); }
   b.disabled = false; b.textContent = t; }
-document.querySelectorAll(".lab-subnav button").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".lab-subnav button").forEach(x => { x.classList.toggle("on", x === b); $("#lab-p-" + x.dataset.lab).classList.toggle("hide", x !== b); });
+$("#lab-more").onclick = () => { const open = $("#lab-extra").classList.contains("hide"); $("#lab-extra").classList.toggle("hide", !open); $("#lab-more").setAttribute("aria-expanded", open);
+  if (!open && $("#lab-extra .on")) document.querySelector('.lab-subnav [data-lab="letter"]').click(); };   // never leave a page open whose tab is hidden
+document.querySelectorAll(".lab-subnav [data-lab]").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".lab-subnav [data-lab]").forEach(x => { x.classList.toggle("on", x === b); $("#lab-p-" + x.dataset.lab).classList.toggle("hide", x !== b); });
   labErr(""); if (b.dataset.lab === "fairness") fairShow().catch(e => labErr(e.message)); });
 // one letter: the same files before it, after it, and once it is forgotten
 let lx = null;
@@ -1848,14 +1873,55 @@ function labPick(id){ labTeach = id; labLoad(lab); }
 $("#lab-reset").onclick = e => labDo(e.target, "Clearing", async () => labFresh(await api("/api/lab/reset", {})));
 async function labFresh(state){ await labLoad(state);
   $("#lx-text").value = ""; Object.keys(lxWas).forEach(k => delete lxWas[k]); await lxLoad();
-  ["#lx-out", "#lx-res", "#lt-out", "#le-results", "#rc-cols", "#fn-out", "#fn-list", "#circ-out"].forEach(x => $(x).innerHTML = ""); $("#lt-reason").value = ""; $("#rc-note").textContent = ""; }
-$("#lt-fill-demo").onclick = () => { $("#lt-reason").value = lab.docs.find(d => d.id === labTeach).role === "teaching"
-  ? "Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count."
-  : "Count it. A substantial number of neighbourhood residents took part alongside our students."; };
-["accept", "reject"].forEach(d => $("#lt-" + d).onclick = e => labDo(e.target, "Teaching", async () => {
-  const r = await api("/api/lab/teach", {item_id: labTeach, decision: d, reason: $("#lt-reason").value, scope: $("#lt-scope").value, judge_name: $("#lt-judge").value});
-  $("#lt-out").innerHTML = `<div class="${r.retained_in_memory ? "lab-ok" : "lab-refuse"}"><b>${esc(r.ruling)} saved.</b> ${r.retained_in_memory ? "Hindsight has it. Now check the documents on the right." : "It is on record, but Hindsight could not store it: " + esc(r.memory_error)}</div>`;
-  await labLoad(); }));
+  ["#lx-out", "#lx-res", "#lt-out", "#le-results", "#rc-cols", "#fn-out", "#fn-list", "#circ-out"].forEach(x => $(x).innerHTML = ""); $("#lt-reason").value = ""; $("#rc-note").textContent = ""; slStop(); }
+[["loose", "hurried"], ["fill-demo", "careful"]].forEach(([b, kind]) => $("#lt-" + b).onclick = () => { $("#lt-reason").value = labEx.rulings[lab.docs.find(d => d.id === labTeach).defect_class][kind]; });
+// second look: the ruling is tried on past files, one question at most, and only then is it taught
+let sl = null;
+const SIGN = '<svg viewBox="0 0 92 36" fill="none" stroke="#2f3f74" stroke-width="2" stroke-linecap="round" aria-label="signed"><path d="M4 26c8-20 14-22 12-6s8 6 12-4 4 14 10 6 6-10 10-2 8 4 12-4 10 8 26-2"/></svg>';
+const slAct = d => d === "accept" ? "accepted" : "returned";
+function slShow(on){ $("#sl").classList.toggle("hide", !on); $("#lt-desk").classList.toggle("hide", on); if (on) $("#sl").scrollIntoView({block: "start"}); }
+function slRule(parts){ $("#sl-what").textContent = (sl.decision === "accept" ? "Your new ruling: accept" : "Your new ruling: return") + (sl.files.length ? `. Five past files with the same problem: ${sl.defect.toLowerCase()}` : "");
+  $("#sl-words").innerHTML = "“" + (parts ? parts.map(([w, fresh]) => fresh ? `<ins>${esc(w)}</ins>` : esc(w)).join(" ") : esc(sl.reason)) + "”"; }
+function slFiles(covered, hit, words, changed){ $("#sl-files").innerHTML = sl.files.map((f, i) => { const on = covered && covered[f.id], me = f.id === hit;
+    const say = !covered ? "" : me ? (on ? `Would be ${slAct(sl.decision)}` : "Left out") : (changed || []).includes(f.id) ? (on ? `Now ${slAct(sl.decision)} too` : `No longer ${slAct(sl.decision)}`) : on ? `Would be ${slAct(sl.decision)}` : "Not touched";
+    let x = esc(f.text); if (me && words) x = x.replace(esc(words), m => `<mark>${m}</mark>`);
+    return `<div class="sl-doc ${me ? "hit" : ""}" style="--i:${i}"><b>${esc(f.title)}</b><span class="d">${esc(f.department)}</span><span class="x">${x}</span>${f.signed ? SIGN : '<div class="blank"></div>'}<span class="v ${me ? "bad" : on ? "ok" : ""}">${say}</span></div>`; }).join("");
+  $("#sl-files").classList.toggle("sl-busy", !covered); $("#sl-files").classList.toggle("sl-ask", !!hit); }
+function slTalk(big, sub, buttons, tiny){ $("#sl-talk").innerHTML = `<div><p>${big}</p>${sub ? `<div class="sub">${sub}</div>` : ""}${tiny ? `<div class="tiny">${tiny}</div>` : ""}</div><div class="row" style="margin:0"></div>`;
+  for (const [label, cls, fn] of buttons) { const b = document.createElement("button"); b.textContent = label; b.className = cls; b.onclick = fn; $("#sl-talk .row").append(b); } }
+const slBack = ["Change the wording", "ghost", () => { $("#lt-reason").value = sl.reason; slStop(); }];
+const slKeep = (label, cls = "ok") => [label, cls, e => slTeach(e.target)];
+function slStop(){ sl = null; slShow(false); $("#sl-why").innerHTML = ""; }
+async function slCall(u, more = {}){ const mine = sl; labErr("");   // an answer that comes after the visitor moved on is dropped
+  try { const r = await api(u, {item_id: mine.item, decision: mine.decision, reason: mine.reason, ...more}); return sl === mine ? r : null; }
+  catch(e) { if (sl === mine) { labErr(e.message); slStop(); } return null; } }
+async function slTeach(b){ await labDo(b, "Saving", async () => { const mine = sl;
+  const r = await api("/api/lab/teach", {item_id: mine.item, decision: mine.decision, reason: mine.reason, scope: mine.scope, judge_name: mine.judge});
+  await labLoad(); if (sl === mine) slStop(); $("#lt-reason").value = mine.reason;
+  $("#lt-out").innerHTML = `<div class="${r.retained_in_memory ? "lab-ok" : "lab-refuse"}"><b>${esc(r.ruling)} saved.</b> ${r.retained_in_memory ? "Hindsight has it. Now check the documents on the right." : "It is on record, but Hindsight could not store it: " + esc(r.memory_error)}</div>`; }); }
+const slNot = why => { $("#sl-files").classList.remove("sl-busy"); slTalk("This ruling was not checked.", esc(why), [slBack, slKeep("Save it unchecked", "")]); };
+async function slLook(){ slRule(); slFiles(); $("#sl-why").innerHTML = "";
+  slTalk("Trying your ruling on past files", "One reading takes your words exactly as typed. Another judges the same files without seeing them.", [["Skip this check", "ghost", () => { const was = sl; sl = {...was}; slNot("You skipped the check."); }]]);
+  const r = await slCall("/api/lab/second_look"); if (!r) return; if (!r.checked) return slNot(r.why_not);
+  sl.look = r; slFiles(r.covered, r.ask, r.words);
+  const older = r.against.length ? `Hindsight already holds ${r.against.map(x => `${esc(x.id)}, which says ${x.decision === "accept" ? "accept" : "return"}`).join(" and ")}.` : "";
+  if (!r.ask) return slTalk("No gap found in these five files.", older || "It can still miss something, so the decision stays yours.", [slBack, slKeep("Remember this ruling")]);
+  const f = sl.files.find(x => x.id === r.ask), on = r.covered[r.ask], does = sl.decision === "accept" ? "accept" : "return";
+  const fixIt = e => slFix(f), keep = e => slTalk("Kept as you typed it.", older || "Nothing is saved until you press the button.", [slBack, slKeep("Remember this ruling")]);
+  slTalk(on ? `Your ruling would also ${does} this ${esc(f.department)} report. Should it?` : `Your ruling leaves out this ${esc(f.department)} report. Should it be ${slAct(sl.decision)} too?`,
+    `What is different: ${esc(r.difference)}`, on ? [["Yes", "", keep], ["No", "no", fixIt]] : [["No", "", keep], ["Yes", "ok", fixIt]], "Written by AI, so it can be wrong." + (older ? " " + older : ""));
+  $("#sl-why").innerHTML = `<details><summary>Why this file?</summary><ul><li>Your words ask for: ${r.conditions.map(esc).join("; ")}. ${on ? "This file meets all of it." : "This file does not meet all of it."}</li>${r.words ? `<li>The file says: “${esc(r.words)}”</li>` : ""}<li>Judged on its facts alone, without your words, it came out the other way. That clash is why you are asked.</li></ul></details>`; }
+async function slFix(f){ $("#sl-why").innerHTML = ""; slFiles(); slTalk("Closing the gap, then trying all five again", "", []);
+  const r = await slCall("/api/lab/second_look/fix", {file: f.id}); if (!r) return;
+  if (!r.fixed) { slFiles(sl.look.covered, f.id, sl.look.words); return slTalk("No safer wording was found. Please write it yourself.", esc(r.why_not), [slBack]); }
+  sl.reason = r.reason; slRule(r.marked); slFiles(r.covered, "", "", r.changed); const same = sl.files.length - r.changed.length;
+  slTalk("The gap is closed.", `${same === 4 ? "The other four files did" : `${same} file${same === 1 ? "" : "s"} did`} not change. Nothing is saved until you approve it.`, [slBack, slKeep("Remember this ruling")], "The new words were suggested by AI. You can change them."); }
+["accept", "reject"].forEach(d => $("#lt-" + d).onclick = async e => { const doc = lab.docs.find(x => x.id === labTeach), reason = $("#lt-reason").value.trim();
+  const live = lab.rulings.find(r => r.active && r.id === doc.cited_ruling); labErr("");
+  if (!reason) return labErr("A reason is required before a ruling is saved."); if (live) return labErr(`This document already has ruling ${live.id}. Undo that ruling first.`);
+  sl = {item: labTeach, decision: d, reason, scope: $("#lt-scope").value, judge: $("#lt-judge").value, defect: doc.defect_label, files: (labEx && labEx.past[doc.defect_class]) || []};
+  if (sl.scope === "document") { const one = sl; await slTeach(e.target); if (sl === one) sl = null; return; }   // it reaches no other file, so there is nothing to try it on
+  slShow(true); await slLook(); });
 function labResult(r){ const j = r.judgement, R = r.ruling;
   return r.settled ? `<div class="lab-ok"><b>${esc(r.title)}: ${labWord(r.decision).toLowerCase()} from memory</b><div class="lab-quote">“${esc(R.reason)}”</div>
       <div class="lab-prov"><span>${esc(R.id)}</span><span>${esc(R.judge_name)}</span><span>${(r.ms / 1000).toFixed(1)} s</span></div>${esc(j.why || r.note)}</div>`

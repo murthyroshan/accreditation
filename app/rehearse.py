@@ -3,6 +3,8 @@
   python run.py --rehearse          open it, offline
   python app/rehearse.py --record   record again from live Hindsight (about $1 of Hindsight credit)
   python app/rehearse.py --record --letter   record only the "One letter" page again, and keep the rest (about $0.25)
+  python app/rehearse.py --record --look     record Second Look on the example rulings in "Teach it" (Gemini only, no Hindsight credit)
+  python app/rehearse.py --record --safer    record what Hindsight does with the safer ruling Second Look suggests (about $0.20)
   python app/rehearse.py --record --map      record the Rejection Map's example questions not yet on the tape (about $0.05 each)
 
 Every answer it gives was given by Hindsight when the recording was made, to exactly the same question about exactly
@@ -133,6 +135,29 @@ def walk_letter() -> None:
     check("forgotten")
 
 
+def walk_safer() -> None:
+    """The hurried ruling in "Teach it", corrected by Second Look, then taught and used on the documents that came later."""
+    import judge_lab as lab
+    import second_look
+    first = lab.SEED_DOCS[0]
+    second_look.recorded = json.loads(TAPE.read_text(encoding="utf-8")).get("look", {})   # the wording the page will offer
+    source, hurried = {"title": first["title"], "text": first["text"]}, lab.LOOK_EXAMPLES[first["defect_class"]]["hurried"]
+    found = second_look.check(source, first["defect_class"], "accept", hurried)
+    safer = second_look.fix(source, first["defect_class"], "accept", hurried, found["ask"])["reason"]
+    lab.reset()
+    docs = {d["file"]: d["id"] for d in lab.lab_state()["docs"]}
+    made = lab.teach(docs[first["file"]], "accept", safer)
+    if not made["retained_in_memory"]:
+        raise RuntimeError("Hindsight did not store the ruling: " + made["memory_error"])
+    print(f"  taught: {safer}", flush=True)
+    for d in lab.SEED_DOCS:
+        if d["role"] in ("matching", "lookalike"):
+            print(f"  {d['file']}: {lab.evaluate(docs[d['file']])['decision'] or 'sent to a person'}", flush=True)
+    out = lab.undo_ruling(made["ruling"])
+    if out["memory_error"]:
+        raise RuntimeError("Hindsight did not forget the ruling: " + out["memory_error"])
+
+
 def walk() -> None:
     """Everything the rehearsal can show, done once."""
     import colleges
@@ -168,6 +193,7 @@ def walk() -> None:
                     for f in later:
                         print(f"  after {s['ref']}, {f}: {lab.evaluate(item(f))['decision'] or 'sent to a person'}")
     walk_letter()
+    walk_safer()
     pair = colleges.start()["token"]
     for change in (None, ("a", "reject"), ("b", "accept"), ("a", "accept"), ("b", "reject")):
         if change:
@@ -238,7 +264,38 @@ def record_map() -> None:
     os._exit(1 if error or missed else 0)
 
 
-def record(only_letter: bool = False) -> None:
+def record_look() -> None:
+    """Second Look on each example ruling, and the safer wording where it asks. Only Gemini is used."""
+    import engine
+    import judge_lab as lab
+    import second_look
+    tape, asked = json.loads(TAPE.read_text(encoding="utf-8")), {}
+    engine.load_env()
+    live = engine._ask
+
+    def keep(*a, **k):
+        out = live(*a, **k)
+        asked[a[6].name] = {x: y for x, y in out.items() if x not in ("cached", "latency_s", "tokens_in", "tokens_out")}
+        return out
+    engine._ask = keep
+    for d in lab.SEED_DOCS:
+        if d["role"] not in ("teaching", "fairness"):
+            continue
+        for kind, words in lab.LOOK_EXAMPLES[d["defect_class"]].items():
+            source = {"title": d["title"], "text": d["text"]}
+            r = second_look.check(source, d["defect_class"], "accept", words)
+            if not r["checked"]:
+                sys.exit("Stopped: " + r["why_not"] + " Nothing was changed. Run this again.")
+            out = second_look.fix(source, d["defect_class"], "accept", words, r["ask"]) if r["ask"] else {}
+            print(f"  {d['title']}, {kind}: asks about {r['ask'] or 'none'}. {out.get('reason') or out.get('why_not') or ''}", flush=True)
+    tape["look"] = asked
+    TAPE.write_text(json.dumps(tape, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"Recorded {len(asked)} answers.", flush=True)
+    os._exit(0)
+
+
+def record(only=None) -> None:
+    """`only` records one part again and keeps the rest of the tape."""
     import engine
     import memory
     import store
@@ -247,14 +304,14 @@ def record(only_letter: bool = False) -> None:
         engine.load_env()
         store.init()
         store.meta_set("epoch", "tape" + time.strftime("%m%d%H%M%S"))
-        start = UNFINISHED if UNFINISHED.exists() else TAPE if only_letter else None
+        start = UNFINISHED if UNFINISHED.exists() else TAPE if only else None
         tape = Tape(json.loads(start.read_text(encoding="utf-8")) if start else None, recording=True)
         today = time.strftime("%d %b %Y")
         if today not in tape.tape["recorded"]:
             tape.tape["recorded"] += " and " + today
         tape.plug_in(memory)
         try:
-            walk_letter() if only_letter else walk()
+            (only or walk)()
         except Exception as e:  # noqa: BLE001
             UNFINISHED.write_text(json.dumps(tape.tape, ensure_ascii=False), encoding="utf-8")
             print(f"Stopped: {str(e)[:200]}\n{len(tape.tape['answers'])} answers are kept. Run this again to go on "
@@ -264,8 +321,9 @@ def record(only_letter: bool = False) -> None:
             UNFINISHED.write_text(json.dumps(tape.tape, ensure_ascii=False), encoding="utf-8")
             print(f"{tape.failed} answers failed. The rest are kept. Run this again.", flush=True)
             os._exit(1)
-        if TAPE.exists():   # the Rejection Map's questions are recorded on their own, so they are carried over
-            tape.tape.setdefault("claims", json.loads(TAPE.read_text(encoding="utf-8")).get("claims", {}))
+        if TAPE.exists():   # the Rejection Map's questions and Second Look are recorded on their own, so they are carried over
+            for part in ("claims", "look"):
+                tape.tape.setdefault(part, json.loads(TAPE.read_text(encoding="utf-8")).get(part, {}))
         UNFINISHED.unlink(missing_ok=True)
         TAPE.write_text(json.dumps(tape.tape, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"Recorded {len(tape.tape['answers'])} answers.", flush=True)
@@ -279,8 +337,10 @@ def offline_app():
     import main as desk
     import memory
     import rejections
+    import second_look
     tape = json.loads(TAPE.read_text(encoding="utf-8"))
     Tape(tape).plug_in(memory)
+    second_look.recorded = tape.get("look", {})
     desk.app.state.rehearsal = tape["recorded"]
     rejections.would_refuse = recorded_claim(tape)
 
@@ -310,5 +370,7 @@ if __name__ == "__main__":
         play()
     elif "--map" in sys.argv:
         record_map()
+    elif "--look" in sys.argv:
+        record_look()
     else:
-        record("--letter" in sys.argv)
+        record(walk_letter if "--letter" in sys.argv else walk_safer if "--safer" in sys.argv else None)

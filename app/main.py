@@ -23,6 +23,7 @@ import phone
 import readiness
 import rejections
 import review
+import second_look
 import store
 
 HERE = Path(__file__).parent
@@ -761,6 +762,8 @@ def lab_state():
 @app.get("/api/lab/examples")
 def lab_examples():
     return {"race": judge_lab.RACE_PRESETS, "circulars": judge_lab.SAMPLE_CIRCULARS,
+            "rulings": judge_lab.LOOK_EXAMPLES,
+            "past": {k: second_look.past(k) for k in second_look.PAST},
             "colleges": {"question": colleges.QUESTION, "policy": colleges.POLICY}}
 
 
@@ -798,6 +801,17 @@ def lab_samples(payload: dict = Body(...)):
 def lab_teach(payload: dict = Body(...)):
     return _lab(lambda: judge_lab.teach(_id(payload, "item_id"), _text(payload, "decision"), _text(payload, "reason"),
                                         _text(payload, "scope") or "institution", _text(payload, "judge_name")))
+
+
+@app.post("/api/lab/second_look")
+def lab_second_look(payload: dict = Body(...)):
+    return _lab(lambda: judge_lab.second_look(_id(payload, "item_id"), _text(payload, "decision"), _text(payload, "reason")))
+
+
+@app.post("/api/lab/second_look/fix")
+def lab_second_look_fix(payload: dict = Body(...)):
+    return _lab(lambda: judge_lab.second_look_fix(_id(payload, "item_id"), _text(payload, "decision"), _text(payload, "reason"),
+                                                  _text(payload, "file")))
 
 
 @app.post("/api/lab/evaluate")

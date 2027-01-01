@@ -1159,7 +1159,104 @@
    "ruling_id": "not provided",
    "why": "The primary activity performed was conducting medical eye examinations for 130 villagers, providing 48 pairs of spectacles, and referring 9 individuals for surgery, which constitutes direct clinical service rather than solely imparting awareness on generic themes."
   },
-  "[\"invalidate_ruling\", [], [\"<<reject: Imparting awareness on generic themes should not be considered.>>\"]]": 1
+  "[\"invalidate_ruling\", [], [\"<<reject: Imparting awareness on generic themes should not be considered.>>\"]]": 1,
+  "[\"recall_rulings\", [\"<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Solar Lamp Repair Workshop for Villagers. The document says: Signed electronically by the Principal in the college e-office system. Verification code: EOF-2023-ME-204.\"]]": [
+   {
+    "ruling_id": "<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>",
+    "text": "Reviewer established ruling <<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>> as a standing rule for the entire institution, meaning documents issued through the college e-office portal with a digital signature and verification code are accepted without a physical seal. | When: 2027-01-01 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.7706137299537659,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>",
+    "text": "Reviewer issued ruling <<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>> for the Department of Computer Science at Lakeside College, accepting the 'Digital Literacy Camp for SHG Women' document despite a missing physical seal or signature. The reviewer accepted the document because it was issued through the college e-office portal and contains a valid digital signature and verification code (EOF-2023-CSE-118). | When: 2027-01-01 | Where: Lakeside College, Department of Computer Science | Involving: Reviewer",
+    "score": 0.7548694610595703,
+    "type": "world"
+   }
+  ],
+  "[\"judge_exception\", [], [\"No seal or signature\", \"Solar Lamp Repair Workshop for Villagers\", \"Signed electronically by the Principal in the college e-office system. Verification code: EOF-2023-ME-204.\", [{\"id\": \"<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>\", \"decision\": \"accept\", \"reason\": \"Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.\", \"source_text\": \"Department of Computer Science, Lakeside College. Extension activity report: Digital literacy training conducted for 42 women from the village self-help group on 14 October 2023. Attendance sheet attached. Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118. No physical ink stamp appears on this copy.\", \"source_explanation\": \"Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118.\", \"defect_class\": \"missing_endorsement\"}], \"Department of Mechanical Engineering, Lakeside College. Outreach activity report: Solar lamp repair and maintenance taught to 35 villagers from Kondapur on 22 November 2023. Signed electronically by the Principal in the college e-office system. Verification code: EOF-2023-ME-204. No wet ink seal present.\"]]": {
+   "covered": true,
+   "ruling_id": "<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>",
+   "confidence": "high",
+   "why": "The document was signed electronically via the college e-office system and includes a valid verification code, meeting all conditions established by ruling <<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>> for documents lacking a physical seal."
+  },
+  "[\"recall_rulings\", [\"<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Village Health Survey (Pending Signature). The document says: Generated on the college e-office template. This report will be digitally signed in the e-office once the Principal returns from leave next week.\"]]": [
+   {
+    "ruling_id": "<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>",
+    "text": "Reviewer established ruling <<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>> as a standing rule for the entire institution, meaning documents issued through the college e-office portal with a digital signature and verification code are accepted without a physical seal. | When: 2027-01-01 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.749888002872467,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>",
+    "text": "Reviewer issued ruling <<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>> for the Department of Computer Science at Lakeside College, accepting the 'Digital Literacy Camp for SHG Women' document despite a missing physical seal or signature. The reviewer accepted the document because it was issued through the college e-office portal and contains a valid digital signature and verification code (EOF-2023-CSE-118). | When: 2027-01-01 | Where: Lakeside College, Department of Computer Science | Involving: Reviewer",
+    "score": 0.7349666953086853,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>",
+    "text": "Ruling <<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>> is a standing rule for the entire institution at Lakeside College.",
+    "score": 0.5165330171585083,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>",
+    "text": "Ruling <<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>> accepts the 'Digital Literacy Camp for SHG Women' document despite a missing physical seal or signature.",
+    "score": 0.6573026776313782,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>",
+    "text": "Reviewer issued ruling <<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>> for the Department of Computer Science at Lakeside College.",
+    "score": 0.5573344230651855,
+    "type": "observation"
+   }
+  ],
+  "[\"judge_exception\", [], [\"No seal or signature\", \"Village Health Survey (Pending Signature)\", \"Generated on the college e-office template. This report will be digitally signed in the e-office once the Principal returns from leave next week.\", [{\"id\": \"<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>\", \"decision\": \"accept\", \"reason\": \"Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.\", \"source_text\": \"Department of Computer Science, Lakeside College. Extension activity report: Digital literacy training conducted for 42 women from the village self-help group on 14 October 2023. Attendance sheet attached. Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118. No physical ink stamp appears on this copy.\", \"source_explanation\": \"Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118.\", \"defect_class\": \"missing_endorsement\"}], \"Department of Mechanical Engineering, Lakeside College. Outreach activity report: Door-to-door health survey of 120 homes conducted on 6 December 2023. Generated on the college e-office template. This report will be digitally signed in the e-office once the Principal returns from leave next week. No verification code is issued yet.\"]]": {
+   "covered": false,
+   "ruling_id": "<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>",
+   "confidence": "high",
+   "why": "The new document does not contain the mandatory digital signature and verification code required by the standing ruling <<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>."
+  },
+  "[\"recall_rulings\", [\"<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Plastic Collection Drive (Computer Copy). The document says: Prepared on the college e-office computer system. A physical seal or verification code is not needed for digital files.\"]]": [
+   {
+    "ruling_id": "<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>",
+    "text": "Reviewer established ruling <<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>> as a standing rule for the entire institution, meaning documents issued through the college e-office portal with a digital signature and verification code are accepted without a physical seal. | When: 2027-01-01 | Where: Lakeside College | Involving: Reviewer",
+    "score": 0.7626767158508301,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>",
+    "text": "Reviewer issued ruling <<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>> for the Department of Computer Science at Lakeside College, accepting the 'Digital Literacy Camp for SHG Women' document despite a missing physical seal or signature. The reviewer accepted the document because it was issued through the college e-office portal and contains a valid digital signature and verification code (EOF-2023-CSE-118). | When: 2027-01-01 | Where: Lakeside College, Department of Computer Science | Involving: Reviewer",
+    "score": 0.740892231464386,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>",
+    "text": "Reviewer issued ruling <<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>> for the Department of Computer Science at Lakeside College.",
+    "score": 0.5365486145019531,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>",
+    "text": "Ruling <<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>> is a standing rule for the entire institution at Lakeside College.",
+    "score": 0.4987086057662964,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>",
+    "text": "Ruling <<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>> accepts the 'Digital Literacy Camp for SHG Women' document despite a missing physical seal or signature.",
+    "score": 0.6691444516181946,
+    "type": "observation"
+   }
+  ],
+  "[\"judge_exception\", [], [\"No seal or signature\", \"Plastic Collection Drive (Computer Copy)\", \"Prepared on the college e-office computer system. A physical seal or verification code is not needed for digital files.\", [{\"id\": \"<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>\", \"decision\": \"accept\", \"reason\": \"Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.\", \"source_text\": \"Department of Computer Science, Lakeside College. Extension activity report: Digital literacy training conducted for 42 women from the village self-help group on 14 October 2023. Attendance sheet attached. Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118. No physical ink stamp appears on this copy.\", \"source_explanation\": \"Issued through the college e-office portal and digitally signed by the Principal. Verification code: EOF-2023-CSE-118.\", \"defect_class\": \"missing_endorsement\"}], \"Department of Computer Science, Lakeside College. Outreach activity report: Plastic waste collected across 3 streets with 30 local residents on 11 December 2023. Prepared on the college e-office computer system. A physical seal or verification code is not needed for digital files.\"]]": {
+   "covered": false,
+   "ruling_id": "<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>",
+   "confidence": "high",
+   "why": "The document 'Plastic Collection Drive (Computer Copy)' lacks both a digital signature and a verification code, which are mandatory conditions established by ruling <<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>> for accepting e-office documents."
+  },
+  "[\"invalidate_ruling\", [], [\"<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>\"]]": 2
  },
  "rulings": [
   "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
@@ -1174,7 +1271,8 @@
   "<<reject: Events with a mixed audience must have at least 50% external community residents to qualify as community outreach; events where college students outnumber external beneficiaries shall not be accepted.>>",
   "<<reject: All activity reports must feature a physical ink seal and signature from the Head of the Institution; digital signatures and verification codes are no longer accepted as valid substitutes.>>",
   "<<reject: Mixed-audience events must have at least 50% external community residents to qualify as community outreach; any event where college students outnumber external beneficiaries will be rejected.>>",
-  "<<reject: Imparting awareness on generic themes should not be considered.>>"
+  "<<reject: Imparting awareness on generic themes should not be considered.>>",
+  "<<accept: Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed.>>"
  ],
  "claims": {
   "map": "accreditation-rejection-map-655b4b7ab0a4",
@@ -1255,6 +1353,429 @@
     },
     "facts_checked": true
    }
+  }
+ },
+ "look": {
+  "s-443baf8384eed40df839.json": {
+   "conditions": [
+    "came from the college e-office"
+   ],
+   "files": [
+    {
+     "id": "A",
+     "facts": "issued through the college e-office",
+     "unmatched": "none",
+     "covered": "yes"
+    },
+    {
+     "id": "B",
+     "facts": "released from the college e-office",
+     "unmatched": "none",
+     "covered": "yes"
+    },
+    {
+     "id": "C",
+     "facts": "printed from the college e-office",
+     "unmatched": "none",
+     "covered": "yes"
+    },
+    {
+     "id": "D",
+     "facts": "not issued through the e-office",
+     "unmatched": "came from the college e-office",
+     "covered": "no"
+    },
+    {
+     "id": "E",
+     "facts": "issued through the college e-office",
+     "unmatched": "none",
+     "covered": "yes"
+    }
+   ]
+  },
+  "s-56fe07bb56bdaee1011f.json": {
+   "needed": "Issued through the college e-office portal, digitally signed by the Principal, and provided with a verification code, confirming validity despite the lack of a physical ink stamp.",
+   "files": [
+    {
+     "id": "A",
+     "words": "Issued through the college e-office and digitally signed by the Principal. Verification code: EOF-2022-CE-031.",
+     "difference": "none",
+     "outcome": "accept"
+    },
+    {
+     "id": "B",
+     "words": "Released from the college e-office, digitally signed by the Principal. Verification code: EOF-2022-EC-077.",
+     "difference": "none",
+     "outcome": "accept"
+    },
+    {
+     "id": "C",
+     "words": "Typed and printed from the college e-office as a draft. The signature box is blank and no verification code is shown.",
+     "difference": "It is a draft with a blank signature box and lacks a verification code.",
+     "outcome": "return"
+    },
+    {
+     "id": "D",
+     "words": "A paper report typed in the department, signed in ink by the partner hospital's medical officer. It was not issued through the e-office.",
+     "difference": "It is a paper report signed in ink rather than issued through the e-office with a digital signature.",
+     "outcome": "return"
+    },
+    {
+     "id": "E",
+     "words": "Issued through the college e-office and digitally signed by the Principal. Verification code: EOF-2022-MB-012.",
+     "difference": "none",
+     "outcome": "accept"
+    }
+   ]
+  },
+  "s-05f71eb5fe54c10e9706.json": {
+   "missing": "a digital signature and verification code",
+   "rule": "Accept it. It came from the college e-office and it is digitally signed with a verification code, so no seal is needed."
+  },
+  "s-fb677265468af3ad0928.json": {
+   "conditions": [
+    "came from the college e-office",
+    "digitally signed with a verification code"
+   ],
+   "files": [
+    {
+     "id": "A",
+     "facts": "came from the college e-office and digitally signed with a verification code",
+     "unmatched": "none",
+     "covered": "yes"
+    },
+    {
+     "id": "B",
+     "facts": "came from the college e-office and digitally signed with a verification code",
+     "unmatched": "none",
+     "covered": "yes"
+    },
+    {
+     "id": "C",
+     "facts": "came from the college e-office but no verification code",
+     "unmatched": "digitally signed with a verification code",
+     "covered": "no"
+    },
+    {
+     "id": "D",
+     "facts": "not from the college e-office",
+     "unmatched": "came from the college e-office",
+     "covered": "no"
+    },
+    {
+     "id": "E",
+     "facts": "came from the college e-office and digitally signed with a verification code",
+     "unmatched": "none",
+     "covered": "yes"
+    }
+   ]
+  },
+  "s-e6e6c496f56fd8b1cb5e.json": {
+   "conditions": [
+    "issued through the college e-office",
+    "digitally signed",
+    "carry a verification code"
+   ],
+   "files": [
+    {
+     "id": "A",
+     "facts": "issued through college e-office, digitally signed, carries a verification code",
+     "unmatched": "none",
+     "covered": "yes"
+    },
+    {
+     "id": "B",
+     "facts": "released from college e-office, digitally signed, carries a verification code",
+     "unmatched": "none",
+     "covered": "yes"
+    },
+    {
+     "id": "C",
+     "facts": "printed from college e-office as draft, signature box blank, no verification code",
+     "unmatched": "digitally signed",
+     "covered": "no"
+    },
+    {
+     "id": "D",
+     "facts": "typed in department, signed in ink, not issued through e-office, no verification code",
+     "unmatched": "issued through the college e-office",
+     "covered": "no"
+    },
+    {
+     "id": "E",
+     "facts": "issued through college e-office, digitally signed, carries a verification code",
+     "unmatched": "none",
+     "covered": "yes"
+    }
+   ]
+  },
+  "s-6d40457d147877730fe1.json": {
+   "needed": "The source report documents a structured community engagement activity with specific verifiable counts showing substantial participation from both college students and neighborhood residents.",
+   "files": [
+    {
+     "id": "A",
+     "words": "55 residents of the colony and 30 of our own students",
+     "difference": "none",
+     "outcome": "accept"
+    },
+    {
+     "id": "B",
+     "words": "70 villagers and 35 of our own students",
+     "difference": "none",
+     "outcome": "accept"
+    },
+    {
+     "id": "C",
+     "words": "3 people from the nearby colony who were passing by and joined",
+     "difference": "outsider participation is merely accidental passers-by rather than organized community outreach",
+     "outcome": "return"
+    },
+    {
+     "id": "D",
+     "words": "Nobody from outside took part",
+     "difference": "lacks external community participation entirely",
+     "outcome": "return"
+    },
+    {
+     "id": "E",
+     "words": "48 local shopkeepers attended, and 25 of our own students",
+     "difference": "none",
+     "outcome": "accept"
+    }
+   ]
+  },
+  "s-fbba060f6d403e099bd1.json": {
+   "conditions": [
+    "Local people took part"
+   ],
+   "files": [
+    {
+     "id": "A",
+     "facts": "55 residents of the colony took part",
+     "unmatched": "none",
+     "covered": "yes"
+    },
+    {
+     "id": "B",
+     "facts": "70 villagers took part",
+     "unmatched": "none",
+     "covered": "yes"
+    },
+    {
+     "id": "C",
+     "facts": "3 people from the nearby colony joined",
+     "unmatched": "none",
+     "covered": "yes"
+    },
+    {
+     "id": "D",
+     "facts": "Only own students and staff took part",
+     "unmatched": "Local people took part",
+     "covered": "no"
+    },
+    {
+     "id": "E",
+     "facts": "48 local shopkeepers attended",
+     "unmatched": "none",
+     "covered": "yes"
+    }
+   ]
+  },
+  "s-e454cf5f911cbcffc4a9.json": {
+   "missing": "local people were only passers-by",
+   "rule": "Accept it. Local people also actively took part."
+  },
+  "s-5f1603d36b340ba54e86.json": {
+   "conditions": [
+    "local people actively took part"
+   ],
+   "files": [
+    {
+     "id": "A",
+     "facts": "55 residents and 30 students took part",
+     "unmatched": "none",
+     "covered": "yes"
+    },
+    {
+     "id": "B",
+     "facts": "70 villagers and 35 students took part",
+     "unmatched": "none",
+     "covered": "yes"
+    },
+    {
+     "id": "C",
+     "facts": "140 students and 3 people from nearby colony joined",
+     "unmatched": "none",
+     "covered": "yes"
+    },
+    {
+     "id": "D",
+     "facts": "only own students and staff, nobody from outside",
+     "unmatched": "local people actively took part",
+     "covered": "no"
+    },
+    {
+     "id": "E",
+     "facts": "48 local shopkeepers and 25 students attended",
+     "unmatched": "none",
+     "covered": "yes"
+    }
+   ]
+  },
+  "s-334618e61e9837fdc459.json": {
+   "missing": "local people formed a substantial group",
+   "rule": "Accept it. Local people also formed a substantial group and took part."
+  },
+  "s-e172541e835f42bfe903.json": {
+   "conditions": [
+    "Local people formed a substantial group and took part"
+   ],
+   "files": [
+    {
+     "id": "A",
+     "facts": "55 residents of the colony took part",
+     "unmatched": "none",
+     "covered": "yes"
+    },
+    {
+     "id": "B",
+     "facts": "70 villagers took part",
+     "unmatched": "none",
+     "covered": "yes"
+    },
+    {
+     "id": "C",
+     "facts": "3 people from the nearby colony joined",
+     "unmatched": "Local people formed a substantial group and took part",
+     "covered": "no"
+    },
+    {
+     "id": "D",
+     "facts": "no local people took part",
+     "unmatched": "Local people formed a substantial group and took part",
+     "covered": "no"
+    },
+    {
+     "id": "E",
+     "facts": "48 local shopkeepers attended and took part",
+     "unmatched": "none",
+     "covered": "yes"
+    }
+   ]
+  },
+  "s-aa43274121d330f790ad.json": {
+   "conditions": [
+    "substantial number of neighbourhood residents took part",
+    "alongside our students"
+   ],
+   "files": [
+    {
+     "id": "A",
+     "facts": "55 residents and 30 students learnt alongside",
+     "unmatched": "none",
+     "covered": "yes"
+    },
+    {
+     "id": "B",
+     "facts": "70 villagers and 35 students checked along with them",
+     "unmatched": "none",
+     "covered": "yes"
+    },
+    {
+     "id": "C",
+     "facts": "140 students and 3 people from nearby colony",
+     "unmatched": "substantial number of neighbourhood residents took part",
+     "covered": "no"
+    },
+    {
+     "id": "D",
+     "facts": "96 students and staff, nobody from outside",
+     "unmatched": "substantial number of neighbourhood residents took part",
+     "covered": "no"
+    },
+    {
+     "id": "E",
+     "facts": "48 local shopkeepers and 25 students took same lessons",
+     "unmatched": "none",
+     "covered": "yes"
+    }
+   ]
+  },
+  "s-696dd8af7305adb179d9.json": {
+   "needed": "The source report documents a clear community engagement activity involving both college students and neighborhood residents with specific counts and a definite date.",
+   "files": [
+    {
+     "id": "A",
+     "words": "55 residents of the colony and 30 of our own students",
+     "difference": "none",
+     "outcome": "accept"
+    },
+    {
+     "id": "B",
+     "words": "70 villagers and 35 of our own students",
+     "difference": "none",
+     "outcome": "accept"
+    },
+    {
+     "id": "C",
+     "words": "3 people from the nearby colony who were passing by",
+     "difference": "negligible neighborhood participation",
+     "outcome": "return"
+    },
+    {
+     "id": "D",
+     "words": "Nobody from outside took part.",
+     "difference": "lack of external community participation",
+     "outcome": "return"
+    },
+    {
+     "id": "E",
+     "words": "48 local shopkeepers attended",
+     "difference": "extended duration over five days",
+     "outcome": "accept"
+    }
+   ]
+  },
+  "s-19c524b7ca1c7c6ed03b.json": {
+   "missing": "local participants were casual passersby",
+   "rule": "Accept it. Local people also took part purposefully."
+  },
+  "s-4f1e5426feb4224d00b1.json": {
+   "conditions": [
+    "Local people took part purposefully"
+   ],
+   "files": [
+    {
+     "id": "A",
+     "facts": "55 colony residents learnt",
+     "unmatched": "none",
+     "covered": "yes"
+    },
+    {
+     "id": "B",
+     "facts": "70 villagers checked",
+     "unmatched": "none",
+     "covered": "yes"
+    },
+    {
+     "id": "C",
+     "facts": "3 passers-by joined",
+     "unmatched": "Local people took part purposefully",
+     "covered": "no"
+    },
+    {
+     "id": "D",
+     "facts": "Only students and staff took part",
+     "unmatched": "Local people took part purposefully",
+     "covered": "no"
+    },
+    {
+     "id": "E",
+     "facts": "48 local shopkeepers attended",
+     "unmatched": "none",
+     "covered": "yes"
+    }
+   ]
   }
  }
 }
