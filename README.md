@@ -36,6 +36,15 @@ it settled, with the ruling cited. Anything new, excused or unreadable still goe
 
 ## Features
 
+### One letter, and the same file gets a different answer
+
+Some files have nothing wrong in them, and the accreditor still refuses them: one wrote to a college that "imparting
+awareness on generic themes should not be considered". No check of a file can know that. Once Hindsight holds the letter,
+it compares every file that would pass, and one the letter may exclude goes to a person with the letter quoted.
+
+<p align="center"><img src="docs/one-letter.png" alt="After one letter, two awareness reports go to a person and the eye camp still passes" width="80%"><br>
+<sub>Three fictional reports in the Judge Lab. All three passed before the letter, and pass again once it is forgotten.</sub></p>
+
 ### Hindsight judges every repeat, on screen
 
 The strip at the bottom prints each real call as it happens: what it recalled, what it judged, how long it took.
@@ -53,6 +62,7 @@ goes back to a person, in every department. Hindsight drops what it had learned 
 
 The **Judge Lab** hands the memory to a visitor, at a fictional college kept apart from the rest of the demo.
 
+- **One letter:** check three files, give Hindsight the accreditor's letter, check them again, then make it forget.
 - **Teach it** a ruling in your own words. The same case in different words is settled from it; look-alikes go to a person.
 - **Race** one document through a lookup table, blind recall and Hindsight, all using the same rulings.
 - **Fairness check:** find two departments treated differently for the same case, and settle which ruling stands.
@@ -301,8 +311,10 @@ is optimistic. Results are in `eval/replay_results.json`.
   validator excluded three campaigns by name and asked for more proof on four. Checking those seven files alone, this
   system passed five, two of the excluded ones among them. No check of a file can know that. So once a college holds a
   letter from its accreditor, a file that would pass is compared with it, and goes to a person if the letter may exclude
-  it. A college with no letter gets no such protection. This comparison has so far been tried on real files only with
-  Gemini standing in for Hindsight.
+  it. A college with no letter gets no such protection. On live Hindsight it has been run once, on the three
+  fictional reports in the Judge Lab, and was right on all three. On 33 real and synthetic files that passed, tried with
+  Gemini standing in for Hindsight, it held all 5 from the college above and 3 of the other 28. The question was reworded
+  after a first try on the same files, so those counts flatter it.
 - **Documents leave the machine.** Each one is sent to Google Gemini to be read. Extracts, titles and the reviewer's
   reasons are stored in Hindsight Cloud. Remove names, signatures and phone numbers that are not needed before
   uploading, and get the college's agreement first. The hosted demo holds only fictional documents, openly licensed

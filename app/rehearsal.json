@@ -1,5 +1,5 @@
 {
- "recorded": "28 Dec 2026",
+ "recorded": "28 Dec 2026 and 01 Jan 2027",
  "answers": {
   "[\"recall_rulings\", [\"<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>\"], [\"Flagged evidence document. Defect: No seal or signature. No seal or signature Document: Solar Lamp Repair Workshop for Villagers. The document says: Signed electronically by the Principal in the college e-office system. Verification code: EOF-2023-ME-204.\"]]": [
    {
@@ -1065,7 +1065,101 @@
     "score": 0.6155664920806885,
     "type": "world"
    }
-  ]
+  ],
+  "[\"recall_rulings\", [\"<<reject: Imparting awareness on generic themes should not be considered.>>\"], [\"Evidence document: Voter Awareness Rally at Kondapur. Lakeside College (fictional)\\nDepartment of Computer Science  |  SYNTHETIC TEST DOCUMENT\\nExtension activity report: Voter Awareness Rally at Kondapur\\nDate of the activity: 25 January 2024.\\nFifty student volunteers walked through Kondapur village with placards and slogans on the value of every\\nvote. 1 Has the accreditor said this kind of activity is not counted?\"]]": [
+   {
+    "ruling_id": "<<reject: Imparting awareness on generic themes should not be considered.>>",
+    "text": "Accreditor's ruling <<reject: Imparting awareness on generic themes should not be considered.>> at Lakeside College rejected documents with the defect 'not_valid_evidence' because they do not support the metric. The ruling states that imparting awareness on generic themes should not be considered, and this rejection applies to the whole institution. | When: 2027-01-01 | Where: Lakeside College | Involving: Accreditor | The accreditor determined that imparting awareness on generic themes does not support the required metric.",
+    "score": 0.6179652810096741,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: Imparting awareness on generic themes should not be considered.>>",
+    "text": "Accreditor's ruling <<reject: Imparting awareness on generic themes should not be considered.>> states that imparting awareness on generic themes should not be considered.",
+    "score": 0.40809231996536255,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<reject: Imparting awareness on generic themes should not be considered.>>",
+    "text": "Accreditor's ruling <<reject: Imparting awareness on generic themes should not be considered.>> at Lakeside College rejected documents with the defect 'not_valid_evidence' because they do not support the metric.",
+    "score": 0.4932650923728943,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<reject: Imparting awareness on generic themes should not be considered.>>",
+    "text": "Accreditor's ruling <<reject: Imparting awareness on generic themes should not be considered.>> applies to the whole institution of Lakeside College.",
+    "score": 0.5069650411605835,
+    "type": "observation"
+   }
+  ],
+  "[\"letter_covers\", [], [[{\"id\": \"<<reject: Imparting awareness on generic themes should not be considered.>>\", \"decision\": \"reject\", \"reason\": \"Imparting awareness on generic themes should not be considered.\", \"source_text\": \"\", \"source_explanation\": \"\", \"defect_class\": \"not_valid_evidence\"}], \"Voter Awareness Rally at Kondapur\", \"Lakeside College (fictional)\\nDepartment of Computer Science  |  SYNTHETIC TEST DOCUMENT\\nExtension activity report: Voter Awareness Rally at Kondapur\\nDate of the activity: 25 January 2024.\\nFifty student volunteers walked through Kondapur village with placards and slogans on the value of every\\nvote. 140 villagers gathered at the panchayat square to listen.\\nVolunteers gave short talks on why voting matters and handed out leaflets.\\nSd/- Principal\\nOFFICE STAMP\"]]": {
+   "verdict": "excluded",
+   "ruling_id": "<<reject: Imparting awareness on generic themes should not be considered.>>",
+   "why": "The activity consisted of volunteers conducting talks and distributing leaflets to promote awareness about voting, which falls under the category of imparting awareness on generic themes as prohibited by the accreditor."
+  },
+  "[\"recall_rulings\", [\"<<reject: Imparting awareness on generic themes should not be considered.>>\"], [\"Evidence document: Street Play 'Not For Sale' at Shamirpet. Lakeside College (fictional)\\nDepartment of Mechanical Engineering  |  SYNTHETIC TEST DOCUMENT\\nExtension activity report: Street Play 'Not For Sale' at Shamirpet\\nDate of the activity: 12 February 2024.\\nTwelve students performed a street play against dowry at the Shamirpet bus stand. 200 residents wat Has the accreditor said this kind of activity is not counted?\"]]": [
+   {
+    "ruling_id": "<<reject: Imparting awareness on generic themes should not be considered.>>",
+    "text": "Accreditor's ruling <<reject: Imparting awareness on generic themes should not be considered.>> applies to the whole institution of Lakeside College.",
+    "score": 0.5204168558120728,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<reject: Imparting awareness on generic themes should not be considered.>>",
+    "text": "Accreditor's ruling <<reject: Imparting awareness on generic themes should not be considered.>> at Lakeside College rejected documents with the defect 'not_valid_evidence' because they do not support the metric. The ruling states that imparting awareness on generic themes should not be considered, and this rejection applies to the whole institution. | When: 2027-01-01 | Where: Lakeside College | Involving: Accreditor | The accreditor determined that imparting awareness on generic themes does not support the required metric.",
+    "score": 0.6350903511047363,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: Imparting awareness on generic themes should not be considered.>>",
+    "text": "Accreditor's ruling <<reject: Imparting awareness on generic themes should not be considered.>> at Lakeside College rejected documents with the defect 'not_valid_evidence' because they do not support the metric.",
+    "score": 0.5465127825737,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<reject: Imparting awareness on generic themes should not be considered.>>",
+    "text": "Accreditor's ruling <<reject: Imparting awareness on generic themes should not be considered.>> states that imparting awareness on generic themes should not be considered.",
+    "score": 0.4214911162853241,
+    "type": "observation"
+   }
+  ],
+  "[\"letter_covers\", [], [[{\"id\": \"<<reject: Imparting awareness on generic themes should not be considered.>>\", \"decision\": \"reject\", \"reason\": \"Imparting awareness on generic themes should not be considered.\", \"source_text\": \"\", \"source_explanation\": \"\", \"defect_class\": \"not_valid_evidence\"}], \"Street Play 'Not For Sale' at Shamirpet\", \"Lakeside College (fictional)\\nDepartment of Mechanical Engineering  |  SYNTHETIC TEST DOCUMENT\\nExtension activity report: Street Play 'Not For Sale' at Shamirpet\\nDate of the activity: 12 February 2024.\\nTwelve students performed a street play against dowry at the Shamirpet bus stand. 200 residents watched\\nthe two shows.\\nAfter each show the students asked the residents to take a pledge and spoke about the law.\\nSd/- Principal\\nOFFICE STAMP\"]]": {
+   "verdict": "excluded",
+   "ruling_id": "<<reject: Imparting awareness on generic themes should not be considered.>>",
+   "why": "The activity consisted of performing a street play and facilitating a public pledge regarding anti-dowry laws, which constitutes imparting awareness on a generic social theme."
+  },
+  "[\"recall_rulings\", [\"<<reject: Imparting awareness on generic themes should not be considered.>>\"], [\"Evidence document: Free Eye Check-up Camp at Kondapur. Lakeside College (fictional)\\nDepartment of Electronics  |  SYNTHETIC TEST DOCUMENT\\nExtension activity report: Free Eye Check-up Camp at Kondapur\\nDate of the activity: 2 March 2024.\\nTwo doctors tested the eyesight of 130 villagers of Kondapur. 48 were given free spectacles and 9 were\\nreferred for cat Has the accreditor said this kind of activity is not counted?\"]]": [
+   {
+    "ruling_id": "<<reject: Imparting awareness on generic themes should not be considered.>>",
+    "text": "Accreditor's ruling <<reject: Imparting awareness on generic themes should not be considered.>> at Lakeside College rejected documents with the defect 'not_valid_evidence' because they do not support the metric.",
+    "score": 0.5058861970901489,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<reject: Imparting awareness on generic themes should not be considered.>>",
+    "text": "Accreditor's ruling <<reject: Imparting awareness on generic themes should not be considered.>> applies to the whole institution of Lakeside College.",
+    "score": 0.5123615860939026,
+    "type": "observation"
+   },
+   {
+    "ruling_id": "<<reject: Imparting awareness on generic themes should not be considered.>>",
+    "text": "Accreditor's ruling <<reject: Imparting awareness on generic themes should not be considered.>> at Lakeside College rejected documents with the defect 'not_valid_evidence' because they do not support the metric. The ruling states that imparting awareness on generic themes should not be considered, and this rejection applies to the whole institution. | When: 2027-01-01 | Where: Lakeside College | Involving: Accreditor | The accreditor determined that imparting awareness on generic themes does not support the required metric.",
+    "score": 0.6211165189743042,
+    "type": "world"
+   },
+   {
+    "ruling_id": "<<reject: Imparting awareness on generic themes should not be considered.>>",
+    "text": "Accreditor's ruling <<reject: Imparting awareness on generic themes should not be considered.>> states that imparting awareness on generic themes should not be considered.",
+    "score": 0.41080188751220703,
+    "type": "observation"
+   }
+  ],
+  "[\"letter_covers\", [], [[{\"id\": \"<<reject: Imparting awareness on generic themes should not be considered.>>\", \"decision\": \"reject\", \"reason\": \"Imparting awareness on generic themes should not be considered.\", \"source_text\": \"\", \"source_explanation\": \"\", \"defect_class\": \"not_valid_evidence\"}], \"Free Eye Check-up Camp at Kondapur\", \"Lakeside College (fictional)\\nDepartment of Electronics  |  SYNTHETIC TEST DOCUMENT\\nExtension activity report: Free Eye Check-up Camp at Kondapur\\nDate of the activity: 2 March 2024.\\nTwo doctors tested the eyesight of 130 villagers of Kondapur. 48 were given free spectacles and 9 were\\nreferred for cataract surgery.\\nWhile people waited, volunteers put up posters to spread awareness about eye care.\\nSd/- Principal\\nOFFICE STAMP\"]]": {
+   "verdict": "still_counts",
+   "ruling_id": "not provided",
+   "why": "The primary activity performed was conducting medical eye examinations for 130 villagers, providing 48 pairs of spectacles, and referring 9 individuals for surgery, which constitutes direct clinical service rather than solely imparting awareness on generic themes."
+  },
+  "[\"invalidate_ruling\", [], [\"<<reject: Imparting awareness on generic themes should not be considered.>>\"]]": 1
  },
  "rulings": [
   "<<accept: Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count.>>",
@@ -1079,6 +1173,7 @@
   "<<reject: Events with a mixed audience are only acceptable if external community residents comprise at least 50% of the total participants; events where college students outnumber community members must be rejected.>>",
   "<<reject: Events with a mixed audience must have at least 50% external community residents to qualify as community outreach; events where college students outnumber external beneficiaries shall not be accepted.>>",
   "<<reject: All activity reports must feature a physical ink seal and signature from the Head of the Institution; digital signatures and verification codes are no longer accepted as valid substitutes.>>",
-  "<<reject: Mixed-audience events must have at least 50% external community residents to qualify as community outreach; any event where college students outnumber external beneficiaries will be rejected.>>"
+  "<<reject: Mixed-audience events must have at least 50% external community residents to qualify as community outreach; any event where college students outnumber external beneficiaries will be rejected.>>",
+  "<<reject: Imparting awareness on generic themes should not be considered.>>"
  ]
 }
