@@ -1,0 +1,768 @@
+{
+ "colleges": 24,
+ "letters": 27,
+ "refusals": 259,
+ "sorted": 201,
+ "repeated": 201,
+ "by_college": [
+  {
+   "refusals": 44,
+   "repeated": 37
+  },
+  {
+   "refusals": 20,
+   "repeated": 20
+  },
+  {
+   "refusals": 35,
+   "repeated": 20
+  },
+  {
+   "refusals": 27,
+   "repeated": 17
+  },
+  {
+   "refusals": 17,
+   "repeated": 17
+  },
+  {
+   "refusals": 11,
+   "repeated": 11
+  },
+  {
+   "refusals": 11,
+   "repeated": 8
+  },
+  {
+   "refusals": 11,
+   "repeated": 8
+  },
+  {
+   "refusals": 7,
+   "repeated": 5
+  },
+  {
+   "refusals": 7,
+   "repeated": 7
+  },
+  {
+   "refusals": 5,
+   "repeated": 4
+  },
+  {
+   "refusals": 7,
+   "repeated": 7
+  },
+  {
+   "refusals": 5,
+   "repeated": 5
+  },
+  {
+   "refusals": 6,
+   "repeated": 5
+  },
+  {
+   "refusals": 5,
+   "repeated": 5
+  },
+  {
+   "refusals": 8,
+   "repeated": 5
+  },
+  {
+   "refusals": 8,
+   "repeated": 7
+  },
+  {
+   "refusals": 6,
+   "repeated": 3
+  },
+  {
+   "refusals": 2,
+   "repeated": 2
+  },
+  {
+   "refusals": 4,
+   "repeated": 2
+  },
+  {
+   "refusals": 8,
+   "repeated": 2
+  },
+  {
+   "refusals": 2,
+   "repeated": 2
+  },
+  {
+   "refusals": 2,
+   "repeated": 1
+  },
+  {
+   "refusals": 1,
+   "repeated": 1
+  }
+ ],
+ "sorting_checked_by_people": false,
+ "patterns": [
+  {
+   "id": "local_awards",
+   "group": "Awards",
+   "name": "Awards below university level",
+   "rule": "Inter-college, district, zonal and local awards are not counted.",
+   "counts": "Awards at university, state, national or international level.",
+   "quotes": [
+    "Only University / state/ national or international achievements will be considered.",
+    "inter-collegiate awards should not be considered.",
+    "college level and district level achievements will not be consider."
+   ],
+   "colleges": [
+    1,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11,
+    12,
+    13,
+    15,
+    16,
+    17,
+    18
+   ],
+   "sentences": 16,
+   "protects": ""
+  },
+  {
+   "id": "participation",
+   "group": "Awards",
+   "name": "Participation and appreciation certificates",
+   "rule": "A certificate for taking part, or of appreciation, is not an award.",
+   "counts": "Awards and medals for outstanding performance.",
+   "quotes": [
+    "Participation certificates CANNOT be considered as Awards.",
+    "Kindly note that appreciation/Participation certificates could not be considered."
+   ],
+   "colleges": [
+    1,
+    2,
+    3,
+    5,
+    7,
+    8,
+    9,
+    11,
+    13,
+    17
+   ],
+   "sentences": 15,
+   "protects": ""
+  },
+  {
+   "id": "one_event",
+   "group": "Counting twice",
+   "name": "One event split into many",
+   "rule": "Activities inside one event, on close dates, or by one team are counted once.",
+   "counts": "The event, counted once.",
+   "quotes": [
+    "Kindly note that the Events cannot be split into activities.",
+    "Multiple activities on the relatively closer dates will be considered as one only.",
+    "award for a team event should be counted as one."
+   ],
+   "colleges": [
+    2,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10,
+    12
+   ],
+   "sentences": 10,
+   "protects": ""
+  },
+  {
+   "id": "own_students",
+   "group": "Outreach",
+   "name": "Events for the college's own students",
+   "rule": "An event for the college's own students is not outreach.",
+   "counts": "Activities for the benefit of the community.",
+   "quotes": [
+    "Kindly note that events conducted for the benefit of their own students not to be included under outreach programs.",
+    "Only extension activities for the benefit of community will be considered."
+   ],
+   "colleges": [
+    1,
+    2,
+    4,
+    6,
+    7,
+    10,
+    13,
+    19
+   ],
+   "sentences": 9,
+   "protects": "not_for_community"
+  },
+  {
+   "id": "not_teachers",
+   "group": "Teachers",
+   "name": "Librarians, sports staff and guest teachers",
+   "rule": "They are not counted as full-time teachers. Some letters also leave out the principal.",
+   "counts": "Full-time teachers.",
+   "quotes": [
+    "Part-time/Adhoc / visiting faculty not be included/ considered"
+   ],
+   "colleges": [
+    1,
+    4,
+    5,
+    6,
+    7,
+    10,
+    20
+   ],
+   "sentences": 11,
+   "protects": ""
+  },
+  {
+   "id": "repeated_course",
+   "group": "Counting twice",
+   "name": "The same course counted every year",
+   "rule": "A course that is repeated each year is counted once for the whole period.",
+   "counts": "Each course, counted once.",
+   "quotes": [
+    "Pl note: Course offered more than once during the assessment period to be counted only once."
+   ],
+   "colleges": [
+    1,
+    2,
+    4,
+    5,
+    9,
+    14,
+    17
+   ],
+   "sentences": 9,
+   "protects": ""
+  },
+  {
+   "id": "short_training",
+   "group": "Teachers",
+   "name": "Teacher training that is too short",
+   "rule": "Training of less than five days is not counted. Some letters say less than a week.",
+   "counts": "Programmes of five days or more.",
+   "quotes": [
+    "Programs of duration less than 5 days will not be considered.",
+    "less than 5 days FDPs are not to be considered."
+   ],
+   "colleges": [
+    1,
+    2,
+    4,
+    12,
+    13,
+    16,
+    18
+   ],
+   "sentences": 8,
+   "protects": ""
+  },
+  {
+   "id": "days",
+   "group": "Outreach",
+   "name": "Day celebrations and festivals",
+   "rule": "Yoga Day, Women's Day, national days and festivals are not counted as outreach.",
+   "counts": "",
+   "quotes": [
+    "Exclude National festivals, Days celebrations like Yoga day, Women’s day etc.,"
+   ],
+   "colleges": [
+    2,
+    3,
+    10,
+    11,
+    16,
+    18,
+    19
+   ],
+   "sentences": 7,
+   "protects": "not_valid_evidence"
+  },
+  {
+   "id": "same_student",
+   "group": "Counting twice",
+   "name": "The same student counted more than once",
+   "rule": "One student in several programmes, sports or job offers in a year is counted once.",
+   "counts": "Each student, once a year.",
+   "quotes": [
+    "kindly note that multiple offers to the same students to be counted once.",
+    "Students benefitted by more than one guidance program in an academic year should be considered as one."
+   ],
+   "colleges": [
+    1,
+    2,
+    4,
+    6,
+    7,
+    8
+   ],
+   "sentences": 15,
+   "protects": ""
+  },
+  {
+   "id": "same_teacher",
+   "group": "Counting twice",
+   "name": "The same teacher counted more than once",
+   "rule": "One teacher attending several programmes in a year is counted once.",
+   "counts": "Each teacher, once a year.",
+   "quotes": [
+    "One teacher attending one or more professional development Program in a year to be counted as one only."
+   ],
+   "colleges": [
+    2,
+    6,
+    8,
+    9,
+    12,
+    16
+   ],
+   "sentences": 6,
+   "protects": ""
+  },
+  {
+   "id": "wrong_year",
+   "group": "Dates and records",
+   "name": "Work from the wrong year",
+   "rule": "Work outside the assessment period, or listed under the wrong kind of year, is not counted.",
+   "counts": "Work inside the period. Publications go by calendar year.",
+   "quotes": [
+    "Kindly note that Only latest completed academic year data only to be considered."
+   ],
+   "colleges": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ],
+   "sentences": 14,
+   "protects": ""
+  },
+  {
+   "id": "part_year",
+   "group": "Teachers",
+   "name": "Teachers with less than a year",
+   "rule": "Teachers who worked for only part of a year, or have under a year's experience, are not counted.",
+   "counts": "",
+   "quotes": [
+    "Kindly note that a teacher employed only for a part of a year not to be considered."
+   ],
+   "colleges": [
+    1,
+    2,
+    5,
+    7,
+    9
+   ],
+   "sentences": 8,
+   "protects": ""
+  },
+  {
+   "id": "isbn",
+   "group": "Research",
+   "name": "Books and chapters without an ISBN",
+   "rule": "A book or chapter without an ISBN is not counted.",
+   "counts": "Books and chapters with an ISBN.",
+   "quotes": [
+    "Books with ISBN number only would be considered."
+   ],
+   "colleges": [
+    1,
+    2,
+    5,
+    12,
+    14
+   ],
+   "sentences": 7,
+   "protects": ""
+  },
+  {
+   "id": "journals",
+   "group": "Research",
+   "name": "Papers outside the approved journal lists",
+   "rule": "Papers in journals outside UGC CARE, Scopus or Web of Science are not counted.",
+   "counts": "Papers in listed journals.",
+   "quotes": [
+    "DVV has not considered those journals which are not in UGC list."
+   ],
+   "colleges": [
+    1,
+    2,
+    3,
+    5,
+    21
+   ],
+   "sentences": 7,
+   "protects": ""
+  },
+  {
+   "id": "running_costs",
+   "group": "Money and partners",
+   "name": "Everyday running costs",
+   "rule": "Electricity, cleaning, exam fees and similar costs are not repairs or new buildings.",
+   "counts": "Repairs and maintenance, or new building work, each under its own heading.",
+   "quotes": [
+    "Routine administrative expenses like Magazine Expenses, Supervision charges, Water charges, Cleaning charges etc. cannot be considered."
+   ],
+   "colleges": [
+    1,
+    2,
+    6,
+    7
+   ],
+   "sentences": 6,
+   "protects": ""
+  },
+  {
+   "id": "short_course",
+   "group": "Courses",
+   "name": "Add-on courses under 30 hours",
+   "rule": "Short add-on, certificate or value-added courses are not counted. One letter says under 7 days.",
+   "counts": "Courses of 30 hours or more.",
+   "quotes": [
+    "Add on/Certificate/Value added programs (non-credit course) of minimum 30 hours duration to be considered."
+   ],
+   "colleges": [
+    1,
+    10,
+    14,
+    22
+   ],
+   "sentences": 5,
+   "protects": ""
+  },
+  {
+   "id": "awareness",
+   "group": "Outreach",
+   "name": "General awareness programmes, talks and seminars",
+   "rule": "Spreading awareness of a general theme is not counted as outreach, whether by a talk, a seminar or a rally.",
+   "counts": "",
+   "quotes": [
+    "awareness program on the generic themes should not be considered"
+   ],
+   "colleges": [
+    1,
+    3,
+    11,
+    15
+   ],
+   "sentences": 5,
+   "protects": "not_valid_evidence"
+  },
+  {
+   "id": "grants",
+   "group": "Research",
+   "name": "Grants that are not for research",
+   "rule": "Money for buildings, training or workshops is not a research grant.",
+   "counts": "Grants for research projects.",
+   "quotes": [
+    "Grants for research projects will only be considered."
+   ],
+   "colleges": [
+    1,
+    3,
+    10,
+    11
+   ],
+   "sentences": 4,
+   "protects": ""
+  },
+  {
+   "id": "ordinary_course",
+   "group": "Courses",
+   "name": "Ordinary coursework claimed as something extra",
+   "rule": "Regular courses, diplomas and lab classes are not add-on courses or project work.",
+   "counts": "",
+   "quotes": [
+    "HEI is requested to not include programs conducted under regular university curriculum."
+   ],
+   "colleges": [
+    1,
+    3,
+    15,
+    24
+   ],
+   "sentences": 4,
+   "protects": ""
+  },
+  {
+   "id": "small_support",
+   "group": "Teachers",
+   "name": "Very small payments to teachers",
+   "rule": "Support below a minimum is not counted. The letters name different minimums: Rs 500, Rs 2,000 and Rs 5,000.",
+   "counts": "",
+   "quotes": [
+    "financial contribution of less than Rs. 2000 per year per teacher not to be considered."
+   ],
+   "colleges": [
+    1,
+    2,
+    13,
+    23
+   ],
+   "sentences": 4,
+   "protects": ""
+  },
+  {
+   "id": "parent_body",
+   "group": "Money and partners",
+   "name": "Money, awards or partners from the same trust",
+   "rule": "Anything given by the college itself, its parent trust or a sister college is not counted.",
+   "counts": "",
+   "quotes": [
+    "Awards from own trust / sister institutions not to be considered."
+   ],
+   "colleges": [
+    5,
+    9,
+    20
+   ],
+   "sentences": 7,
+   "protects": ""
+  },
+  {
+   "id": "minor_awards",
+   "group": "Awards",
+   "name": "Teacher awards from clubs or private bodies",
+   "rule": "Awards to teachers from clubs, foundations or journals are not counted.",
+   "counts": "Awards from government or government-recognised bodies.",
+   "quotes": [
+    "DVV has not cosnidered awards recieved from rotary."
+   ],
+   "colleges": [
+    3,
+    17,
+    21
+   ],
+   "sentences": 6,
+   "protects": ""
+  },
+  {
+   "id": "not_extension_award",
+   "group": "Awards",
+   "name": "Awards that are not for outreach work",
+   "rule": "Under outreach awards, other awards to people or to the college are not counted.",
+   "counts": "Awards to the college for extension activities.",
+   "quotes": [
+    "Awards received other than extension activities are not to be considered.",
+    "Kindly note that Awards to the individuals should not be considered."
+   ],
+   "colleges": [
+    3,
+    4,
+    5
+   ],
+   "sentences": 5,
+   "protects": ""
+  },
+  {
+   "id": "labs",
+   "group": "Rooms and equipment",
+   "name": "Labs and staff rooms counted as classrooms",
+   "rule": "Laboratories, workshops and faculty rooms are not classrooms.",
+   "counts": "",
+   "quotes": [
+    "Laboratories and workshops are not to be considered."
+   ],
+   "colleges": [
+    4,
+    5,
+    15
+   ],
+   "sentences": 4,
+   "protects": ""
+  },
+  {
+   "id": "office_computers",
+   "group": "Rooms and equipment",
+   "name": "Office and staff computers",
+   "rule": "Only computers that students use are counted.",
+   "counts": "Computers for students.",
+   "quotes": [
+    "Please note that computer for office and faculty will not be considered under this metric."
+   ],
+   "colleges": [
+    1,
+    4,
+    14
+   ],
+   "sentences": 4,
+   "protects": ""
+  },
+  {
+   "id": "workshops",
+   "group": "Research",
+   "name": "Workshops on other subjects",
+   "rule": "Under research workshops, other subjects are not counted.",
+   "counts": "Workshops on research methods, intellectual property or entrepreneurship.",
+   "quotes": [
+    "DVV has considered only those workshops which has conducted by Intellectual Property Rights (IPR) and Industry-Academia Innovative practices ."
+   ],
+   "colleges": [
+    3,
+    6,
+    11
+   ],
+   "sentences": 4,
+   "protects": ""
+  },
+  {
+   "id": "other_metric",
+   "group": "Counting twice",
+   "name": "Work already claimed elsewhere",
+   "rule": "An activity claimed under one heading cannot be claimed again under another.",
+   "counts": "",
+   "quotes": [
+    "Activities claimed in 7.1.10 cannot be again claimed in this question."
+   ],
+   "colleges": [
+    3,
+    8
+   ],
+   "sentences": 5,
+   "protects": ""
+  },
+  {
+   "id": "drive",
+   "group": "Dates and records",
+   "name": "Proof kept outside the college website",
+   "rule": "Google Drive links, or reports kept on other sites, are not accepted.",
+   "counts": "Proof on the college's own website.",
+   "quotes": [
+    "Google drive data will not be considered."
+   ],
+   "colleges": [
+    1,
+    12
+   ],
+   "sentences": 3,
+   "protects": ""
+  },
+  {
+   "id": "same_mou",
+   "group": "Counting twice",
+   "name": "The same partnership counted more than once",
+   "rule": "An agreement that runs for several years is counted once.",
+   "counts": "Each agreement, once.",
+   "quotes": [
+    "Kindly note that if the MoU is for three years viz 2018-2020, it shall be counted only once."
+   ],
+   "colleges": [
+    1,
+    22
+   ],
+   "sentences": 3,
+   "protects": ""
+  },
+  {
+   "id": "same_paper",
+   "group": "Counting twice",
+   "name": "The same publication counted more than once",
+   "rule": "One publication is counted once, even with several authors from the college.",
+   "counts": "Each publication, once.",
+   "quotes": [
+    "kindly note that multiple counting of the same publication with same ISSN number by the same or different author should be counted as one ."
+   ],
+   "colleges": [
+    1,
+    14
+   ],
+   "sentences": 3,
+   "protects": ""
+  },
+  {
+   "id": "trust_accounts",
+   "group": "Money and partners",
+   "name": "Accounts in the trust's name",
+   "rule": "Audited accounts must be in the college's own name.",
+   "counts": "Accounts in the college's name.",
+   "quotes": [
+    "Audited Statement of income and expenditure should be in the name of applicant HEI only"
+   ],
+   "colleges": [
+    1,
+    2
+   ],
+   "sentences": 2,
+   "protects": ""
+  },
+  {
+   "id": "phd_source",
+   "group": "Teachers",
+   "name": "Doctorates from unrecognised universities",
+   "rule": "Only doctorates from universities recognised by UGC are counted.",
+   "counts": "Doctorates from UGC-recognised universities.",
+   "quotes": [
+    "Doctorate Degree awarded by UGC recognized universities only to be considered."
+   ],
+   "colleges": [
+    1,
+    4
+   ],
+   "sentences": 2,
+   "protects": ""
+  },
+  {
+   "id": "ncc",
+   "group": "Outreach",
+   "name": "NSS and NCC activities, under some headings",
+   "rule": "Some headings do not count activities run through NSS or NCC.",
+   "counts": "",
+   "quotes": [
+    "NSS AND NCC activities not to be considered here"
+   ],
+   "colleges": [
+    3,
+    8
+   ],
+   "sentences": 2,
+   "protects": "not_valid_evidence"
+  }
+ ],
+ "asked": [
+  {
+   "what": "Photographs, captions or a location",
+   "colleges": 24
+  },
+  {
+   "what": "A signature, seal or stamp",
+   "colleges": 22
+  },
+  {
+   "what": "Lists of students or people who came",
+   "colleges": 19
+  },
+  {
+   "what": "Audited accounts",
+   "colleges": 17
+  },
+  {
+   "what": "Copies of agreements",
+   "colleges": 14
+  },
+  {
+   "what": "A full report of the activity",
+   "colleges": 14
+  },
+  {
+   "what": "Award letters or certificates",
+   "colleges": 12
+  },
+  {
+   "what": "An English translation",
+   "colleges": 6
+  }
+ ]
+}

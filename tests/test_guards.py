@@ -1296,7 +1296,7 @@ def test_the_shipped_passing_files_still_pass_without_a_key(monkeypatch):
 def test_the_menu_is_short_and_every_tour_stop_exists():
     import re as _re
     page = (review.engine.HERE / "index.html").read_text("utf-8")
-    assert _re.findall(r'<button data-tab="(\w+)"', page) == ["overview", "lab", "review", "accreditor", "memory"]
+    assert _re.findall(r'<button data-tab="(\w+)"', page) == ["overview", "lab", "map", "review", "accreditor", "memory"]
     tour = page[page.index("const TOUR = ["):page.index("let tourAt")]
     ids = set(_re.findall(r'el: "[#.]([\w-]+)', tour))
     assert ids and all(f'id="{i}"' in page for i in ids)

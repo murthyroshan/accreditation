@@ -21,6 +21,7 @@ import judge_lab
 import memory
 import phone
 import readiness
+import rejections
 import review
 import store
 
@@ -356,6 +357,33 @@ def shared(institution: str = ""):
 @app.post("/api/shared_rulebook/borrow")
 def shared_borrow(payload: dict = Body(...)):
     return review.borrow_shared(str(payload["institution"]))
+
+
+@app.get("/api/rejections")
+def rejection_map(institution: str = ""):
+    return rejections.the_map(institution)
+
+
+@app.post("/api/rejections/protect")
+def rejection_protect(payload: dict = Body(...)):
+    if not memory.configured():
+        raise HTTPException(400, "Hindsight is not configured.")
+    return _lab(rejections.protect, _text(payload, "institution"), _text(payload, "refusal"))
+
+
+@app.post("/api/rejections/ask")
+def rejection_ask(payload: dict = Body(...)):
+    if not memory.configured():
+        raise HTTPException(400, "Hindsight is not configured.")
+    try:
+        return _lab(rejections.would_refuse, _text(payload, "claim"))
+    except HTTPException:
+        raise
+    except Exception as e:  # noqa: BLE001
+        said = (str(e).splitlines() or [""])[0][:200] or "Hindsight could not answer."
+        if "Cannot connect" in said or isinstance(e, TimeoutError):
+            said = "Hindsight could not be reached. Check the internet connection and try again."
+        raise HTTPException(502, said) from e
 
 
 @app.post("/api/ask")

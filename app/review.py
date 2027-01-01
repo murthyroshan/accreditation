@@ -155,6 +155,15 @@ DEFECTS = {
 # so it stays out of the list above, which accreditors' letters and circulars are read against.
 UNREAD = {"unreadable", "not_checked"}
 
+# Where a warning learned from other colleges comes from (rejections.py). This college's own accreditor never said it, so
+# it can send a file to a person but never settles one.
+FROM_MAP = "rejection map"
+
+
+def origin_of(r: dict) -> str:
+    """Whose words a ruling is: the reviewer's, this college's accreditor's, or a warning learned at other colleges."""
+    return "elsewhere" if r["source_file"] == FROM_MAP else r.get("origin") or "reviewer"
+
 
 def defect_label(cls: str) -> str:
     return "Not checked yet" if cls == "not_checked" else DEFECTS.get(cls, (cls, ""))[0]
@@ -239,7 +248,8 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
     try:
         if backend == "table":   # no recall: every ruling on this defect class, newest first
             recalled = [{"ruling_id": r["id"], "score": None} for r in store.q(
-                "SELECT id FROM rulings WHERE institution=? AND defect_class=? AND active=1 ORDER BY created DESC",
+                f"SELECT id FROM rulings WHERE institution=? AND defect_class=? AND active=1 AND source_file<>'{FROM_MAP}' "
+                "ORDER BY created DESC",
                 (institution, cls))]
         else:
             memory.ensure_bank(bank_for(institution), institution)   # a new institution starts with an empty bank
@@ -260,7 +270,7 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
     marks = ",".join("?" * len(ids))
     rulings = store.q(f"SELECT * FROM rulings WHERE id IN ({marks}) AND active=1 AND institution=?",
                       (*ids, institution))
-    same = [r for r in rulings if r["defect_class"] == cls and r["standing"]
+    same = [r for r in rulings if r["defect_class"] == cls and r["standing"] and r["source_file"] != FROM_MAP
             and (r["scope"] != "department" or r["department"] == department)
             and (cls in FORM_DEFECTS or not r["metric"] or r["metric"] == metric)]
     if not same:
@@ -343,7 +353,8 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
                            f" Why it applies: {_clip(j['why'])}", j, backend)
         every = [r for r in store.q(
             "SELECT id, decision, scope, department, metric FROM rulings WHERE institution=? AND defect_class=? "
-            "AND active=1 AND standing=1 AND source_explanation='' ORDER BY created", (institution, cls))
+            f"AND active=1 AND standing=1 AND source_explanation='' AND source_file<>'{FROM_MAP}' ORDER BY created",
+            (institution, cls))
             if (r["scope"] != "department" or r["department"] == department)
             and (cls in FORM_DEFECTS or not r["metric"] or r["metric"] == metric)]
         if len({r["decision"] for r in every}) > 1:
@@ -372,6 +383,11 @@ def letters_for(institution: str, metric: str = METRIC_KEY) -> list[dict]:
                    "ORDER BY created", (institution, metric, *LETTER_CLASSES))
 
 
+def _said(r: dict) -> str:
+    return (f"a refusal met at other colleges ({r['id']})" if r["source_file"] == FROM_MAP
+            else f"the accreditor's letter ({r['id']})")
+
+
 def against_letters(item: dict, out: dict, institution: str, metric: str = METRIC_KEY) -> dict:
     """A file with nothing wrong in it can still be of a kind this accreditor has refused before. Only memory knows
     that. Hindsight finds the letter and compares; the file then goes to a person. It is never returned from here, and
@@ -384,7 +400,7 @@ def against_letters(item: dict, out: dict, institution: str, metric: str = METRI
 
     def hold(r: dict, why: str, note: str, **more) -> dict:
         item["defect_class"] = r["defect_class"]
-        item["reason"] = f"Nothing is wrong in the file itself, but the accreditor's letter ({r['id']}) may exclude it."
+        item["reason"] = f"Nothing is wrong in the file itself, but {_said(r)} may exclude it."
         return {"route": "review", "cited_ruling": r["id"], "note": note,
                 "judgement": {"letter": True, "applies": True, "ruling_id": r["id"], "confidence": "", "why": why,
                               "differences": ""}, **more}
@@ -406,11 +422,11 @@ def against_letters(item: dict, out: dict, institution: str, metric: str = METRI
                     memory_down=True)
     r = next((x for x in letters_found if x["id"] == j["ruling_id"]), letters_found[0])
     if j["verdict"] == "still_counts":
-        return {**out, "note": f"Compared with the accreditor's letter ({r['id']}). Not excluded: {_clip(j['why'])}",
+        return {**out, "note": f"Compared with {_said(r)}. Not excluded: {_clip(j['why'])}",
                 "judgement": {"letter": True, "applies": False, "ruling_id": "", "confidence": "", "why": j["why"],
                               "differences": ""}}
     sure = "excludes" if j["verdict"] == "excluded" else "may exclude"
-    return hold(r, j["why"], f"The checker found nothing wrong, but the accreditor's letter ({r['id']}) {sure} this: "
+    return hold(r, j["why"], f"The checker found nothing wrong, but {_said(r)} {sure} this: "
                 f"\"{_clip(r['quote'] or r['reason'], 200)}\" {_clip(j['why'])} A person decides.")
 
 
@@ -911,7 +927,7 @@ def rule_on(item_id: int, decision: str, reason: str, standing: bool, replace: b
     if standing and not explained:
         conflict = store.q(
             "SELECT id, scope, department, metric FROM rulings WHERE institution=? AND defect_class=? AND active=1 "
-            "AND standing=1 AND decision<>? AND source_explanation=''",
+            f"AND standing=1 AND decision<>? AND source_explanation='' AND source_file<>'{FROM_MAP}'",
             (it["institution"], it["defect_class"], decision))
         # two department rulings for different departments, or content rulings under different metrics, can differ
         conflict = [c for c in conflict
@@ -1248,7 +1264,7 @@ def trace(ruling_id: str = "", item_id: int | None = None) -> dict:
                 "decision": it["decision"]}
     return {"ruling": {k: r[k] for k in ("id", "decision", "reason", "scope", "department", "source_file", "created",
                                          "source_explanation", "quote")}
-            | {"active": bool(r["active"]), "origin": r["origin"] or "reviewer", "source": r["origin_ref"],
+            | {"active": bool(r["active"]), "origin": origin_of(r), "source": "" if r["source_file"] == FROM_MAP else r["origin_ref"],
                "defect": defect_label(r["defect_class"])},
             "document": card(doc) if doc else None,
             "judgement": json.loads(doc["judgement"]) if doc and doc["judgement"] else None,
@@ -1322,9 +1338,10 @@ def history(institution: str) -> dict:
             ended[rid] = rulings.get(r["superseded_by"] or "", {}).get("created", r["created"])
         elif rid in ended and rid not in rippled:
             events.append({"ts": ended[rid], "kind": "withdrawn", "ruling": rid, "text": f"{rid} was withdrawn."})
-        who = "The accreditor" if r["origin"] == "accreditor" else "The reviewer"
+        who = {"accreditor": "The accreditor ruled", "elsewhere": "Warned from other colleges"}.get(
+            origin_of(r), "The reviewer ruled")
         events.append({"ts": r["created"], "kind": "ruling", "ruling": rid, "decision": r["decision"],
-                       "text": f"{who} ruled: {r['reason']}"})
+                       "text": f"{who}: {r['reason']}"})
     for run in runs:
         mine = items.get(run["id"], [])
         by_mem = sum(bool(it["by"]) for it in mine)
@@ -1373,7 +1390,7 @@ def shared_rulebook(exclude: str = "") -> list[dict]:
     """Every accreditor ruling known to this installation, once per (defect, decision, metric)."""
     out: dict[tuple, dict] = {}
     for r in store.q("SELECT * FROM rulings WHERE origin='accreditor' AND active=1 "
-                     "AND source_file<>'accreditor letter' ORDER BY created"):
+                     f"AND source_file NOT IN ('accreditor letter','{FROM_MAP}') ORDER BY created"):
         k = (r["defect_class"], r["decision"], r["metric"])
         e = out.setdefault(k, {"defect_class": r["defect_class"], "defect_label": defect_label(r["defect_class"]),
                                "decision": r["decision"], "metric": r["metric"], "reason": r["reason"],
@@ -1447,7 +1464,8 @@ def _patterns(institution: str) -> list[dict]:
     """What the record shows happening again and again, each with its own key so "not now" is remembered."""
     out = []
     rulings = store.q("SELECT * FROM rulings WHERE institution=? AND active=1 ORDER BY created", (institution,))
-    ruled = {r["defect_class"] for r in rulings if r["standing"] and not r["source_explanation"]}
+    ruled = {r["defect_class"] for r in rulings if r["standing"] and not r["source_explanation"]
+             and r["source_file"] != FROM_MAP}
     one_by_one: dict[tuple, list] = {}
     for r in rulings:
         if (not r["standing"] and r["decision"] in ("accept", "reject") and not r["source_explanation"]
@@ -1540,7 +1558,7 @@ def ask(institution: str, question: str) -> dict:
     out = memory.ask(bank, question, [f"{f['phrase']} (metric {f['metric']})" for f in fs])
     rec = {r["id"]: r for r in store.q("SELECT * FROM rulings WHERE institution=?", (institution,))}
     cited = [{"id": r, "decision": rec[r]["decision"], "reason": rec[r]["reason"],
-              "origin": rec[r].get("origin") or "reviewer", "active": bool(rec[r]["active"])}
+              "origin": origin_of(rec[r]), "active": bool(rec[r]["active"])}
              for r in dict.fromkeys(out["rulings"]) if r in rec]
     # The published wording behind the answer is matched by the code, not taken on the model's word: a finding
     # counts when it shares at least two telling words with the question and the answer together.
@@ -1633,7 +1651,7 @@ def memory_map(institution: str, with_beliefs: bool = True) -> dict:
     for a in applied:
         settled[a["r"]] = settled.get(a["r"], 0) + a["n"]
     for r in rulings:
-        kind = "accreditor" if r.get("origin") == "accreditor" else "reviewer"
+        kind = origin_of(r)
         node(r["id"], type="ruling", label=r["id"], kind=kind, active=bool(r["active"]), decision=r["decision"],
              reason=r["reason"], defect=defect_label(r["defect_class"]), scope=r["scope"], department=r["department"],
              settled=settled.get(r["id"], 0), mistakes=undone.get(r["id"], 0),

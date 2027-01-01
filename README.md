@@ -45,6 +45,18 @@ it compares every file that would pass, and one the letter may exclude goes to a
 <p align="center"><img src="docs/one-letter.png" alt="After one letter, two awareness reports go to a person and the eye camp still passes" width="80%"><br>
 <sub>Three fictional reports in the Judge Lab. All three passed before the letter, and pass again once it is forgotten.</sub></p>
 
+### The Rejection Map: one college's refusal warns the others
+
+Accreditors refuse the same things at college after college, and each finds out alone. We read letters that 27 colleges had
+published; 24 refuse something. Of 259 refusals, 201 (78%) are of a kind that at least two of those colleges met: awards below
+university level at 13 colleges, certificates for taking part at 10, events for the college's own students at 8.
+
+- **See it:** one dot for each college and refusal, with the accreditor's words. Colleges are numbers, never names.
+- **Ask first:** describe a claim, and Hindsight compares it with the refusals it holds. A refusal it names that is not on the
+  map is dropped by the code.
+- **Warn a college:** keep an outreach refusal in its memory. A file that looks like it then goes to a person. It is never
+  returned because of this alone, since that college's own accreditor has not said it.
+
 ### Hindsight judges every repeat, on screen
 
 The strip at the bottom prints each real call as it happens: what it recalled, what it judged, how long it took.
@@ -312,10 +324,16 @@ is optimistic. Results are in `eval/replay_results.json`.
   validator excluded three campaigns by name and asked for more proof on four. Checking those seven files alone, this
   system passed five, two of the excluded ones among them. No check of a file can know that. So once a college holds a
   letter from its accreditor, a file that would pass is compared with it, and goes to a person if the letter may exclude
-  it. A college with no letter gets no such protection. On live Hindsight it has been run once, on the three
-  fictional reports in the Judge Lab, and was right on all three. On 33 real and synthetic files that passed, tried with
+  it. A college with no letter gets no such protection. On live Hindsight it has been run twice, on the three
+  fictional reports in the Judge Lab, and was right on all three both times. On 33 real and synthetic files that passed, tried with
   Gemini standing in for Hindsight, it held all 5 from the college above and 3 of the other 28. The question was reworded
   after a first try on the same files, so those counts flatter it.
+- **The Rejection Map is small and its sorting is not checked by people yet.** An AI read every refusal and sorted it. Code
+  checked that each sentence is in its letter, word for word. 27 letters, all published by the colleges themselves, are not a
+  fair sample of India's colleges. The letters have different dates, so the map shows that colleges met the same refusal,
+  not that one could have been warned by another in time. How well Hindsight warns about a new claim has
+  not been measured properly. While it was being built, 14 live tries gave 10 right answers, and it was changed after the
+  misses. The version here was right on the next 6, five of them new. We wrote all of those claims knowing the map.
 - **Documents leave the machine.** Each one is sent to Google Gemini to be read. Extracts, titles and the reviewer's
   reasons are stored in Hindsight Cloud. Email addresses, mobile numbers, Aadhaar, PAN and common roll numbers are taken
   out of the text on its way to Hindsight. People's names are not, and Gemini sees the whole file. Remove what is not
@@ -376,7 +394,7 @@ Press **Run the story** on the first page: three departments, starting from an e
 | `python run.py --check` | Checks Python, the packages and the keys. It never prints a key |
 | `python run.py --phone` | Lets a phone on the same Wi-Fi open the phone check, and nothing else |
 | `python run.py --rehearse` | With no internet: the Judge Lab on recorded Hindsight answers, marked as recorded on screen |
-| `python -m pytest tests -q` | 242 tests, no keys needed |
+| `python -m pytest tests -q` | 264 tests, no keys needed |
 
 Without a Gemini key the shipped batches still work from saved verdicts. Without a Hindsight key, rulings are kept locally
 and nothing is settled from memory.
@@ -423,9 +441,10 @@ and the wording the simulated reviewer rules in.
 <br>
 
 ```
-python -m pytest tests -q              242 tests; Hindsight and the checker are replaced by stand-ins, no keys needed
+python -m pytest tests -q              264 tests; Hindsight and the checker are replaced by stand-ins, no keys needed
 python eval/replay.py                  the four-way replay above (about $5 of Hindsight credit)
 python eval/why_hindsight.py           the twenty cases above (about $1 of Hindsight credit)
+python eval/build_map.py                the Rejection Map (needs the private letters; the result is in data/)
 python eval/make_label_kit.py           a page for two people to check our answer sheets, and to compare them
 python eval/replay.py --no-hindsight   only the three modes that make no Hindsight calls
 ```
