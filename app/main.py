@@ -380,7 +380,7 @@ def rejection_ask(payload: dict = Body(...)):
     except HTTPException:
         raise
     except Exception as e:  # noqa: BLE001
-        said = (str(e).splitlines() or [""])[0][:200] or "Hindsight could not answer."
+        said = memory.first_line(e)
         if "Cannot connect" in said or isinstance(e, TimeoutError):
             said = "Hindsight could not be reached. Check the internet connection and try again."
         raise HTTPException(502, said) from e
@@ -491,7 +491,7 @@ def query_read(payload: dict = Body(...)):
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
     except Exception as e:  # noqa: BLE001
-        raise HTTPException(502, str(e).splitlines()[0][:200]) from e
+        raise HTTPException(502, memory.first_line(e)) from e
 
 
 @app.post("/api/query/impact")
@@ -565,16 +565,18 @@ def rulebook(institution: str):
         return {"institution": institution, "error": "", "page": review.rulebook_page(institution),
                 "patterns": review.department_patterns(institution)}
     except Exception as e:  # noqa: BLE001
-        return {"institution": institution, "error": str(e).splitlines()[0][:200], "page": None,
+        return {"institution": institution, "error": memory.first_line(e), "page": None,
                 "patterns": review.department_patterns(institution)}
 
 
 @app.post("/api/rulebook/refresh")
 def rulebook_refresh(payload: dict = Body(...)):
+    if payload.get("institution") not in review.institutions():
+        raise HTTPException(400, "There is no such college here.")
     try:
-        memory.refresh_mental_model(review.bank_for(str(payload["institution"])))
+        memory.refresh_mental_model(review.bank_for(payload["institution"]))
     except Exception as e:  # noqa: BLE001
-        raise HTTPException(502, str(e).splitlines()[0][:200]) from e
+        raise HTTPException(502, memory.first_line(e)) from e
     return {"ok": True}
 
 
@@ -597,7 +599,7 @@ def _topic(institution: str, id: str, refresh: bool):
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
     except Exception as e:  # noqa: BLE001
-        raise HTTPException(502, str(e).splitlines()[0][:200]) from e
+        raise HTTPException(502, memory.first_line(e)) from e
 
 
 @app.get("/api/lookback/{ruling_id}")
@@ -659,7 +661,7 @@ def add_directive(payload: dict = Body(...)):
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
     except Exception as e:  # noqa: BLE001
-        raise HTTPException(502, str(e).splitlines()[0][:200]) from e
+        raise HTTPException(502, memory.first_line(e)) from e
 
 
 @app.post("/api/directives/remove")

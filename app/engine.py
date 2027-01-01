@@ -45,12 +45,14 @@ def load_env() -> None:
 load_env()
 DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 _client = None
+ANSWER_LIMIT_S = 45   # without one, a connection that goes quiet is waited on for ever. The slowest of 983 timed answers took 38 s
 
 
 def client() -> genai.Client:
     global _client
     if _client is None:
-        _client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+        _client = genai.Client(api_key=os.environ["GEMINI_API_KEY"],
+                               http_options=types.HttpOptions(timeout=int(ANSWER_LIMIT_S * 1000)))
     return _client
 
 
@@ -169,7 +171,7 @@ def _ask(data: bytes, mime: str, model: str, system: str, prompt: str, schema: d
     for known in (cp, SEED_DIR / cp.name):
         if known.exists():
             return json.loads(known.read_text(encoding="utf-8")) | {"cached": True}
-    last_err = None
+    last_err, silent = None, 0
     for attempt in range(tries):  # retry on overload / rate limit
         try:
             t0 = time.perf_counter()
@@ -194,6 +196,9 @@ def _ask(data: bytes, mime: str, model: str, system: str, prompt: str, schema: d
             if "PerDay" in msg:        # the day's allowance is gone: waiting a few seconds cannot help
                 raise NotChecked(DAY_LIMIT) from e
             if _refused(msg):          # asking again cannot help
+                break
+            silent += "timeout" in type(e).__name__.lower()
+            if silent > 1:             # it stayed silent twice: say so now, and do not keep a person waiting for minutes
                 break
             # Overload, rate limits and dropped connections are all worth another try, with growing waits;
             # several documents are read at once, so these happen more often than when reading one at a time.

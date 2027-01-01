@@ -133,6 +133,15 @@ class _Announced:
         return call
 
 
+ANSWER_LIMIT_S = 60.0   # calls go one at a time, so a silent one holds up everybody. The slowest seen took about 20 s
+
+
+def first_line(e: Exception) -> str:
+    """What went wrong, in one line. A timeout usually says nothing at all, so its message can be empty."""
+    return (str(e).strip().splitlines() or ["Hindsight did not answer in time." if isinstance(e, TimeoutError) else
+                                            "Hindsight could not answer."])[0][:200]
+
+
 def client():
     global _client
     if _client is None:
@@ -140,7 +149,7 @@ def client():
             raise MemoryUnavailable("Set HINDSIGHT_API_KEY in app/.env")
         from hindsight_client import Hindsight
         _client = _Announced(Hindsight(base_url=(os.environ.get("HINDSIGHT_BASE_URL") or DEFAULT_BASE_URL).rstrip("/"),
-                            api_key=os.environ["HINDSIGHT_API_KEY"], timeout=120.0))
+                            api_key=os.environ["HINDSIGHT_API_KEY"], timeout=ANSWER_LIMIT_S))
     return _client
 
 

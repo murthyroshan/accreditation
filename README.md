@@ -407,7 +407,7 @@ Press **Run the story** on the first page: three departments, starting from an e
 | `python run.py --check` | Checks Python, the packages and the keys. It never prints a key |
 | `python run.py --phone` | Lets a phone on the same Wi-Fi open the phone check, and nothing else |
 | `python run.py --rehearse` | With no internet: the Judge Lab on recorded Hindsight answers, marked as recorded on screen |
-| `python -m pytest tests -q` | 274 tests, no keys needed |
+| `python -m pytest tests -q` | 284 tests, no keys needed |
 
 Without a Gemini key the shipped batches still work from saved verdicts. Without a Hindsight key, rulings are kept locally
 and nothing is settled from memory.
@@ -454,7 +454,7 @@ and the wording the simulated reviewer rules in.
 <br>
 
 ```
-python -m pytest tests -q              274 tests; Hindsight and the checker are replaced by stand-ins, no keys needed
+python -m pytest tests -q              284 tests; Hindsight and the checker are replaced by stand-ins, no keys needed
 python eval/replay.py                  the four-way replay above (about $5 of Hindsight credit)
 python eval/why_hindsight.py           the twenty cases above (about $1 of Hindsight credit)
 python eval/build_map.py                the Rejection Map (needs the private letters; the result is in data/)

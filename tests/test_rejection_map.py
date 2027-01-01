@@ -120,6 +120,24 @@ def test_the_app_answers_only_when_its_two_readers_agree(web, monkeypatch, hinds
     assert not (shown == "disagree" and r["ask"])
 
 
+def test_a_silent_gemini_holds_back_neither_an_answer_nor_an_error(web, monkeypatch):
+    import time
+    free = threading.Event()
+    monkeypatch.setattr(rejections, "second_reader", lambda claim: free.wait(15) and None)
+    monkeypatch.setattr(rejections, "SECOND_WAIT_S", 0.3)
+    _answers(monkeypatch, "refused", "days")
+    claim, t0 = {"claim": "Yoga Day on campus with our students"}, time.monotonic()
+    r = web.post("/api/rejections/ask", json=claim).json()
+    assert r["verdict"] == "refused" and r["readers"]["gemini"] is None
+
+    def down(*a):
+        raise RuntimeError("Hindsight gave no clear answer. Please try again.")
+    monkeypatch.setattr(memory, "compare_refusals", down)
+    assert web.post("/api/rejections/ask", json=claim).status_code == 502
+    assert time.monotonic() - t0 < 5
+    free.set()
+
+
 def test_the_readers_are_compared_even_when_memory_finds_nothing(monkeypatch):
     _answers(monkeypatch, "refused", "days", found=())
     monkeypatch.setattr(rejections, "second_reader", lambda claim: {"verdict": "refused", "why": "r"})

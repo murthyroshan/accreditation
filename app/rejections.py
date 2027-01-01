@@ -23,6 +23,7 @@ import store
 
 MAP = review.DATA / "rejection_map.json"
 MAX_CLAIM = 600
+SECOND_WAIT_S = 20   # how much longer Gemini gets once Hindsight has answered
 _one_at_a_time = threading.Lock()   # two presses at once must not warn twice, or store the map twice
 # Whether these apply shows only in the college's other records, so one claim on its own never raises them as a doubt.
 NEEDS_RECORDS = {"Counting twice", "Dates and records"}
@@ -159,10 +160,16 @@ def would_refuse(claim: str) -> dict:
         raise ValueError("Describe what you want to claim: what was done, where, and for whom.")
     if len(claim) > MAX_CLAIM:
         raise ValueError(f"Keep it under {MAX_CLAIM} characters.")
-    with ThreadPoolExecutor(1) as other:             # both read at the same time, so nobody waits twice
+    other = ThreadPoolExecutor(1)                    # both read at the same time, so nobody waits twice
+    try:
         asked = other.submit(second_reader, claim)
         out = _by_hindsight(claim)
-        second = asked.result()
+        try:
+            second = asked.result(timeout=SECOND_WAIT_S)
+        except TimeoutError:                         # an answer in hand is not held back for a silent second reader
+            second = None
+    finally:
+        other.shutdown(wait=False, cancel_futures=True)   # nor is an error
     said = READS[out["verdict"]]
     out["readers"] = {"hindsight": {"verdict": said, "why": out["why"]}, "gemini": second}
     if second and second["verdict"] != said:

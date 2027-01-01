@@ -258,7 +258,7 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
         if "404" in str(e) or "Not Found" in str(e):   # the bank holds nothing yet
             return {"route": "review", "note": "Nothing in memory yet for this institution."}
         return {"route": "review", "memory_down": True,
-                "note": "Memory could not be reached; sent to reviewer. " + _clip(str(e).splitlines()[0], 90)}
+                "note": "Memory could not be reached; sent to reviewer. " + _clip(memory.first_line(e), 90)}
     if not recalled:
         return {"route": "review", "note": "Nothing recalled from memory for this defect."}
     score_of: dict[str, float | None] = {}
@@ -418,7 +418,7 @@ def against_letters(item: dict, out: dict, institution: str, metric: str = METRI
         j = memory.letter_covers(bank, letters_found, item["title"], text)
     except Exception as e:  # noqa: BLE001  not compared is not the same as cleared
         return hold(letters[-1], "", "An accreditor's letter is on record, but memory could not be reached to compare "
-                    "this file with it. A person should look. " + _clip(str(e).splitlines()[0] if str(e) else "", 90),
+                    "this file with it. A person should look. " + _clip(memory.first_line(e), 90),
                     memory_down=True)
     r = next((x for x in letters_found if x["id"] == j["ruling_id"]), letters_found[0])
     if j["verdict"] == "still_counts":
@@ -1670,7 +1670,7 @@ def memory_map(institution: str, with_beliefs: bool = True) -> dict:
         try:
             beliefs_out = memory.beliefs(bank_for(institution))
         except Exception as e:  # noqa: BLE001  the map still shows the record without them
-            error = str(e).splitlines()[0][:160]
+            error = memory.first_line(e)[:160]
     for k, b in enumerate(beliefs_out):
         rs = [x for x in b["rulings"] if x in seen]   # only rulings the record has
         if not rs:

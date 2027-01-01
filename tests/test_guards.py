@@ -1619,3 +1619,73 @@ def test_a_resent_file_nobody_could_read_is_neither_fixed_nor_still_wrong(tmp_pa
     got = run()
     assert got["resubmission"]["fixed"] is None and "could not be checked yet" in got["recall_note"]
     assert "Not checked yet" not in [p["defect"] for p in review.department_patterns(INST)]
+
+
+def test_a_gemini_that_never_answers_is_given_up_after_two_tries(tmp_path, monkeypatch):
+    """Bad wifi: the connection opens and then nothing comes. The app used to wait for ever."""
+    import socket
+    import threading
+    import time as clock
+    calls = []
+    with socket.create_server(("127.0.0.1", 0)) as quiet:
+        def take():
+            while True:
+                try:
+                    calls.append(quiet.accept())
+                except OSError:
+                    return
+        threading.Thread(target=take, daemon=True).start()
+        monkeypatch.setenv("GEMINI_API_KEY", "x")
+        monkeypatch.setenv("GOOGLE_GEMINI_BASE_URL", f"http://127.0.0.1:{quiet.getsockname()[1]}")
+        monkeypatch.setattr(review.engine, "_client", None)
+        monkeypatch.setattr(review.engine, "ANSWER_LIMIT_S", 1)
+        monkeypatch.setattr(review.engine.time, "sleep", lambda s: None)
+        t0 = clock.monotonic()
+        with pytest.raises(review.engine.NotChecked, match="gave no answer"):
+            review.engine._ask(b"x", "text/plain", "m", "s", "p", {"type": "OBJECT"}, tmp_path / "none.json")
+    assert len(calls) == 2 and clock.monotonic() - t0 < 20
+    assert review.engine._client._api_client._http_options.timeout == 1000
+
+
+def test_the_time_limit_is_longer_than_any_answer_seen_so_far():
+    assert 38 < review.engine.ANSWER_LIMIT_S <= 60
+
+
+def test_a_timeout_with_no_message_sends_files_to_a_person_and_does_not_crash_the_batch(fresh, monkeypatch):
+    """Timeouts often carry an empty message. Reading its first line used to crash the whole batch."""
+    def silent(*a, **k):
+        raise TimeoutError()
+    monkeypatch.setattr(memory, "recall_rulings", silent)
+    out = review.consult({"defect_class": "missing_endorsement", "title": "Camp", "text": "x", "reason": "no seal", "explanation": "",
+                          "quote": ""}, review.A, "Department of CSE")
+    assert out["route"] == "review" and out["memory_down"] and "did not answer in time" in out["note"]
+    run = review.run_batch("batch1", True)
+    got = store.q("SELECT route, recall_note FROM items WHERE run_id=?", (run,))
+    assert got and "memory" not in {r["route"] for r in got} and any("could not be reached" in r["recall_note"] for r in got)
+
+
+@pytest.mark.parametrize("error,line", [
+    (TimeoutError(), "Hindsight did not answer in time."), (RuntimeError(""), "Hindsight could not answer."),
+    (RuntimeError("  \n "), "Hindsight could not answer."), (RuntimeError("first\nsecond"), "first"), (RuntimeError("x" * 900), "x" * 200)])
+def test_every_error_has_a_first_line(error, line):
+    assert memory.first_line(error) == line
+
+
+def test_no_page_address_crashes_on_a_timeout_with_no_message(fresh, monkeypatch):
+    from fastapi.testclient import TestClient
+    import main as desk
+
+    def silent(*a, **k):
+        raise TimeoutError()
+    for name in ("refresh_mental_model", "mental_model", "read_letter", "recall_rulings", "recall_refusals", "ensure_refusals"):
+        monkeypatch.setattr(memory, name, silent, raising=False)
+    monkeypatch.setattr(memory, "configured", lambda: True)
+    monkeypatch.setattr(desk, "PASSWORD", "")
+    c = TestClient(desk.app, raise_server_exceptions=False)
+    refresh = c.post("/api/rulebook/refresh", json={"institution": review.A})
+    assert refresh.status_code == 502 and "in time" in refresh.json()["detail"]
+    assert c.post("/api/rulebook/refresh", json={}).status_code == 400            # a missing college is the caller's mistake
+    assert "could not be reached" in c.post("/api/rejections/ask", json={"claim": "Yoga Day on campus with students"}).json()["detail"]
+    for path in ("/api/rulebook", "/api/rulebook/topic?id=x", "/api/memory", "/api/memory_map"):
+        r = c.get(path + ("&" if "?" in path else "?") + "institution=" + review.A.replace("&", "%26"))
+        assert r.status_code < 500 or r.json()["detail"], path
