@@ -531,6 +531,43 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
 .lab-bucket.broken{border-top:4px solid var(--seal)}
 .lab-bucket.recheck{border-top:4px solid var(--amber)}
 @media (max-width:960px){.lab-grid2,.lab-grid3{grid-template-columns:1fr}}
+/* ---------- Feature 5: Belief Panel, Feature 7: Proof Chart & Memory Trace ---------- */
+.bel-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.bel-card.strengthened{border-left:5px solid var(--ok)}
+.bel-card.revised{border-left:5px solid var(--seal)}
+.bel-card.forming{border-left:5px solid var(--amber)}
+.bel-bar{height:10px;border-radius:999px;background:#e8e2d3;overflow:hidden;margin:8px 0 6px}
+.bel-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--mem),#22a06b);transition:width .35s ease}
+.bel-card.revised .bel-bar>i{background:linear-gradient(90deg,var(--seal),var(--amber))}
+.bel-pills{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.bel-pill{font:600 11px/1.2 var(--mono);padding:3px 8px;border-radius:999px;background:#ebe7ff;color:#2f2787;border:1px solid #d4ccf8}
+.bel-diff-old{background:#fbe9e4;color:#7a2214;padding:6px 9px;border-radius:6px;font-size:12.5px;margin:4px 0}
+.bel-diff-new{background:#e5f5ec;color:#145638;padding:6px 9px;border-radius:6px;font-size:12.5px;margin:4px 0}
+.bel-status{padding:2px 8px;border-radius:999px;font:700 10.5px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.5px}
+.bel-status.forming{background:#fdefd8;color:#844e05}
+.bel-status.strengthened{background:#dff3e9;color:#12593a}
+.bel-status.revised{background:#fbe3dd;color:#8f2514}
+.proof-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.proof-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.proof-kpi{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.proof-kpi h4{margin:0;font:600 16px var(--serif)}
+.proof-drop{font:700 11.5px var(--mono);padding:3px 8px;border-radius:999px;background:#dff3e9;color:#12593a}
+.proof-drop.warn{background:#fdefd8;color:#844e05}
+.trace-drawer{background:#0f141e;color:#e6eaf2;border-radius:12px;padding:14px 16px;margin:0 0 14px;border:1px solid #283145}
+.trace-drawer table{width:100%;border-collapse:collapse;font:12px/1.4 var(--mono)}
+.trace-drawer th{color:#8f9bb3;text-align:left;padding:4px 8px;border-bottom:1px solid #283145}
+.trace-drawer td{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
+.trace-bank{color:#a79dff}
+.trace-src-local{color:#f5c573}
+.trace-src-hs{color:#6fd3a6}
+.rd-matrix{width:100%;border-collapse:collapse;margin-top:8px}
+.rd-matrix th,.rd-matrix td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+.rd-cell{cursor:pointer;font:600 12.5px var(--mono);border-radius:6px;padding:5px 8px;border:0}
+.rd-cell.red{background:#fbe3dd;color:#8f2514}
+.rd-cell.amber{background:#fdefd8;color:#844e05}
+.rd-cell.green{background:#dff3e9;color:#12593a}
+@media (max-width:900px){.proof-grid{grid-template-columns:1fr}}
+@media print{.rail,.lab-subnav,#tele,#lab-hero-actions,#rd-controls,.no-print{display:none!important}.app{display:block!important}.wide{padding:0!important}#tab-lab{display:block!important}.lab-hero{background:#fff!important;color:#000!important;border:1px solid #ccc}}
 </style>
 </head>
 <body>
@@ -755,15 +792,30 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
       <h2>Judge Lab</h2>
       <p>Teach the memory a rule in your own words, then try to break it. This is a fictional college with its own memory, so nothing here touches the rest of the demo.</p>
     </div>
-    <div class="row" style="margin:0"><span id="lab-mode-badge" class="lab-badge review">Checking memory</span>
-      <button class="mini" id="lab-reset">Start over</button></div>
+    <div class="row no-print" id="lab-hero-actions" style="margin:0;gap:8px">
+      <span id="lab-mode-badge" class="lab-badge review">Checking memory</span>
+      <button class="mini" id="trace-toggle">Memory Trace (0)</button>
+      <button class="mini" id="lab-reset">Reset Demo State</button>
+    </div>
   </div>
-  <div class="lab-subnav">
+  <div id="trace-drawer" class="trace-drawer hide no-print">
+    <div class="row" style="margin:0 0 8px">
+      <b style="font:600 13.5px var(--serif);color:#fff">Hindsight Memory Trace</b>
+      <span id="trace-meta" class="muted" style="font-size:11.5px;color:#9aa6be"></span>
+      <span class="spacer" style="flex:1"></span>
+      <button class="mini" id="trace-refresh" style="background:#1c2536;color:#e6eaf2;border-color:#344058">Refresh</button>
+    </div>
+    <div id="trace-body" style="max-height:220px;overflow:auto"><span style="color:#8f9bb3">No memory calls recorded yet.</span></div>
+  </div>
+  <div class="lab-subnav no-print">
     <button class="on" data-lab="teach">1. Teach it</button>
     <button data-lab="race">2. Three-way race</button>
     <button data-lab="fairness">3. Fairness check</button>
     <button data-lab="circular">4. Rule-change day</button>
-    <button data-lab="pair">5. Two colleges</button>
+    <button data-lab="belief">5. Belief panel</button>
+    <button data-lab="readiness">6. Readiness + PDF</button>
+    <button data-lab="proof">7. Proof chart</button>
+    <button data-lab="pair">8. Two colleges, live</button>
   </div>
   <div id="lab-err" class="banner hide" role="alert" style="margin:0 0 14px"></div>
 
@@ -843,11 +895,56 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
   <div id="lab-p-pair" class="hide">
     <div class="lab-card" style="margin-bottom:14px">
       <h3>One question, two colleges</h3>
-      <p class="muted" style="margin:0 0 10px">Each college has its own memory. Ask both, change one college's mind, then ask again: the other must not move.</p>
+      <p class="muted" style="margin:0 0 10px">Each college has its own memory. Ask both, change one college's mind, then ask again: the other must not move. Open <b>Memory Trace</b> above to verify separate bank IDs.</p>
       <div class="lab-field"><label for="cp-q">Question</label><input id="cp-q" maxlength="400"></div>
       <div class="row"><button class="primary" id="cp-ask">Ask both colleges</button><button class="mini" id="cp-new">Start again</button></div>
     </div>
     <div id="cp-out" class="lab-grid2" aria-live="polite"></div>
+  </div>
+
+  <!-- Feature 5: Belief Panel -->
+  <div id="lab-p-belief" class="hide">
+    <div class="lab-card" style="margin-bottom:14px">
+      <div class="row" style="margin:0 0 6px">
+        <h3 style="margin:0">Living Accreditation Beliefs</h3>
+        <span class="spacer" style="flex:1"></span>
+        <span id="bel-mode-pill" class="lab-badge review">Checking…</span>
+        <button class="mini" id="bel-reset">Reset Beliefs</button>
+      </div>
+      <p class="muted" style="margin:0">Watch beliefs gain confidence as supporting evidence arrives (1 → 2 → 3+), then visibly flip/revise when a contradicting judge ruling arrives.</p>
+    </div>
+    <div id="bel-out"></div>
+    <div id="bel-list"></div>
+  </div>
+
+  <!-- Feature 6: Readiness + PDF -->
+  <div id="lab-p-readiness" class="hide">
+    <div class="lab-card" style="margin-bottom:14px">
+      <div class="row" id="rd-controls" style="margin:0 0 8px">
+        <h3 style="margin:0">Department × Metric Readiness</h3>
+        <span class="spacer" style="flex:1"></span>
+        <select id="lrd-inst" style="max-width:260px"></select>
+        <a id="lrd-pdf" class="mini primary" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener">Export Readiness PDF</a>
+        <button class="mini" onclick="window.print()">Print View</button>
+      </div>
+      <p class="muted" style="margin:0">Click any red/amber cell in the matrix below to open the exact actionable fix list for that department and metric.</p>
+    </div>
+    <div id="lrd-matrix" class="lab-card" style="margin-bottom:14px"></div>
+    <div id="lrd-fixes"></div>
+  </div>
+
+  <!-- Feature 7: Proof Chart -->
+  <div id="lab-p-proof" class="hide">
+    <div class="lab-card" style="margin-bottom:14px">
+      <div class="row" style="margin:0 0 6px">
+        <h3 style="margin:0">3-Run Learning Proof Chart</h3>
+        <span class="spacer" style="flex:1"></span>
+        <button class="primary mini" id="pf-refresh">Run Rehearsal / Refresh Metrics</button>
+      </div>
+      <p class="muted" id="pf-meta" style="margin:0">Derived live from <code>eval/replay_results.json</code> and <code>app/rehearsal.json</code>.</p>
+    </div>
+    <div id="pf-grid" class="proof-grid"></div>
+    <div id="pf-foot" class="muted" style="font-size:12px;margin-top:10px"></div>
   </div>
 </section>
 
@@ -1651,9 +1748,14 @@ async function labDo(b, busy, fn){   // one action at a time, with the button sa
   b.disabled = false; b.textContent = t; }
 document.querySelectorAll(".lab-subnav button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".lab-subnav button").forEach(x => { x.classList.toggle("on", x === b); $("#lab-p-" + x.dataset.lab).classList.toggle("hide", x !== b); });
-  labErr(""); if (b.dataset.lab === "fairness") fairShow().catch(e => labErr(e.message)); });
+  labErr("");
+  if (b.dataset.lab === "fairness") fairShow().catch(e => labErr(e.message));
+  if (b.dataset.lab === "belief") beliefLoad();
+  if (b.dataset.lab === "readiness") labReadySetup();
+  if (b.dataset.lab === "proof") proofLoad();
+  if (b.dataset.lab === "pair" && !pair) pairStart().catch(e => labErr(e.message)); });
 async function labSetup(){
-  try { await labLoad();
+  try { await labLoad(); traceRefresh();
     if (labEx) return; labEx = await api("/api/lab/examples");
     $("#rc-defect").innerHTML = lab.defects.map(d => `<option value="${esc(d.key)}">${esc(d.label)}</option>`).join("");
     $("#race-presets").innerHTML = labEx.race.map((p, k) => `<button class="mini" onclick="raceFill(${k})">${esc(p.label)}</button>`).join("");
@@ -1679,8 +1781,14 @@ async function labLoad(state){
     <div class="lab-prov"><span>${esc(r.judge_name)}</span><span>${esc(r.scope === "department" ? r.department : r.scope === "document" ? "This document only" : "Whole college")}</span>
       ${r.active ? `<span class="${r.in_memory ? "" : "mode-fb"}">${r.in_memory ? "in Hindsight" : "not in Hindsight yet"}</span>` : ""}</div></div>`).join("") || `<p class="muted" style="margin:0">Nothing yet. Make the first ruling above.</p>`; }
 function labPick(id){ labTeach = id; labLoad(lab); }
-$("#lab-reset").onclick = e => labDo(e.target, "Clearing", async () => { await labLoad(await api("/api/lab/reset", {}));
-  ["#lt-out", "#le-results", "#rc-cols", "#fn-out", "#fn-list", "#circ-out"].forEach(x => $(x).innerHTML = ""); $("#lt-reason").value = ""; $("#rc-note").textContent = ""; });
+$("#lab-reset").onclick = e => labDo(e.target, "Resetting", async () => {
+  const r = await api("/api/demo/reset", {});
+  await labLoad(r.lab);
+  ["#lt-out", "#le-results", "#rc-cols", "#fn-out", "#fn-list", "#circ-out", "#bel-out"].forEach(x => $(x).innerHTML = "");
+  $("#lt-reason").value = ""; $("#rc-note").textContent = "";
+  if (!$("#lab-p-belief").classList.contains("hide")) beliefLoad();
+  traceRefresh();
+});
 $("#lt-fill-demo").onclick = () => { $("#lt-reason").value = lab.docs.find(d => d.id === labTeach).role === "teaching"
   ? "Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count."
   : "Count it. A substantial number of neighbourhood residents took part alongside our students."; };
@@ -1752,6 +1860,181 @@ $("#circ-analyze").onclick = e => labDo(e.target, "Hindsight is reading", async 
     ${c.unsure.length ? `<div style="margin-top:12px">${col("recheck", "Hindsight cannot tell, please decide", c.unsure, "")}</div>` : ""}`;
   $("#circ-apply").onclick = ev => labDo(ev.target, "Applying", async () => { const r = await api("/api/lab/circular/apply", {circular_id: labCirc.circular_id, judge_name: $("#lt-judge").value}); await labLoad();
     $("#circ-out").innerHTML = `<div class="lab-ok"><b>${esc(r.ruling)} is in force.</b> ${r.replaced.length ? "It replaced " + esc(r.replaced.join(", ")) + ". " : ""}${r.reopened.length ? "Back with a person: " + esc(r.reopened.join(", ")) + "." : ""}${r.memory_errors.length ? " Hindsight is behind: " + esc(r.memory_errors.join("; ")) : ""}</div>`; }); });
+
+// ---- Memory Trace drawer & live mode pill ----
+let traceOpen = false;
+async function traceRefresh(){
+  try {
+    const t = await api("/api/memory/trace?limit=30");
+    $("#trace-toggle").textContent = `Memory Trace (${t.calls.length})`;
+    const mb = $("#lab-mode-badge");
+    if (mb){
+      if (t.rehearsal){ mb.textContent = "Recorded Hindsight"; mb.className = "lab-badge review"; }
+      else if (t.configured){ mb.textContent = "Hindsight Cloud Connected"; mb.className = "lab-badge accept"; }
+      else { mb.textContent = "Local Fallback Mode"; mb.className = "lab-badge review"; }
+    }
+    $("#trace-meta").textContent = `${t.configured ? "Hindsight Cloud" : "Local Fallback"} · ${t.bank_count} bank${t.bank_count === 1 ? "" : "s"} active`;
+    if (!t.calls.length){ $("#trace-body").innerHTML = `<span style="color:#8f9bb3">No memory calls recorded yet. Trigger any Judge Lab action to inspect live ops.</span>`; return; }
+    $("#trace-body").innerHTML = `<table><thead><tr><th>Op</th><th>Bank ID</th><th>Summary</th><th>Result</th><th>Latency</th><th>Source</th></tr></thead><tbody>` +
+      t.calls.map(c => `<tr>
+        <td><b>${esc(c.op)}</b></td>
+        <td class="trace-bank">${esc(c.bank || "—")}</td>
+        <td>${esc(c.about || "")}</td>
+        <td>${esc(c.got || "pending")}</td>
+        <td>${c.ms != null ? c.ms + " ms" : "…"}</td>
+        <td class="${c.source === "hindsight" ? "trace-src-hs" : "trace-src-local"}">${esc(c.source || "hindsight")}</td>
+      </tr>`).join("") + `</tbody></table>`;
+  } catch(e) {}
+}
+$("#trace-toggle").onclick = () => { traceOpen = !traceOpen; $("#trace-drawer").classList.toggle("hide", !traceOpen); if (traceOpen) traceRefresh(); };
+$("#trace-refresh").onclick = traceRefresh;
+setInterval(() => { if (traceOpen) traceRefresh(); }, 4000);
+
+// ---- Feature 5: Belief Panel ----
+async function beliefLoad(){
+  labErr("");
+  try {
+    const res = await api("/api/beliefs");
+    const pill = $("#bel-mode-pill");
+    pill.textContent = res.mode === "hindsight" ? "Hindsight Live" : "Local Fallback (Stateful)";
+    pill.className = "lab-badge " + (res.mode === "hindsight" ? "accept" : "review");
+    $("#bel-list").innerHTML = res.beliefs.map(b => {
+      const pills = b.supporting_ids.map(x => `<span class="bel-pill">${esc(x)}</span>`).join("");
+      const latestRev = b.revisions && b.revisions.find(r => r.kind === "revised");
+      return `<div class="bel-card ${esc(b.status)}">
+        <div class="row" style="margin:0 0 6px">
+          <b>${esc(b.id)}</b> · <h3 style="margin:0;display:inline;font:600 18px var(--serif)">${esc(b.topic)}</h3>
+          <span class="spacer" style="flex:1"></span>
+          <span class="bel-status ${esc(b.status)}">${esc(b.status)}</span>
+        </div>
+        <div class="muted" style="font-size:12px">${esc(b.defect_label)} · Bank: <code>${esc(res.bank)}</code> · Updated ${esc(b.updated_iso)}</div>
+        <div class="lab-quote" style="margin:10px 0 8px">“${esc(b.statement)}”</div>
+        <div class="row" style="margin:0;font-size:12.5px"><b>Confidence: ${b.confidence_pct}%</b><span class="spacer" style="flex:1"></span><span>${b.evidence_count} supporting doc${b.evidence_count === 1 ? "" : "s"}</span></div>
+        <div class="bel-bar"><i style="width:${b.confidence_pct}%"></i></div>
+        <div class="bel-pills">${pills}</div>
+        ${latestRev ? `<div style="margin-top:8px">
+          <div style="font:600 11px var(--mono);color:var(--seal);margin-bottom:3px">CONTRADICTION REVISION DIFF (${esc(latestRev.ref_id)} · ${esc(latestRev.judge_name)} · ${esc(latestRev.created_iso)})</div>
+          <div class="bel-diff-old">− ${esc(latestRev.old_statement)}</div>
+          <div class="bel-diff-new">+ ${esc(latestRev.new_statement)}</div>
+          <div class="muted" style="font-size:12px">Reason: ${esc(latestRev.reason)}</div>
+        </div>` : ""}
+        <div class="row" style="margin-top:12px">
+          <button class="ok mini" onclick="beliefAddEvidence('${esc(b.id)}')">+ Simulate Supporting Evidence</button>
+          <button class="no mini" onclick="beliefContradict('${esc(b.id)}')">Submit Contradicting Ruling</button>
+        </div>
+        <details style="margin-top:8px"><summary class="muted" style="cursor:pointer;font-size:12px">Evidence &amp; Revision History (${(b.revisions || []).length})</summary>
+          <ul style="margin:6px 0 0 18px;font-size:12px">${(b.revisions || []).map(r => `<li><b>${esc(r.kind.toUpperCase())}</b> (${Math.round((r.old_confidence||0)*100)}% → ${Math.round((r.new_confidence||0)*100)}%) · ${esc(r.ref_id)} · ${esc(r.reason)} <span class="muted">(${esc(r.created_iso)})</span></li>`).join("")}</ul>
+        </details>
+      </div>`;
+    }).join("");
+    traceRefresh();
+  } catch(e){ labErr(e.message); }
+}
+async function beliefAddEvidence(id){
+  labErr("");
+  try {
+    const r = await api(`/api/beliefs/${encodeURIComponent(id)}/evidence`, {});
+    $("#bel-out").innerHTML = `<div class="lab-ok" style="margin-bottom:10px"><b>Evidence added (${esc(r.added_ref)}):</b> ${esc(id)} now at <b>${r.belief.confidence_pct}%</b> (${r.belief.evidence_count} docs, status: <b>${esc(r.belief.status)}</b>).</div>`;
+    await beliefLoad();
+  } catch(e){ labErr(e.message); }
+}
+async function beliefContradict(id){
+  labErr("");
+  const reason = prompt(`Enter reason for contradicting ruling that flips ${id}:`, "New accreditation circular mandates stricter verification standard.");
+  if (reason === null) return;
+  try {
+    const r = await api(`/api/beliefs/${encodeURIComponent(id)}/contradict`, {reason, judge_name: ($("#lt-judge") && $("#lt-judge").value) || "Dr. Anil Kumar (IQAC)"});
+    $("#bel-out").innerHTML = `<div class="lab-refuse" style="margin-bottom:10px"><b>Belief ${esc(id)} revised by ${esc(r.ruling_id)}!</b> Check the before/after diff card below.</div>`;
+    await beliefLoad();
+  } catch(e){ labErr(e.message); }
+}
+$("#bel-reset").onclick = async () => { await api("/api/beliefs/reset", {}); $("#bel-out").innerHTML = ""; await beliefLoad(); };
+
+// ---- Feature 6: Readiness inside Judge Lab ----
+let lrdData = null;
+async function labReadySetup(){
+  const sel = $("#lrd-inst");
+  if (!sel.options.length && S && S.institutions){
+    sel.innerHTML = S.institutions.map(i => `<option>${esc(i)}</option>`).join("");
+    sel.onchange = labReadyLoad;
+  }
+  await labReadyLoad();
+}
+async function labReadyLoad(){
+  labErr("");
+  const inst = $("#lrd-inst").value || (S && S.institutions && S.institutions[0]) || "";
+  const q = "?institution=" + encodeURIComponent(inst);
+  $("#lrd-pdf").href = "/api/readiness.pdf" + q;
+  try {
+    lrdData = await api("/api/readiness" + q);
+    const t = lrdData.total;
+    if (!t.files){
+      $("#lrd-matrix").innerHTML = `<p class="muted" style="margin:0">No batches checked yet for ${esc(inst)}. Run a batch on the Review desk first.</p>`;
+      $("#lrd-fixes").innerHTML = "";
+      return;
+    }
+    $("#lrd-matrix").innerHTML = `<div class="row" style="margin:0 0 8px"><b>${t.accepted} of ${t.files} files accepted</b> · <span style="color:var(--seal)">${t.returned} returned</span> · <span style="color:var(--amber)">${t.waiting} waiting</span><span class="spacer" style="flex:1"></span><span class="muted" style="font-size:12px">${esc(lrdData.generated)}</span></div>` +
+      `<table class="rd-matrix"><thead><tr><th>Department</th><th>Metric</th><th>Accepted / Total</th><th>Fix Status</th></tr></thead><tbody>` +
+      lrdData.cells.map((c, idx) => {
+        const cls = c.percent >= 80 ? "green" : c.percent >= 40 ? "amber" : "red";
+        return `<tr><td>${esc(c.department)}</td><td>${esc(c.metric)}</td><td>${c.accepted} / ${c.files} (${c.percent}%)</td>` +
+          `<td><button class="rd-cell ${cls}" onclick="labReadyShowFixes(${idx})">${c.fixes.length ? `${c.fixes.length} to fix →` : "Ready ✓"}</button></td></tr>`;
+      }).join("") + `</tbody></table>`;
+    const firstRed = lrdData.cells.findIndex(c => c.fixes.length > 0);
+    if (firstRed >= 0) labReadyShowFixes(firstRed); else $("#lrd-fixes").innerHTML = "";
+  } catch(e){ labErr(e.message); }
+}
+function labReadyShowFixes(idx){
+  const c = lrdData && lrdData.cells[idx]; if (!c) return;
+  $("#lrd-fixes").innerHTML = `<div class="lab-card" style="border-left:4px solid var(--seal)">
+    <h3 style="margin:0 0 8px">Actionable Fix List: ${esc(c.department)} (${esc(c.metric)})</h3>
+    ${c.fixes.length ? c.fixes.map(f => `<div class="lab-ruling-row" style="padding:9px 11px">
+      <div class="row" style="margin:0 0 3px"><b>${esc(f.title)}</b><span class="spacer" style="flex:1"></span><span class="lab-badge ${f.status === "Returned" ? "reject" : "review"}">${esc(f.status)}</span></div>
+      <div class="muted" style="font-size:12px">${esc(f.why)}</div>
+      <div style="font-size:12.5px;margin-top:4px;color:var(--ink)"><b>To do:</b> ${esc(f.todo)}</div>
+    </div>`).join("") : `<div class="lab-ok">All files in this department/metric are accepted.</div>`}
+  </div>`;
+}
+
+// ---- Feature 7: Proof Chart (Run 1 -> Run 2 -> Run 3 SVG) ----
+function svgBarChart(runs, key, fmt, colors){
+  const max = Math.max(1, ...runs.map(r => r[key]));
+  const W = 380, H = 150, barW = 72, gap = 42, x0 = 36, base = 118;
+  const bars = runs.map((r, i) => {
+    const h = Math.max(4, Math.round((r[key] / max) * 90));
+    const x = x0 + i * (barW + gap), y = base - h;
+    return `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="6" fill="${colors[i]}"/>` +
+      `<text x="${x + barW/2}" y="${y - 6}" text-anchor="middle" font-family="Consolas,monospace" font-size="12.5" font-weight="700" fill="#131926">${esc(fmt(r[key]))}</text>` +
+      `<text x="${x + barW/2}" y="${base + 16}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131926">${esc(r.label)}</text>` +
+      `<text x="${x + barW/2}" y="${base + 29}" text-anchor="middle" font-size="9.5" fill="#6d7180">${esc(r.subtitle.slice(0,22))}</text>`;
+  }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img">${bars}<line x1="18" x2="${W - 18}" y1="${base}" y2="${base}" stroke="#d7cfbe" stroke-width="1.5"/></svg>`;
+}
+async function proofLoad(){
+  labErr("");
+  const b = $("#pf-refresh"); b.disabled = true; b.textContent = "Refreshing…";
+  try {
+    const d = await api("/api/proof_chart");
+    if (!d.available){ $("#pf-grid").innerHTML = `<div class="lab-refuse">eval/replay_results.json not found.</div>`; return; }
+    const rh = d.rehearsal && d.rehearsal.available ? ` · Offline rehearsal tape: ${d.rehearsal.answers} answers, ${d.rehearsal.rulings} rulings (${esc(d.rehearsal.recorded)})` : "";
+    $("#pf-meta").textContent = `Source: ${d.source} (${d.finished}) · ${d.runs[0].documents} documents evaluated${rh}`;
+    const red = d.reductions;
+    const cards = [
+      {title: "Files left to read", key: "files_left", fmt: v => `${v} files`, drop: `↓ ${red.files_left_vs_run1_pct}% vs Run 1`, warn: false, colors: ["#c23f28","#d89b3c","#4b3fc4"]},
+      {title: "Wrong decisions", key: "wrong_decisions", fmt: v => `${v} wrong`, drop: `↓ ${red.wrong_vs_run2_pct}% vs naive`, warn: red.wrong_vs_run2_pct < 50, colors: ["#8b93a6","#c23f28","#1b7a52"]},
+      {title: "Minutes spent", key: "minutes_spent", fmt: v => `${v} min`, drop: `↓ ${red.minutes_vs_run1_pct}% vs Run 1`, warn: false, colors: ["#c23f28","#d89b3c","#4b3fc4"]},
+      {title: "Estimated cost (USD)", key: "cost_usd", fmt: v => `$${v.toFixed(0)}`, drop: `↓ ${red.cost_vs_run1_pct}% vs Run 1`, warn: false, colors: ["#c23f28","#d89b3c","#1b7a52"]},
+    ];
+    $("#pf-grid").innerHTML = cards.map(c => `<div class="proof-card">
+      <div class="proof-kpi"><h4>${esc(c.title)}</h4><span class="proof-drop ${c.warn ? "warn" : ""}">${esc(c.drop)}</span></div>
+      ${svgBarChart(d.runs, c.key, c.fmt, c.colors)}
+    </div>`).join("");
+    $("#pf-foot").textContent = `Assumptions: ${d.assumptions}. Guarded lookup table reference: ${d.table_reference.files_left} files left, ${d.table_reference.wrong_decisions} wrong.`;
+    traceRefresh();
+  } catch(e){ labErr(e.message); }
+  b.disabled = false; b.textContent = "Run Rehearsal / Refresh Metrics";
+}
+$("#pf-refresh").onclick = proofLoad;
 
 boot().catch(e => alertMsg(e.message));
 </script>

@@ -13,6 +13,7 @@ from pathlib import Path
 from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response
 
+import beliefs
 import colleges
 import judge_lab
 import memory
@@ -766,3 +767,64 @@ def colleges_teach(payload: dict = Body(...)):
 @app.post("/api/colleges/ask")
 def colleges_ask(payload: dict = Body(...)):
     return _lab(colleges.ask, _text(payload, "token"), _text(payload, "question"))
+
+
+# ---------------- Feature 5: Belief Panel, Feature 7: Proof Chart & Memory Trace ----------------
+@app.get("/api/beliefs")
+def get_beliefs(institution: str = ""):
+    return beliefs.list_beliefs(institution or beliefs.LAB_INST)
+
+
+@app.post("/api/beliefs/{belief_id}/evidence")
+def add_belief_evidence(belief_id: str, payload: dict = Body(default={})):
+    return _lab(
+        beliefs.add_evidence,
+        belief_id,
+        _text(payload, "evidence_text"),
+        _text(payload, "doc_ref"),
+        _text(payload, "institution") or beliefs.LAB_INST,
+    )
+
+
+@app.post("/api/beliefs/{belief_id}/contradict")
+def contradict_belief(belief_id: str, payload: dict = Body(default={})):
+    return _lab(
+        beliefs.contradict_belief,
+        belief_id,
+        _text(payload, "new_statement"),
+        _text(payload, "reason"),
+        _text(payload, "judge_name") or "Dr. Anil Kumar (IQAC)",
+        _text(payload, "institution") or beliefs.LAB_INST,
+    )
+
+
+@app.post("/api/beliefs/reset")
+def reset_beliefs(payload: dict = Body(default={})):
+    return beliefs.reset_beliefs(_text(payload, "institution") or beliefs.LAB_INST)
+
+
+@app.get("/api/proof_chart")
+def proof_chart():
+    return beliefs.proof_chart_data()
+
+
+@app.get("/api/memory/trace")
+def memory_trace(limit: int = 40):
+    calls = memory.live(max(1, min(limit, 60)))
+    banks = sorted({c.get("bank") for c in calls if c.get("bank")})
+    return {
+        "configured": memory.configured(),
+        "mode": "hindsight" if memory.configured() else "local_fallback",
+        "rehearsal": getattr(app.state, "rehearsal", ""),
+        "bank_count": len(banks),
+        "banks": banks,
+        "calls": list(reversed(calls)),
+    }
+
+
+@app.post("/api/demo/reset")
+def demo_reset():
+    lab_out = judge_lab.reset()
+    bel_out = beliefs.reset_beliefs()
+    memory.record_local_op("write", review.bank_for(beliefs.LAB_INST), "Demo state reset", "seeded clean", 1)
+    return {"ok": True, "lab": lab_out, "beliefs": bel_out}

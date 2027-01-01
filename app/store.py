@@ -57,6 +57,13 @@ CREATE TABLE IF NOT EXISTS college_rulings (  -- the two fictional colleges each
 CREATE TABLE IF NOT EXISTS circulars (        -- a reading of a circular; applied_at is empty until a person applies it
   id INTEGER PRIMARY KEY AUTOINCREMENT, institution TEXT, ref TEXT, text TEXT, analysis TEXT, new_ruling TEXT,
   created REAL, applied_at REAL);
+CREATE TABLE IF NOT EXISTS beliefs (          -- living accreditation beliefs evolving with evidence and contradictions
+  id TEXT PRIMARY KEY, institution TEXT, topic TEXT, defect_class TEXT, statement TEXT,
+  confidence REAL, evidence_count INTEGER DEFAULT 1, supporting_ids TEXT DEFAULT '[]',
+  status TEXT DEFAULT 'forming', updated_at REAL, created_at REAL);
+CREATE TABLE IF NOT EXISTS belief_revisions ( -- immutable trail of evidence additions & contradiction flips
+  id INTEGER PRIMARY KEY AUTOINCREMENT, belief_id TEXT, kind TEXT, old_statement TEXT, new_statement TEXT,
+  old_confidence REAL, new_confidence REAL, reason TEXT, ref_id TEXT, judge_name TEXT, created_at REAL);
 """
 
 

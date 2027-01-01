@@ -60,10 +60,20 @@ def live(limit: int = 24) -> list[dict]:
         return [dict(e) for e in _live[-limit:]]
 
 
-def _announce(op: str, about: str) -> dict:
+def _announce(op: str, about: str, bank: str = "", source: str = "hindsight") -> dict:
     with _live_lock:
-        e = {"n": (_live[-1]["n"] + 1) if _live else 1, "op": op, "about": " ".join(about.split())[:140], "ms": None,
-             "got": "", "at": time.time()}
+        e = {"n": (_live[-1]["n"] + 1) if _live else 1, "op": op, "about": " ".join(about.split())[:140],
+             "bank": bank, "source": source, "ms": None, "got": "", "at": time.time()}
+        _live.append(e)
+        del _live[:-60]
+    return e
+
+
+def record_local_op(op: str, bank: str, about: str, got: str = "", ms: int = 1) -> dict:
+    """Record a local fallback memory operation on the trace strip, clearly labeled source='local'."""
+    with _live_lock:
+        e = {"n": (_live[-1]["n"] + 1) if _live else 1, "op": op, "about": " ".join(about.split())[:140],
+             "bank": bank, "source": "local", "ms": ms, "got": got, "at": time.time()}
         _live.append(e)
         del _live[:-60]
     return e
@@ -104,7 +114,7 @@ class _Announced:
             return fn
 
         def call(*a, **k):
-            e, t = _announce(_OPS[name], _about(name, k)), time.time()
+            e, t = _announce(_OPS[name], _about(name, k), str(k.get("bank_id") or "")), time.time()
             try:
                 r = fn(*a, **k)
                 e["got"] = _got(name, r)
