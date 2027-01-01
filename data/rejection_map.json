@@ -132,7 +132,9 @@
     18
    ],
    "sentences": 17,
-   "protects": ""
+   "protects": "",
+   "needs": "the level of the competition or award",
+   "ask": "At what level was it: inter-college, district, university, state, national or international?"
   },
   {
    "id": "participation",
@@ -157,7 +159,9 @@
     16
    ],
    "sentences": 16,
-   "protects": ""
+   "protects": "",
+   "needs": "whether it was a prize, or only a certificate for taking part",
+   "ask": "Was it a prize for performance, or a certificate for taking part?"
   },
   {
    "id": "one_event",
@@ -181,7 +185,9 @@
     12
    ],
    "sentences": 9,
-   "protects": ""
+   "protects": "",
+   "needs": "",
+   "ask": ""
   },
   {
    "id": "not_teachers",
@@ -202,7 +208,9 @@
     20
    ],
    "sentences": 12,
-   "protects": ""
+   "protects": "",
+   "needs": "whether the people counted as teachers are full-time teachers",
+   "ask": "Are they full-time teachers?"
   },
   {
    "id": "repeated_course",
@@ -223,7 +231,9 @@
     17
    ],
    "sentences": 9,
-   "protects": ""
+   "protects": "",
+   "needs": "",
+   "ask": ""
   },
   {
    "id": "short_training",
@@ -245,7 +255,9 @@
     18
    ],
    "sentences": 8,
-   "protects": ""
+   "protects": "",
+   "needs": "how long the teachers' training lasted",
+   "ask": "How many days did the training last?"
   },
   {
    "id": "days",
@@ -266,7 +278,9 @@
     19
    ],
    "sentences": 7,
-   "protects": "not_valid_evidence"
+   "protects": "not_valid_evidence",
+   "needs": "",
+   "ask": ""
   },
   {
    "id": "same_student",
@@ -287,7 +301,9 @@
     8
    ],
    "sentences": 15,
-   "protects": ""
+   "protects": "",
+   "needs": "",
+   "ask": ""
   },
   {
    "id": "own_students",
@@ -308,7 +324,9 @@
     19
    ],
    "sentences": 6,
-   "protects": "not_for_community"
+   "protects": "not_for_community",
+   "needs": "who took part in or benefited from the activity: outside people, or the college's own students",
+   "ask": "Who was it for: people outside the college, or your own students?"
   },
   {
    "id": "same_teacher",
@@ -328,7 +346,9 @@
     14
    ],
    "sentences": 6,
-   "protects": ""
+   "protects": "",
+   "needs": "",
+   "ask": ""
   },
   {
    "id": "wrong_year",
@@ -347,7 +367,9 @@
     7
    ],
    "sentences": 14,
-   "protects": ""
+   "protects": "",
+   "needs": "",
+   "ask": ""
   },
   {
    "id": "part_year",
@@ -366,7 +388,9 @@
     9
    ],
    "sentences": 8,
-   "protects": ""
+   "protects": "",
+   "needs": "whether the teacher worked for the whole year, or the month of joining or leaving",
+   "ask": "Did the teacher work for the whole of that year?"
   },
   {
    "id": "isbn",
@@ -385,7 +409,9 @@
     17
    ],
    "sentences": 7,
-   "protects": ""
+   "protects": "",
+   "needs": "whether the book has an ISBN",
+   "ask": "Does the book have an ISBN?"
   },
   {
    "id": "journals",
@@ -404,16 +430,19 @@
     21
    ],
    "sentences": 5,
-   "protects": ""
+   "protects": "",
+   "needs": "whether the journal is in UGC CARE, Scopus or Web of Science",
+   "ask": "Is the journal in UGC CARE, Scopus or Web of Science?"
   },
   {
    "id": "minor_awards",
    "group": "Awards",
    "name": "Teacher awards from clubs or private bodies",
-   "rule": "Awards to teachers from clubs, foundations or journals are not counted.",
+   "rule": "Awards to teachers from clubs, foundations or journals, and best paper prizes, are not counted.",
    "counts": "Awards from government or government-recognised bodies.",
    "quotes": [
-    "DVV has not cosnidered awards recieved from rotary."
+    "DVV has not cosnidered awards recieved from rotary.",
+    "DVV has not considered Best paper award, Best presentation Award"
    ],
    "colleges": [
     3,
@@ -422,7 +451,9 @@
     21
    ],
    "sentences": 7,
-   "protects": ""
+   "protects": "",
+   "needs": "who gave the award to the teacher",
+   "ask": "Who gave the award: a government or recognised body, or a club, foundation or journal?"
   },
   {
    "id": "short_course",
@@ -440,7 +471,9 @@
     22
    ],
    "sentences": 5,
-   "protects": ""
+   "protects": "",
+   "needs": "how many hours or days the add-on course lasted",
+   "ask": "How many hours did the course run?"
   },
   {
    "id": "running_costs",
@@ -458,7 +491,9 @@
     8
    ],
    "sentences": 5,
-   "protects": ""
+   "protects": "",
+   "needs": "",
+   "ask": ""
   },
   {
    "id": "awareness",
@@ -476,7 +511,9 @@
     13
    ],
    "sentences": 5,
-   "protects": "not_valid_evidence"
+   "protects": "not_valid_evidence",
+   "needs": "",
+   "ask": ""
   },
   {
    "id": "grants",
@@ -494,7 +531,9 @@
     11
    ],
    "sentences": 4,
-   "protects": ""
+   "protects": "",
+   "needs": "what the grant was for",
+   "ask": "Was the money for a research project?"
   },
   {
    "id": "ordinary_course",
@@ -512,7 +551,9 @@
     13
    ],
    "sentences": 4,
-   "protects": ""
+   "protects": "",
+   "needs": "",
+   "ask": ""
   },
   {
    "id": "small_support",
@@ -530,7 +571,9 @@
     23
    ],
    "sentences": 4,
-   "protects": ""
+   "protects": "",
+   "needs": "how much money each teacher got in the year",
+   "ask": "How much did each teacher receive in the year?"
   },
   {
    "id": "not_extension_award",
@@ -548,7 +591,9 @@
     5
    ],
    "sentences": 5,
-   "protects": ""
+   "protects": "",
+   "needs": "",
+   "ask": ""
   },
   {
    "id": "labs",
@@ -565,7 +610,9 @@
     13
    ],
    "sentences": 4,
-   "protects": ""
+   "protects": "",
+   "needs": "",
+   "ask": ""
   },
   {
    "id": "office_computers",
@@ -582,7 +629,9 @@
     17
    ],
    "sentences": 4,
-   "protects": ""
+   "protects": "",
+   "needs": "who uses the computers",
+   "ask": "Who uses the computers: students, or staff?"
   },
   {
    "id": "same_mou",
@@ -599,7 +648,9 @@
     22
    ],
    "sentences": 4,
-   "protects": ""
+   "protects": "",
+   "needs": "",
+   "ask": ""
   },
   {
    "id": "workshops",
@@ -616,7 +667,9 @@
     11
    ],
    "sentences": 4,
-   "protects": ""
+   "protects": "",
+   "needs": "",
+   "ask": ""
   },
   {
    "id": "parent_body",
@@ -632,7 +685,9 @@
     20
    ],
    "sentences": 6,
-   "protects": ""
+   "protects": "",
+   "needs": "",
+   "ask": ""
   },
   {
    "id": "other_metric",
@@ -648,7 +703,9 @@
     6
    ],
    "sentences": 5,
-   "protects": ""
+   "protects": "",
+   "needs": "",
+   "ask": ""
   },
   {
    "id": "drive",
@@ -664,7 +721,9 @@
     12
    ],
    "sentences": 3,
-   "protects": ""
+   "protects": "",
+   "needs": "",
+   "ask": ""
   },
   {
    "id": "trust_accounts",
@@ -680,7 +739,9 @@
     2
    ],
    "sentences": 2,
-   "protects": ""
+   "protects": "",
+   "needs": "",
+   "ask": ""
   },
   {
    "id": "phd_source",
@@ -696,7 +757,9 @@
     4
    ],
    "sentences": 2,
-   "protects": ""
+   "protects": "",
+   "needs": "which university gave the doctorate, or whether UGC recognises it",
+   "ask": "Is the university that gave the doctorate recognised by UGC?"
   },
   {
    "id": "ncc",
@@ -712,7 +775,181 @@
     6
    ],
    "sentences": 2,
-   "protects": "not_valid_evidence"
+   "protects": "not_valid_evidence",
+   "needs": "",
+   "ask": ""
+  }
+ ],
+ "singles": [
+  {
+   "id": "same_paper",
+   "group": "Counting twice",
+   "name": "The same publication counted more than once",
+   "rule": "One publication is counted once, even with several authors from the college.",
+   "counts": "Each publication, once.",
+   "quotes": [
+    "kindly note that multiple counting of the same publication with same ISSN number by the same or different author should be counted as one ."
+   ],
+   "colleges": [
+    1
+   ],
+   "sentences": 1,
+   "protects": "",
+   "needs": "",
+   "ask": ""
+  },
+  {
+   "id": "idle_mou",
+   "group": "Money and partners",
+   "name": "Partnerships with no activity",
+   "rule": "An agreement counts as working only if at least one activity was held under it in the assessment period.",
+   "counts": "Agreements with at least one activity in the period.",
+   "quotes": [
+    "at least one activity should have been conducted under an Mou during the assessment period"
+   ],
+   "colleges": [
+    1
+   ],
+   "sentences": 1,
+   "protects": "",
+   "needs": "whether any activity was held under the agreement",
+   "ask": "Was at least one activity held under the agreement in the assessment period?"
+  },
+  {
+   "id": "other_authors",
+   "group": "Research",
+   "name": "Publications by people who are not full-time teachers",
+   "rule": "Only publications by full-time teachers are counted.",
+   "counts": "Publications by full-time teachers.",
+   "quotes": [
+    "Publications of only fulltime teachers should be considered."
+   ],
+   "colleges": [
+    4
+   ],
+   "sentences": 1,
+   "protects": "",
+   "needs": "",
+   "ask": ""
+  },
+  {
+   "id": "own_audit",
+   "group": "Dates and records",
+   "name": "Quality audits done by the college itself",
+   "rule": "A quality audit done by the same college is not counted.",
+   "counts": "",
+   "quotes": [
+    "Internal Audit done by the Same HEI are not to be considered."
+   ],
+   "colleges": [
+    1
+   ],
+   "sentences": 1,
+   "protects": "",
+   "needs": "",
+   "ask": ""
+  },
+  {
+   "id": "lateral_entry",
+   "group": "Students",
+   "name": "Lateral entry admissions",
+   "rule": "Students admitted by lateral entry are not counted in the admission figures.",
+   "counts": "",
+   "quotes": [
+    "lateral entry admission not to be considered."
+   ],
+   "colleges": [
+    1
+   ],
+   "sentences": 1,
+   "protects": "",
+   "needs": "",
+   "ask": ""
+  },
+  {
+   "id": "over_seats",
+   "group": "Students",
+   "name": "More admissions than sanctioned seats",
+   "rule": "The number admitted cannot be more than the seats sanctioned or earmarked.",
+   "counts": "",
+   "quotes": [
+    "should not be more than the number of seats sanctioned"
+   ],
+   "colleges": [
+    1
+   ],
+   "sentences": 1,
+   "protects": "",
+   "needs": "",
+   "ask": ""
+  },
+  {
+   "id": "cash_vouchers",
+   "group": "Dates and records",
+   "name": "Cash vouchers as the only proof of payment",
+   "rule": "Cash vouchers alone are not accepted as proof of a payment.",
+   "counts": "",
+   "quotes": [
+    "Mere cash vouchers for payment will not be considered."
+   ],
+   "colleges": [
+    4
+   ],
+   "sentences": 1,
+   "protects": "",
+   "needs": "",
+   "ask": ""
+  },
+  {
+   "id": "alumni_body",
+   "group": "Students",
+   "name": "Meetings of an unregistered alumni association",
+   "rule": "Alumni meetings are not counted if the alumni association is not registered.",
+   "counts": "Meetings of a registered association.",
+   "quotes": [
+    "If Alumni association is not registered, then alumni meetings cannot be considered"
+   ],
+   "colleges": [
+    6
+   ],
+   "sentences": 1,
+   "protects": "",
+   "needs": "whether the alumni association is registered",
+   "ask": "Is the alumni association registered?"
+  },
+  {
+   "id": "internship_course",
+   "group": "Courses",
+   "name": "Internships or project work counted as courses",
+   "rule": "An internship or project work is not a course.",
+   "counts": "",
+   "quotes": [
+    "internship or project work is not a course."
+   ],
+   "colleges": [
+    24
+   ],
+   "sentences": 1,
+   "protects": "",
+   "needs": "",
+   "ask": ""
+  },
+  {
+   "id": "unsigned",
+   "group": "Dates and records",
+   "name": "Reports and timetables without a signature",
+   "rule": "Results, timetables and reports without an authorised signature are not accepted.",
+   "counts": "Signed reports.",
+   "quotes": [
+    "without authorized signature has not considered"
+   ],
+   "colleges": [
+    3
+   ],
+   "sentences": 1,
+   "protects": "",
+   "needs": "",
+   "ask": ""
   }
  ],
  "asked": [

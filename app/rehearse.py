@@ -3,6 +3,7 @@
   python run.py --rehearse          open it, offline
   python app/rehearse.py --record   record again from live Hindsight (about $1 of Hindsight credit)
   python app/rehearse.py --record --letter   record only the "One letter" page again, and keep the rest (about $0.25)
+  python app/rehearse.py --record --map      record the Rejection Map's example questions not yet on the tape (about $0.05 each)
 
 Every answer it gives was given by Hindsight when the recording was made, to exactly the same question about exactly
 the same rulings. Anything else is refused, never guessed, and the page says throughout that it is a recording. It uses
@@ -25,6 +26,7 @@ ANSWERED = ("recall_rulings", "judge_exception", "judge_applicability", "same_si
 NEEDS_BANK = ("recall_rulings", "ask")   # their answer rests on what the bank holds, not only on what they are given
 FACTS = ("id", "decision", "reason", "source_text", "source_explanation", "defect_class")
 MISSING = "This was not recorded. The rehearsal knows the sample rulings and the examples only."
+NO_CLAIM = "This question was not recorded. With no internet, only the example questions under the box can be answered."
 PORT = 8765
 
 
@@ -174,6 +176,68 @@ def walk() -> None:
         print(f"  two colleges: {[x['ruling']['decision'] if x['answered'] else x['why'] for x in got]}")
 
 
+def record_claims(tape: dict, claims: list[str], ask, ready=lambda claim: True) -> list[str]:
+    """Ask each example question once and keep the first answer, whatever it is. Returns the ones with no full answer.
+    `ready` gets the free answers first, so that Hindsight is not paid for a question Gemini will not answer."""
+    import rejections
+    if tape.get("claims", {}).get("map") != rejections._bank():   # answers about another version of the map are no use
+        tape["claims"] = {"map": rejections._bank(), "answers": {}}
+    missed = []
+    for claim in claims:
+        if claim in tape["claims"]["answers"]:
+            continue
+        if not ready(claim):
+            missed.append(claim)
+            continue
+        out = ask(claim)
+        if out["readers"]["gemini"] is None or not out["facts_checked"]:   # a reader or the facts check is missing, so this is not what the page promises
+            missed.append(claim)
+            continue
+        tape["claims"]["answers"][claim] = {**out, "refusal": (out["refusal"] or {}).get("id")}
+        print(f"  {claim[:60]}: {out['verdict']}", flush=True)
+    return missed
+
+
+def recorded_claim(tape: dict):
+    """Answers the recorded questions, and no others. The refusal itself is read from the map, not from the tape."""
+    import rejections
+
+    def would_refuse(claim: str) -> dict:
+        held = tape.get("claims", {})
+        out = held.get("answers", {}).get(" ".join(claim.split())) if held.get("map") == rejections._bank() else None
+        if out is None:
+            raise RuntimeError(NO_CLAIM)
+        return {**out, "refusal": rejections.known().get(out["refusal"])}
+    return would_refuse
+
+
+def record_map() -> None:
+    import engine
+    import rejections
+    import store
+
+    def ready(claim: str) -> bool:   # both answers are saved, and the app then reads them from there
+        return rejections.second_reader(claim, tries=4) is not None and rejections.missing_facts(claim, tries=4) is not None
+    tape = json.loads(TAPE.read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        store.DB_PATH = Path(folder) / "record.db"
+        engine.load_env()
+        store.init()
+        store.meta_set("map:" + rejections._bank(), "stored")   # if this account lacks it, the first question stores it
+        try:
+            missed, error = record_claims(tape, rejections.EXAMPLES, rejections.would_refuse, ready), ""
+        except Exception as e:  # noqa: BLE001
+            missed, error = [], str(e)[:200] or type(e).__name__
+        today = time.strftime("%d %b %Y")
+        if today not in tape["recorded"] and tape["claims"]["answers"]:
+            tape["recorded"] += " and " + today
+        TAPE.write_text(json.dumps(tape, ensure_ascii=False, indent=1), encoding="utf-8")   # what was paid for is kept
+        print(f"{len(tape['claims']['answers'])} of {len(rejections.EXAMPLES)} questions are recorded."
+              + (f" Stopped: {error}" if error else "") + (f" Gemini did not answer {len(missed)}." if missed else "")
+              + (" Run this again." if error or missed else ""), flush=True)
+    os._exit(1 if error or missed else 0)
+
+
 def record(only_letter: bool = False) -> None:
     import engine
     import memory
@@ -200,6 +264,8 @@ def record(only_letter: bool = False) -> None:
             UNFINISHED.write_text(json.dumps(tape.tape, ensure_ascii=False), encoding="utf-8")
             print(f"{tape.failed} answers failed. The rest are kept. Run this again.", flush=True)
             os._exit(1)
+        if TAPE.exists():   # the Rejection Map's questions are recorded on their own, so they are carried over
+            tape.tape.setdefault("claims", json.loads(TAPE.read_text(encoding="utf-8")).get("claims", {}))
         UNFINISHED.unlink(missing_ok=True)
         TAPE.write_text(json.dumps(tape.tape, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"Recorded {len(tape.tape['answers'])} answers.", flush=True)
@@ -212,14 +278,17 @@ def offline_app():
 
     import main as desk
     import memory
+    import rejections
     tape = json.loads(TAPE.read_text(encoding="utf-8"))
     Tape(tape).plug_in(memory)
     desk.app.state.rehearsal = tape["recorded"]
+    rejections.would_refuse = recorded_claim(tape)
 
     @desk.app.middleware("http")
     async def lab_only(request, call_next):
-        if request.method != "GET" and not request.url.path.startswith(("/api/lab/", "/api/colleges/")):
-            return JSONResponse({"detail": "This is the offline rehearsal. Only the Judge Lab can be used."}, 403)
+        if request.method != "GET" and not request.url.path.startswith(("/api/lab/", "/api/colleges/", "/api/rejections/ask")):
+            return JSONResponse({"detail": "This is the offline rehearsal. Only the Judge Lab and the Rejection Map's "
+                                           "example questions can be used."}, 403)
         return await call_next(request)
     return desk.app
 
@@ -237,4 +306,9 @@ def play() -> None:
 
 
 if __name__ == "__main__":
-    record("--letter" in sys.argv) if "--record" in sys.argv else play()
+    if "--record" not in sys.argv:
+        play()
+    elif "--map" in sys.argv:
+        record_map()
+    else:
+        record("--letter" in sys.argv)

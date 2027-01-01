@@ -52,8 +52,12 @@ published; 24 refuse something. Of 259 refusals, 195 (75%) are of a kind that at
 university level at 14 colleges, certificates for taking part at 10, one event split into many at 8.
 
 - **See it:** one dot for each college and refusal, with the accreditor's words. Colleges are numbers, never names.
-- **Ask first:** describe a claim, and Hindsight compares it with the refusals it holds. A refusal it names that is not on the
-  map is dropped by the code.
+- **Ask first:** describe a claim, and Hindsight compares it with the refusals it holds. A refusal it names that is not on
+  record is dropped by the code. The page shows the rule and the accreditor's words from the record, and the AI's own sentences
+  below them, marked as AI.
+- **It asks when a fact is missing:** before it says that nothing fits, a check looks for the fact that decides such a claim, such
+  as who came or how many days it lasted. If the claim leaves it out, the page asks. Code checks that the words said to tell the
+  fact are really in the claim. Ten more rules, each met at only one college so far, are compared too, and marked as such.
 - **Warn a college:** keep an outreach refusal in its memory. A file that looks like it then goes to a person. It is never
   returned because of this alone, since that college's own accreditor has not said it.
 
@@ -347,6 +351,10 @@ is optimistic. Results are in `eval/replay_results.json`.
   found by looking at the first two exams, so only the third tests it fairly: it answered 16 of 20 and was right on 14 (88%).
   We had set 90% as the target beforehand, so it just missed. Both wrong answers said that no refusal fits when a deciding
   fact was missing.
+- **The missing-facts check is not shown to make it more accurate overall.** On those 60 old claims, used to build it, "no
+  refusal fits" was wrong 0 times instead of 2. On 10 new sealed claims, 3 of them with a fact left out, the app answered 8 and
+  was right on 6. It never said that nothing fits when something did, and refused no good claim. Both wrong answers said
+  "refused" where one fact was still open. Ten claims are too few to give a rate.
 - **Documents leave the machine.** Each one is sent to Google Gemini to be read. Extracts, titles and the reviewer's
   reasons are stored in Hindsight Cloud. Email addresses, mobile numbers, Aadhaar, PAN and common roll numbers are taken
   out of the text on its way to Hindsight. People's names are not, and Gemini sees the whole file. Remove what is not
@@ -406,8 +414,8 @@ Press **Run the story** on the first page: three departments, starting from an e
 |---|---|
 | `python run.py --check` | Checks Python, the packages and the keys. It never prints a key |
 | `python run.py --phone` | Lets a phone on the same Wi-Fi open the phone check, and nothing else |
-| `python run.py --rehearse` | With no internet: the Judge Lab on recorded Hindsight answers, marked as recorded on screen |
-| `python -m pytest tests -q` | 284 tests, no keys needed |
+| `python run.py --rehearse` | With no internet: the Judge Lab, and the Rejection Map's example questions, on recorded answers, marked as recorded on screen |
+| `python -m pytest tests -q` | 313 tests, no keys needed |
 
 Without a Gemini key the shipped batches still work from saved verdicts. Without a Hindsight key, rulings are kept locally
 and nothing is settled from memory.
@@ -454,7 +462,7 @@ and the wording the simulated reviewer rules in.
 <br>
 
 ```
-python -m pytest tests -q              284 tests; Hindsight and the checker are replaced by stand-ins, no keys needed
+python -m pytest tests -q              313 tests; Hindsight and the checker are replaced by stand-ins, no keys needed
 python eval/replay.py                  the four-way replay above (about $5 of Hindsight credit)
 python eval/why_hindsight.py           the twenty cases above (about $1 of Hindsight credit)
 python eval/build_map.py                the Rejection Map (needs the private letters; the result is in data/)

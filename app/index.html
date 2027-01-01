@@ -534,6 +534,7 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
 /* ---------- the Rejection Map ---------- */
 .rm-nums{display:flex;gap:30px}.rm-nums div{font-size:12px;color:#b8bfd0;max-width:130px}.rm-nums b{display:block;font:500 34px/1.1 var(--serif);color:#fff}
 .rm-ask{display:grid;grid-template-columns:1fr auto;gap:10px}.rm-ask textarea{min-height:58px;width:100%;resize:vertical}
+.rm-ai{margin-top:10px;padding-top:8px;border-top:1px dashed #cfc6b4;font-size:13.5px;color:#5b6270}.rm-ai small{font-size:11px;letter-spacing:.04em}.rm-ai p{margin:4px 0 0}
 .rm-eg{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
 .rm-out{margin-top:13px;padding:13px 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card2)}
 .rm-out h4{margin:0 0 5px;font:600 17px/1.3 var(--serif)}.rm-out p{margin:4px 0}
@@ -948,7 +949,7 @@ const api = async (u, body) => { const own = u.startsWith("/api/lab/"); if (own 
 async function boot(){
   S = await api("/api/state");
   $("#batch").innerHTML = Object.entries(S.batches).filter(([k]) => !k.startsWith("vendor_")).map(([k,v]) => `<option value="${k}">${v.kind === "real" ? "Real" : k.replace("batch","Batch ")}: ${esc(v.department)}, ${esc(v.institution.split(" (")[0])}</option>`).join("");
-  if (S.rehearsal){ $("#warn").textContent = `Offline rehearsal. Hindsight's answers in the Judge Lab were recorded on ${S.rehearsal} and are played back. Nothing here is live.`; $("#warn").classList.remove("hide"); document.querySelector('nav [data-tab="lab"]').click(); return; }
+  if (S.rehearsal){ $("#warn").textContent = `Offline rehearsal. The answers in the Judge Lab and on the Rejection Map were recorded on ${S.rehearsal} and are played back. Nothing here is live.`; $("#warn").classList.remove("hide"); document.querySelector('nav [data-tab="lab"]').click(); return; }
   if (!S.memory_configured){ $("#warn").textContent = "Hindsight is not configured (app/.env). Rulings are saved locally but nothing can be recalled, so nothing will be settled from memory."; $("#warn").classList.remove("hide"); }
   if (S.locked && !key()) $("#keybar").classList.remove("hide");
   $("#keyok").onclick = () => { sessionStorage.setItem("demoKey", $("#keyin").value); $("#keybar").classList.add("hide"); $("#warn").classList.add("hide"); };
@@ -1391,15 +1392,13 @@ function tour(k){
 document.addEventListener("keydown", e => { if (tourAt < 0) return; if (e.key === "Escape") tourEnd(); if (e.key === "ArrowRight") tour(tourAt + 1); if (e.key === "ArrowLeft") tour(tourAt - 1); });
 // ---- the Rejection Map: what accreditors refused at real colleges, side by side
 let rm = null, rmRow = "", rmCol = 0, rmGroup = "";
-const RM_EG = ["Yoga Day celebrated on campus with 200 of our own students", "Two doctors tested the eyesight of 130 villagers and gave 48 of them free spectacles",
-  "Our student won second prize in an inter-college debate", "A three-day training programme attended by six of our teachers"];
 async function rmLoad(){ $("#rm-err").classList.add("hide");
   try { const inst = ($("#rm-inst") || {}).value || (rm && rm.inst) || rmInst(); rm = await api("/api/rejections?institution=" + encodeURIComponent(inst)); rm.inst = inst; }
   catch(e){ $("#rm-err").textContent = e.message; $("#rm-err").classList.remove("hide"); return; }
   if (!rmRow) rmRow = (rm.patterns.find(p => p.protects) || rm.patterns[0]).id;
   $("#rm-nums").innerHTML = [[rm.colleges, "real colleges whose letters refuse something"], [rm.refusals, "refusals, in the accreditor's own words"], [Math.round(100 * rm.repeated / rm.refusals) + "%", "of a kind that at least two colleges met"]].map(([n, t]) => `<div><b>${n}</b>${t}</div>`).join("");
-  $("#rm-eg").innerHTML = RM_EG.map((t, k) => `<button class="mini" data-k="${k}">${esc(t)}</button>`).join("");
-  $("#rm-eg").querySelectorAll("button").forEach(b => b.onclick = () => { $("#rm-claim").value = RM_EG[b.dataset.k]; $("#rm-claim").focus(); });
+  $("#rm-eg").innerHTML = rm.examples.map((t, k) => `<button class="mini" data-k="${k}">${esc(t)}</button>`).join("");
+  $("#rm-eg").querySelectorAll("button").forEach(b => b.onclick = () => { $("#rm-claim").value = rm.examples[b.dataset.k]; $("#rm-claim").focus(); });
   $("#rm-go").onclick = rmAsk; $("#rm-go").disabled = !S.memory_configured; if (!S.memory_configured) $("#rm-go").title = "This needs Hindsight to be connected.";
   const groups = [...new Set(rm.patterns.map(p => p.group))];
   $("#rm-filters").innerHTML = ["", ...groups].map(g => `<button class="mini ${g === rmGroup ? "on" : ""}" data-g="${esc(g)}">${esc(g || "Everything")}</button>`).join("");
@@ -1442,11 +1441,14 @@ function rmSide(){ const box = $("#rm-side");
 async function rmAsk(){ const b = $("#rm-go"), box = $("#rm-out"); b.disabled = true; b.textContent = "Two readers are comparing\u2026"; box.innerHTML = "";
   try { const r = await api("/api/rejections/ask", {claim: $("#rm-claim").value}), p = r.refusal;
     const head = {refused: "Likely to be refused", not_refused: "No known refusal fits this", cannot_tell: "It depends on one thing", unknown: "Nothing like this on the map", disagree: "The two readers disagree. Ask a person"}[r.verdict], g = r.readers.gemini;
-    const word = {refused: "likely refused", fine: "no refusal fits", depends: "depends on a missing fact"}, says = (n, x) => `<p><b>${n}:</b> ${word[x.verdict]}. ${esc(x.why)}</p>`;
-    box.innerHTML = `<div class="rm-out ${esc(r.verdict)}"><h4>${head}</h4>${r.verdict === "disagree" ? "" : `<p>${esc(r.why)}</p>`}${r.verdict === "disagree" ? says("Hindsight", r.readers.hindsight) + says("Gemini", g) : `<p class="muted">${g ? "Two readers answered separately, Hindsight and Gemini, and they agree." : "Only Hindsight answered. The second reader, Gemini, could not be reached."}</p>`}${r.ask ? `<p><b>Tell us:</b> ${esc(r.ask)}</p>` : ""}
-      ${p ? `<p class="muted" style="margin-top:8px">Met at ${p.colleges.length} of ${rm.colleges} colleges: <a class="link" role="button" tabindex="0" id="rm-see">${esc(p.name)}</a></p><div class="quote">${esc(p.quotes[0])}</div>` : ""}
-      ${r.verdict === "not_refused" || r.verdict === "unknown" ? `<p class="muted">That is not a promise that it will be accepted. The map holds ${rm.patterns.length} kinds of refusal from ${rm.colleges} colleges.</p>` : ""}</div>`;
-    if (p) { const see = $("#rm-see"); see.onclick = () => { rmRow = p.id; rmCol = 0; rmGroup = ""; rmLoad(); $("#rm-side").scrollIntoView({behavior: "smooth", block: "center"}); }; see.onkeydown = e => { if (e.key === "Enter") see.onclick(); }; } }
+    const word = {refused: "likely refused", fine: "no refusal fits", depends: "depends on a missing fact"}, says = (n, x) => `<p><b>${n}:</b> ${word[x.verdict]}. ${esc(x.why.replace(/\s*[\u2013\u2014]\s*/g, ", "))}</p>`;
+    const both = says("Hindsight", r.readers.hindsight) + (g ? says("Gemini", g) : ""), one = p && p.colleges.length === 1;
+    const agree = r.verdict === "disagree" ? "" : !g ? "Only Hindsight answered. The second reader, Gemini, could not be reached." : g.verdict === r.readers.hindsight.verdict ? "Two readers answered separately, Hindsight and Gemini, and they agree." + (r.verdict === "cannot_tell" && g.verdict === "fine" ? " But the claim leaves out a fact that decides it, so we ask." : "") : "";
+    box.innerHTML = `<div class="rm-out ${esc(r.verdict)}"><h4>${head}</h4>${r.ask ? `<p><b>Tell us:</b> ${esc(r.ask)}</p>` : ""}
+      ${p ? `<p><b>${r.verdict === "disagree" ? "The rule Hindsight named" : "The rule"}:</b> ${esc(p.rule)}${p.counts ? ` <b>What counts:</b> ${esc(p.counts)}` : ""}</p><div class="quote">${esc(p.quotes[0])}</div><p class="muted">${one ? `Met at one college so far: ${esc(p.name)}` : `Met at ${p.colleges.length} of ${rm.colleges} colleges: <a class="link" role="button" tabindex="0" id="rm-see">${esc(p.name)}</a>`}</p>` : ""}
+      ${agree ? `<p class="muted">${agree}</p>` : ""}<div class="rm-ai"><small>THE AI'S READING. Written by AI, so it can be wrong.${r.facts_checked ? "" : " The check for missing facts could not run this time."}</small>${both}</div>
+      ${r.verdict === "not_refused" || r.verdict === "unknown" ? `<p class="muted">That is not a promise that it will be accepted. We compared it with ${rm.patterns.length + rm.singles.length} kinds of refusal from ${rm.colleges} colleges.</p>` : ""}</div>`;
+    if (p && !one) { const see = $("#rm-see"); see.onclick = () => { rmRow = p.id; rmCol = 0; rmGroup = ""; rmLoad(); $("#rm-side").scrollIntoView({behavior: "smooth", block: "center"}); }; see.onkeydown = e => { if (e.key === "Enter") see.onclick(); }; } }
   catch(e){ box.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
   b.disabled = false; b.textContent = "Would this be refused?"; }
 // ---- the shared accreditor rulebook

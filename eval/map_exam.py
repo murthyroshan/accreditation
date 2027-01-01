@@ -2,6 +2,7 @@
 
     python eval/map_exam.py <exam.json>              run Hindsight (about $0.05 a claim), the plain prompt and the word match
     python eval/map_exam.py <exam.json> --free       only the two that cost nothing
+    python eval/map_exam.py <exam.json> --first 10   ask only the first ten claims
     python eval/map_exam.py <exam.json> --open       show every claim beside its answers, once it is over
 
 Beside the exam lies second.json, the answers of a second examiner who did not see the first one's. A claim the two
@@ -56,6 +57,16 @@ def both(exam: list[dict], ans: dict) -> str:
             f"refusals called fine {sum(a == 'refused' and h == 'fine' for a, h in same)}, good claims called refused {sum(a == 'fine' and h == 'refused' for a, h in same)}")
 
 
+def the_app(exam: list[dict], ans: dict) -> str:
+    """What the page really answered, missing-facts check included. Only where every reader and check had answered."""
+    full = [(e["answer"], rejections.READS.get(r["verdict"], "person")) for e in exam
+            if (r := ans.get("reasons", {}).get(str(e["id"]))) and r.get("facts_checked") and r["readers"]["gemini"]]
+    said = [(a, v) for a, v in full if v != "person"]
+    return (f"answers {len(said)} of {len(full)}, right on {sum(a == v for a, v in said)} of those; {len(full) - len(said)} go to a person; "
+            f"called fine when it was not {sum(v == 'fine' != a for a, v in said)}, good claims called refused {sum(a == 'fine' and v == 'refused' for a, v in said)}, "
+            f"good claims asked a question {sum(a == 'fine' and v == 'depends' for a, v in said)}")
+
+
 def marks(exam: list[dict], got: dict[str, str]) -> dict:
     done = [(e["answer"], got[str(e["id"])]) for e in exam if str(e["id"]) in got]
     return {"answered": len(done), "right": sum(a == b for a, b in done),
@@ -71,6 +82,8 @@ if __name__ == "__main__":
     ans = json.loads(saved.read_text(encoding="utf-8")) if saved.exists() else {"seal": seal, "map": rejections._bank()}
     if ans["seal"] != seal:
         sys.exit("The exam was changed after it was first run.")
+    if "--first" in sys.argv:
+        exam = exam[:int(sys.argv[sys.argv.index("--first") + 1])]
     if "--open" in sys.argv:
         for e in exam:
             print(f"{e['id']:2} want {e['answer']:8}", {k: ans[k].get(str(e['id'])) for k in ("hindsight", "prompt", "words") if k in ans}, e["claim"], "|", e["reason"], "| Hindsight:", ans.get("reasons", {}).get(str(e["id"]), "not kept"))
@@ -99,3 +112,4 @@ if __name__ == "__main__":
             print(f"{'':10} agreed", marks(agreed, ans[name]))
     if ans.get("hindsight") and ans.get("prompt"):
         print("two readers   ", both(exam, ans))
+        print("the app       ", the_app(exam, ans))

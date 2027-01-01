@@ -19,7 +19,7 @@ import rejections  # noqa: E402
 import review  # noqa: E402
 import store  # noqa: E402
 
-HERE, REAL_SECOND = review.A, rejections.second_reader
+HERE, REAL_SECOND, REAL_FACTS = review.A, rejections.second_reader, rejections.missing_facts
 CAMP = {"title": "Yoga Day", "text": "Two hundred of our students did yoga on the college ground on 21 June. " * 3, "quote": "", "reason": ""}
 
 
@@ -56,6 +56,7 @@ def test_the_public_map_names_no_college_and_holds_no_private_detail():
 
 
 def test_building_the_map_counts_colleges_not_sentences_and_refuses_an_invented_quote(monkeypatch):
+    monkeypatch.setattr(build_map, "SINGLES", {})
     monkeypatch.setattr(build_map, "PATTERNS", {"days": ("Outreach", "Days", "Not counted.", "", ["Exclude Yoga Day"])})
     f = [{"kind": "not_counted", "quote": q, "college": c} for q, c in
          (("Exclude Yoga Day", "a.in"), ("Please exclude yoga day.", "a.in"), ("EXCLUDE yoga day!", "b.in"), ("Something else", "b.in"))]
@@ -63,6 +64,12 @@ def test_building_the_map_counts_colleges_not_sentences_and_refuses_an_invented_
     assert (m["patterns"][0]["colleges"], m["patterns"][0]["sentences"], m["repeated"], m["refusals"]) == ([1, 2], 3, 3, 4)
     monkeypatch.setitem(build_map.PATTERNS, "days", ("Outreach", "Days", "Not counted.", "", ["Exclude Sports Day"]))
     with pytest.raises(SystemExit, match="word for word"):
+        build_map.build(f, {})
+    monkeypatch.setattr(build_map, "PATTERNS", {})
+    monkeypatch.setattr(build_map, "SINGLES", {"x": ("G", "N", "R.", "", ["something else"])})
+    assert build_map.build(f, {})["singles"][0]["colleges"] and build_map.build(f, {})["repeated"] == 0
+    monkeypatch.setattr(build_map, "SINGLES", {"x": ("G", "N", "R.", "", ["yoga day"])})
+    with pytest.raises(SystemExit, match="Expected at one college, found at 2"):
         build_map.build(f, {})
 
 
@@ -105,6 +112,7 @@ def test_only_sensible_warnings_are_taken(web):
 @pytest.fixture(autouse=True)
 def _no_real_gemini(monkeypatch):
     monkeypatch.setattr(rejections, "second_reader", lambda claim: None)
+    monkeypatch.setattr(rejections, "missing_facts", lambda claim: [])
 
 
 @pytest.mark.parametrize("hindsight,gemini,shown", [
@@ -169,7 +177,7 @@ def test_asking_shows_the_refusal_on_record_and_fills_memory_once(web, monkeypat
     calls = _answers(monkeypatch, "refused", "days")
     for _ in range(2):
         r = web.post("/api/rejections/ask", json={"claim": "Yoga Day on campus with our students"}).json()
-    assert r["verdict"] == "refused" and r["refusal"]["quotes"] and r["compared"] == 3 and calls == [len(rejections.patterns())]
+    assert r["verdict"] == "refused" and r["refusal"]["quotes"] and r["compared"] == 3 and calls == [len(rejections.known())]
 
 
 @pytest.mark.parametrize("named", ["isbn", "invented", ""])   # not among what was recalled, not on the map, nothing at all
@@ -188,7 +196,7 @@ def test_a_doubt_no_accreditor_is_on_record_as_having_is_not_passed_on(monkeypat
         assert rejections.would_refuse("We held a medical camp")["verdict"] == "unknown"
     _answers(monkeypatch, "cannot_tell", "own_students", ask="Who came?", words="Medical camp.")
     r = rejections.would_refuse("We held a medical camp")
-    assert (r["verdict"], r["ask"], r["refusal"]["id"]) == ("cannot_tell", "Who came?", "own_students")
+    assert (r["verdict"], r["ask"], r["refusal"]["id"]) == ("cannot_tell", rejections.known()["own_students"]["ask"], "own_students")
 
 
 def test_a_doubt_about_a_claim_in_another_script_is_kept(monkeypatch):
@@ -261,7 +269,7 @@ def test_another_hindsight_account_gets_the_map_stored_again(web, monkeypatch):
             return ["days"] if full else []
         monkeypatch.setattr(memory, "recall_refusals", recall)
         assert web.post("/api/rejections/ask", json={"claim": "Yoga Day on campus"}).json()["verdict"] == "refused"
-        assert full == [len(rejections.patterns())]
+        assert full == [len(rejections.known())]
 
 
 def test_a_warning_is_never_described_as_this_colleges_accreditor_or_reviewer(web):
@@ -290,3 +298,121 @@ def test_pressing_twice_warns_once(web):
     ts = [threading.Thread(target=press) for _ in range(8)]
     [t.start() for t in ts], [t.join() for t in ts]
     assert sorted(got) == [200] + [400] * 7 and store.q("SELECT COUNT(*) n FROM rulings")[0]["n"] == 1
+
+
+# ---------------- with no internet ----------------
+def _said(verdict="refused", gemini="refused"):
+    return {"verdict": verdict, "why": "Own students.", "ask": "", "refusal": next(iter(rejections.patterns().values())), "compared": 6, "facts_checked": True,
+            "readers": {"hindsight": {"verdict": "refused", "why": "x"}, "gemini": gemini and {"verdict": gemini, "why": "y"}}}
+
+
+def test_with_no_internet_the_recorded_questions_are_answered_and_no_others(monkeypatch):
+    import rehearse
+    tape = {"recorded": "today"}
+    live = {c: _said("disagree", "fine") if k == 2 else _said() for k, c in enumerate(rejections.EXAMPLES)}
+    assert rehearse.record_claims(tape, rejections.EXAMPLES, live.get) == []
+    monkeypatch.setattr(rejections, "would_refuse", rehearse.recorded_claim(json.loads(json.dumps(tape))))
+    web = TestClient(main.app)
+    assert web.get("/api/rejections").json()["examples"] == rejections.EXAMPLES
+    for c in rejections.EXAMPLES:
+        assert web.post("/api/rejections/ask", json={"claim": f"  {c} "}).json() == live[c]
+    for other in ("Yoga Day celebrated in a village with 200 residents", rejections.EXAMPLES[0] + " and villagers"):
+        r = web.post("/api/rejections/ask", json={"claim": other})
+        assert r.status_code == 502 and r.json()["detail"] == rehearse.NO_CLAIM
+
+
+def test_a_question_is_paid_for_once_and_kept_only_with_both_readers():
+    import rehearse
+    tape, asked = {}, []
+
+    def ask(claim, gemini=None):
+        asked.append(claim)
+        return _said(gemini=gemini)
+    assert rehearse.record_claims(tape, ["a", "b"], ask) == ["a", "b"] and not tape["claims"]["answers"]
+    assert rehearse.record_claims(tape, ["a", "b"], lambda c: ask(c, "refused")) == []
+    assert rehearse.record_claims(tape, ["a", "b"], ask) == [] and asked == ["a", "b"] * 2
+    assert rehearse.record_claims(tape, ["a", "c"], ask, lambda c: False) == ["c"] and len(asked) == 4   # Gemini is silent: nothing is paid
+
+
+def test_answers_about_an_older_map_are_not_played(monkeypatch):
+    import rehearse
+    tape = {}
+    rehearse.record_claims(tape, ["a"], lambda c: _said())
+    monkeypatch.setattr(rejections, "_bank", lambda: "another-map")
+    with pytest.raises(RuntimeError, match="not recorded"):
+        rehearse.recorded_claim(tape)("a")
+
+
+@pytest.mark.parametrize("said,shown", [
+    ("days", "days"), ("days, own_students", "days"), ("own_students and days", "own_students"), ("['days', 'own_students']", "days"),
+    ("Day celebrations and festivals", "days"), ("days (about outreach)", "days"), ("made_up, days", "days"), ("labs, days", "days"),
+    ("", None), ("none", None), ("made_up", None), ("labs", None), ("not one of these days", None), ("general days out", None)])
+def test_hindsight_may_name_two_refusals_but_only_ones_it_was_shown(said, shown):
+    found = [rejections.patterns()[i] for i in ("own_students", "days")]
+    assert (rejections._named(said, found) or {}).get("id") == shown
+
+
+def test_a_claim_that_fits_two_refusals_is_still_refused(monkeypatch):
+    monkeypatch.setattr(memory, "recall_refusals", lambda b, c: ["days", "own_students"])
+    monkeypatch.setattr(memory, "ensure_refusals", lambda *a: None)
+    monkeypatch.setattr(memory, "compare_refusals", lambda *a: {"verdict": "refused", "pattern_id": "days, own_students", "why": "Own students.", "ask": "", "words": "own students"})
+    monkeypatch.setattr(rejections, "second_reader", lambda *a: {"verdict": "refused", "why": "y"})
+    out = rejections.would_refuse(rejections.EXAMPLES[0])
+    assert out["verdict"] == "refused" and out["refusal"]["id"] == "days"
+
+
+def test_the_recorded_examples_belong_to_this_map_and_have_both_readers():
+    import rehearse
+    held = json.loads(rehearse.TAPE.read_text(encoding="utf-8"))["claims"]
+    assert held["map"] == rejections._bank() and set(held["answers"]) == set(rejections.EXAMPLES)
+    assert all(a["readers"]["gemini"] and (a["refusal"] is None or a["refusal"] in rejections.patterns()) for a in held["answers"].values())
+
+
+# ---------------- facts a claim leaves out ----------------
+@pytest.mark.parametrize("hindsight,gemini,gaps,shown", [
+    ("not_refused", "fine", ["own_students"], "cannot_tell"), ("unknown", "fine", ["idle_mou"], "cannot_tell"),
+    ("refused", "refused", ["own_students"], "refused"), ("not_refused", "fine", [], "not_refused"), ("not_refused", "fine", None, "not_refused"),
+    ("refused", "fine", ["own_students"], "disagree"), ("not_refused", None, ["own_students"], "cannot_tell")])
+def test_a_claim_that_leaves_out_the_deciding_fact_gets_our_question(web, monkeypatch, hindsight, gemini, gaps, shown):
+    _answers(monkeypatch, hindsight, "days")
+    monkeypatch.setattr(rejections, "second_reader", lambda c: gemini and {"verdict": gemini, "why": "y"})
+    monkeypatch.setattr(rejections, "missing_facts", lambda c: gaps)
+    r = web.post("/api/rejections/ask", json={"claim": "180 people were trained beside our hostel"}).json()
+    assert r["verdict"] == shown and r["facts_checked"] == (gaps is not None)
+    if shown == "cannot_tell":   # the question and the rule are ours, never the model's
+        p = rejections.known()[gaps[0]]
+        assert (r["ask"], r["refusal"]["rule"]) == (p["ask"], p["rule"]) and p["needs"] in r["why"]
+
+
+def test_a_fact_counts_as_told_only_when_its_words_are_in_the_claim(tmp_path, monkeypatch):
+    sent, said = [], []
+    monkeypatch.setattr(engine, "_ask", lambda data, *a, **k: sent.append(data.decode()) or {"found": said})
+    ask = lambda *f: said.__setitem__(slice(None), [dict(zip(("id", "words", "told"), x)) for x in f]) or REAL_FACTS(  # noqa: E731
+        "Trained 180 villagers for two days, call 9876543210", tmp_path)
+    assert ask(("own_students", "180 Villagers,", True)) == [] and "9876543210" not in sent[0]
+    assert ask(("own_students", "villagers", False)) == ask(("own_students", "", True)) == ask(("own_students", "...", True)) == ["own_students"]
+    assert ask(("own_students", "local residents", True)) == ask(("own_students", "village", True)) == ["own_students"]   # not its words
+    assert ask(("made_up", "", False), ("days", "", False)) == []          # not a refusal with a deciding fact
+    assert ask(("isbn", "", False), ("isbn", "", False)) == ["isbn"]
+    asks = [i for i, p in rejections.known().items() if p["needs"]]
+    assert ask(*((i, "", False) for i in asks[:3])) == asks[:3] and ask(*((i, "", False) for i in asks)) is None   # it listed them all
+    monkeypatch.setattr(engine, "_ask", lambda *a, **k: {"wrong": 1})
+    assert REAL_FACTS("Trained 180 villagers", tmp_path) is None
+
+
+def test_rules_met_at_one_college_are_asked_about_but_stay_off_the_map(web):
+    m = web.get("/api/rejections").json()
+    on_map, single = {p["id"] for p in m["patterns"]}, {p["id"] for p in m["singles"]}
+    assert single and not on_map & single and set(rejections.known()) == on_map | single
+    assert all(len(p["colleges"]) == 1 and not p["protects"] and p["quotes"] for p in m["singles"]) and all(len(p["colleges"]) > 1 for p in m["patterns"])
+    assert all(bool(p["needs"]) == bool(p["ask"]) for p in rejections.known().values())
+    assert web.post("/api/rejections/protect", json={"institution": HERE, "refusal": "idle_mou"}).status_code == 400
+
+
+def test_changing_a_question_does_not_store_the_map_again_but_changing_a_rule_does(monkeypatch):
+    now, m = rejections._bank(), json.loads(json.dumps(rejections._map()))
+    monkeypatch.setattr(rejections, "_map", lambda: m)
+    m["patterns"][0]["ask"] = "Another question?"
+    assert rejections._bank() == now
+    m["patterns"][0]["rule"] = "Another rule."
+    assert rejections._bank() != now

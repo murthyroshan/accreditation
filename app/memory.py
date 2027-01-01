@@ -494,7 +494,7 @@ def ensure_refusals(bank: str, refusals: list[dict]) -> None:
     except Exception:  # noqa: BLE001  already there
         pass
     client().retain_batch(bank_id=bank, items=[
-        {"content": hide_private(f"Accreditors refused this at {len(p['colleges'])} colleges: {p['name']}. {p['rule']} "
+        {"content": hide_private(f"Accreditors refused this at {len(p['colleges'])} college{'s' if len(p['colleges']) > 1 else ''}: {p['name']}. {p['rule']} "
                                  + (f"What does count: {p['counts']} " if p["counts"] else "")
                                  + "In their words: " + " ".join(f'"{q}"' for q in p["quotes"])),
          "context": "a refusal made by college accreditors", "document_id": f"refusal-{p['id']}",

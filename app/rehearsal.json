@@ -1175,5 +1175,86 @@
   "<<reject: All activity reports must feature a physical ink seal and signature from the Head of the Institution; digital signatures and verification codes are no longer accepted as valid substitutes.>>",
   "<<reject: Mixed-audience events must have at least 50% external community residents to qualify as community outreach; any event where college students outnumber external beneficiaries will be rejected.>>",
   "<<reject: Imparting awareness on generic themes should not be considered.>>"
- ]
+ ],
+ "claims": {
+  "map": "accreditation-rejection-map-655b4b7ab0a4",
+  "answers": {
+   "Two doctors tested the eyesight of 130 villagers and gave 48 of them free spectacles": {
+    "verdict": "not_refused",
+    "why": "The provided description concerns the execution of an activity for villagers and does not involve any of the specific criteria—such as counting claims twice, exceeding sanctioned seats, lacking MOU activity, performing internal audits, using data from wrong years, or providing unsigned reports—that accreditors have used to issue refusals in the listed cases.",
+    "ask": "",
+    "refusal": null,
+    "compared": 6,
+    "named": "none",
+    "readers": {
+     "hindsight": {
+      "verdict": "fine",
+      "why": "The provided description concerns the execution of an activity for villagers and does not involve any of the specific criteria—such as counting claims twice, exceeding sanctioned seats, lacking MOU activity, performing internal audits, using data from wrong years, or providing unsigned reports—that accreditors have used to issue refusals in the listed cases."
+     },
+     "gemini": {
+      "verdict": "fine",
+      "why": "Testing the eyesight of villagers and providing spectacles is a health check-up camp and distribution drive for the local community, which constitutes a valid outreach activity rather than a disallowed general awareness talk or an event for own students."
+     }
+    },
+    "facts_checked": true
+   },
+   "Our student won second prize in an inter-college debate": {
+    "verdict": "refused",
+    "why": "Accreditors explicitly exclude inter-college awards as they only consider achievements at the university, state, national, or international level.",
+    "ask": "",
+    "refusal": "local_awards",
+    "compared": 6,
+    "named": "local_awards",
+    "readers": {
+     "hindsight": {
+      "verdict": "refused",
+      "why": "Accreditors explicitly exclude inter-college awards as they only consider achievements at the university, state, national, or international level."
+     },
+     "gemini": {
+      "verdict": "refused",
+      "why": "The student won a second prize in an inter-college debate, which falls under inter-college awards that are explicitly excluded by the guidelines."
+     }
+    },
+    "facts_checked": true
+   },
+   "A three-day training programme attended by six of our teachers": {
+    "verdict": "refused",
+    "why": "The three-day training programme is shorter than the minimum of five days required for teacher training programs to be considered for accreditation.",
+    "ask": "",
+    "refusal": "short_training",
+    "compared": 6,
+    "named": "short_training",
+    "readers": {
+     "hindsight": {
+      "verdict": "refused",
+      "why": "The three-day training programme is shorter than the minimum of five days required for teacher training programs to be considered for accreditation."
+     },
+     "gemini": {
+      "verdict": "refused",
+      "why": "The training programme lasted for only three days, which falls short of the minimum five-day requirement."
+     }
+    },
+    "facts_checked": true
+   },
+   "Yoga Day celebrated on campus with 200 of our own students": {
+    "verdict": "refused",
+    "why": "Accreditors have explicitly ruled that events such as Yoga Day and activities conducted for the benefit of the college's own students do not qualify as outreach programs.",
+    "ask": "",
+    "refusal": "days",
+    "compared": 6,
+    "named": "days",
+    "readers": {
+     "hindsight": {
+      "verdict": "refused",
+      "why": "Accreditors have explicitly ruled that events such as Yoga Day and activities conducted for the benefit of the college's own students do not qualify as outreach programs."
+     },
+     "gemini": {
+      "verdict": "refused",
+      "why": "Day celebrations and festivals like Yoga Day conducted for the college's own students are explicitly excluded from outreach programmes by multiple accreditation rules."
+     }
+    },
+    "facts_checked": true
+   }
+  }
+ }
 }
