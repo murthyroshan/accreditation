@@ -19,3 +19,4 @@ eval/replay.db
 eval/evaluation.db
 data/label_kit/
 app/rehearsal.unfinished.json
+data/real_letters/

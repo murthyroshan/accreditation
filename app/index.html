@@ -662,7 +662,7 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
     <div id="up-drop" class="drop">Drop files, a folder or a ZIP here, or <label class="link">choose files<input type="file" id="up-files" accept=".pdf,.jpg,.jpeg,.png,.zip" multiple hidden></label> or <label class="link">a folder<input type="file" id="up-folder" webkitdirectory hidden></label>
       <div class="muted" id="up-list" style="margin-top:6px">Up to 80 documents, 8 MB each.</div></div>
     <p class="muted" style="margin:10px 0 0">Only one page to check? <a class="link" role="button" tabindex="0" onclick="desk('pre')" onkeydown="if(event.key==='Enter')desk('pre')">Photograph it with a phone</a>.
-      <b>Where files go:</b> each document is sent to Google Gemini to be read. Extracts and the reviewer's reasons go to Hindsight. Remove names, signatures and phone numbers you do not need first.</p>
+      <b>Where files go:</b> each document is sent to Google Gemini to be read. Extracts and the reviewer's reasons go to Hindsight, with email addresses, phone numbers and ID numbers taken out. Names are not taken out, so remove those you do not need first.</p>
     <div class="row" style="margin-top:12px"><button class="primary" id="up-run" disabled>Check these documents</button><span class="muted" id="up-note"></span><span class="err" id="up-err"></span></div></div>
   </div>
   <div id="desk-ready" class="wide hide" style="padding-top:0">
@@ -884,9 +884,18 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
 const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let S = null, cur = null, sel = null;
 const key = () => sessionStorage.getItem("demoKey") || "";
-const api = async (u, body) => { const r = await fetch(u, body ? {method:"POST", headers:{"Content-Type":"application/json", "X-Demo-Key": key()}, body:JSON.stringify(body)} : {});
+// each visitor has their own Judge Lab: the server makes its token, and every lab call sends it
+const labToken = () => sessionStorage.getItem("labToken") || "", labKeep = r => { const t = r.headers.get("X-Lab"); if (t) sessionStorage.setItem("labToken", t); };
+let labOpening = null, labRenewing = false;   // calls made before there is a token wait for the same one
+const labOpen = () => labOpening = labOpening || fetch("/api/lab/examples").then(labKeep).finally(() => { labOpening = null; });
+const api = async (u, body) => { const own = u.startsWith("/api/lab/"); if (own && !labToken()) await labOpen();
+  const had = labToken(), mine = own ? {"X-Lab": had} : {};
+  const r = await fetch(u, body ? {method:"POST", headers:{"Content-Type":"application/json", "X-Demo-Key": key(), ...mine}, body:JSON.stringify(body)} : {headers: mine});
   if (r.status === 401) $("#keybar").classList.remove("hide");
-  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.detail || r.statusText); return j; };
+  const j = await r.json().catch(() => ({}));
+  if (own) { labKeep(r); if (labToken() !== had && !labRenewing) { labRenewing = true; try { await labFresh(); } finally { labRenewing = false; }
+    if (!r.ok) throw new Error("This lab had expired, so a new one was opened. Please try again."); } }
+  if (!r.ok) throw new Error(j.detail || r.statusText); return j; };
 
 async function boot(){
   S = await api("/api/state");
@@ -949,12 +958,12 @@ function card(i){
   let h = `<div class="item ${mem ? "dim" : ""} ${i.id === sel ? "sel" : ""}" style="--i:${Math.min(14, cur.items.indexOf(i))}" data-id="${i.id}" onclick="show(${i.id}, true)"><div class="top"><span class="name">${esc(i.title)}</span>`;
   if (i.defect_class) h += `<span class="chip defect" title="${esc(i.defect_basis)}">${esc(i.defect_label)}</span>`;
   if (i.double_claim) h += `<span class="chip rej" title="${esc(i.double_claim.how)}">Claimed twice</span>`;
-  if (i.resubmission) h += `<span class="chip ${i.resubmission.fixed ? "acc" : "rej"}">Resubmitted · ${i.resubmission.fixed ? "fixed" : "not fixed"}</span>`;
+  if (i.resubmission) h += `<span class="chip ${i.resubmission.fixed ? "acc" : i.resubmission.fixed === false ? "rej" : ""}">Resubmitted · ${i.resubmission.fixed ? "fixed" : i.resubmission.fixed === false ? "not fixed" : "not checked yet"}</span>`;
   if ((i.reason || "").includes(" Also: ")) h += `<span class="chip defect">${(i.reason.split(" Also: ")[1].split(";").length + 1)} defects</span>`;
   h += `<span class="chip metric">${esc(cur.metric)}</span>${dec}${mem ? `<span class="chip mem">from ${esc(i.cited_ruling)}</span>` : ""}</div>`;
   h += `<div class="why">${esc(i.file)}${i.route !== "clean" ? " · " + esc(i.reason) : ""}</div>`;
   if (i.quote && i.route !== "clean") h += `<div class="quote">“${esc(i.quote)}”</div>`;
-  if (i.resubmission) h += `<div class="${i.resubmission.fixed ? "cite" : "note"}"><b>Resubmitted.</b> Returned earlier for ${esc((i.resubmission.defect_label || "a defect").toLowerCase())}${i.resubmission.ruling ? " (" + esc(i.resubmission.ruling) + ")" : ""}: ${i.resubmission.fixed ? "fixed in this version." : "still there in this version."}</div>`;
+  if (i.resubmission) h += `<div class="${i.resubmission.fixed ? "cite" : "note"}"><b>Resubmitted.</b> Returned earlier for ${esc((i.resubmission.defect_label || "a defect").toLowerCase())}${i.resubmission.ruling ? " (" + esc(i.resubmission.ruling) + ")" : ""}: ${i.resubmission.fixed ? "fixed in this version." : i.resubmission.fixed === false ? "still there in this version." : "this version has not been checked yet."}</div>`;
   const j = i.judgement;
   if (mem) h += `<div class="cite"><div class="hj"><i></i><b>Hindsight judged that ${esc(i.cited_ruling)} fits</b>${j && j.confidence ? `<span>${esc(j.confidence)} confidence</span>` : ""}</div>
     ${j && j.why ? `<div>${esc(j.why)}</div>` : ""}
@@ -992,7 +1001,7 @@ async function rule(id, decision, confirmed){
         const li = xs => xs.map(x => `<li>${esc(x.title || x.file)} <span class="muted">(${esc(x.department || "")})</span></li>`).join("");
         let h = `<b>Before this becomes a rule</b>`;
         if (p.would_settle.length) h += `<div>It would also settle ${p.would_settle.length} document(s) that are waiting:</div><ul>${li(p.would_settle)}</ul>`;
-        if (p.already_decided_otherwise.length) h += `<div class="err">You have already decided ${p.already_decided_otherwise.length} similar document(s) the other way:</div><ul>${p.already_decided_otherwise.map(x => `<li>${esc(x.title || x.file)} was ${esc(x.decision)}ed (${esc(x.ruling || "")})</li>`).join("")}</ul>`;
+        if (p.already_decided_otherwise.length) h += `<div class="err">${p.already_decided_otherwise.length} similar document(s) have already been decided the other way:</div><ul>${p.already_decided_otherwise.map(x => `<li>${esc(x.title || x.file)} was ${esc(x.decision)}ed (${esc(x.ruling || "")})</li>`).join("")}</ul>`;
         if (p.conflicting_rulings.length) h += `<div class="err">It disagrees with ${p.conflicting_rulings.map(c => esc(c.id)).join(", ")}. Until one is withdrawn, this defect will always come to you.</div>`;
         h += `<div class="row" style="margin-top:6px"><button class="primary mini" onclick="rule(${id},'${decision}',true)">Save the rule</button><button class="mini" onclick="document.querySelector('#pv-${id}').innerHTML=''">Cancel</button></div>`;
         $("#pv-" + id).innerHTML = `<div class="pv">${h}</div>`; return; } }
@@ -1585,7 +1594,7 @@ const TELE = {learn: ["Learning", "learned"], recall: ["Recalling", "recalled"],
 let teleIn = 0, teleSeen = null, teleOn = false, teleLast = 0; const teleDone = new Set(), rawFetch = window.fetch.bind(window);
 window.fetch = (u, o) => { const s = String(u), hot = !s.includes("/live") && !s.includes("/phone/feed") && ((o && o.method === "POST") || /memory_map|rulebook|learned=1/.test(s));
   if (!hot) return rawFetch(u, o); teleIn++; teleStart(); return rawFetch(u, o).finally(() => { teleIn--; teleLast = Date.now(); }); };
-const teleGet = async () => (await (await rawFetch("/api/hindsight/live")).json()).calls;
+const teleGet = async () => (await (await rawFetch("/api/hindsight/live", {headers: {"X-Lab": labToken()}})).json()).calls;
 async function teleStart(){
   if (teleOn) return; teleOn = true; teleLast = Date.now();
   try { while (teleIn > 0 || Date.now() - teleLast < 5200) { teleDraw(await teleGet()); await new Promise(r => setTimeout(r, 420)); } } catch(e) {}
@@ -1724,9 +1733,10 @@ async function labLoad(state){
     <div class="lab-prov"><span>${esc(r.judge_name)}</span><span>${esc(r.scope === "department" ? r.department : r.scope === "document" ? "This document only" : "Whole college")}</span>
       ${r.active ? `<span class="${r.in_memory ? "" : "mode-fb"}">${r.in_memory ? "in Hindsight" : "not in Hindsight yet"}</span>` : ""}</div></div>`).join("") || `<p class="muted" style="margin:0">Nothing yet. Make the first ruling above.</p>`; }
 function labPick(id){ labTeach = id; labLoad(lab); }
-$("#lab-reset").onclick = e => labDo(e.target, "Clearing", async () => { await labLoad(await api("/api/lab/reset", {}));
+$("#lab-reset").onclick = e => labDo(e.target, "Clearing", async () => labFresh(await api("/api/lab/reset", {})));
+async function labFresh(state){ await labLoad(state);
   $("#lx-text").value = ""; Object.keys(lxWas).forEach(k => delete lxWas[k]); await lxLoad();
-  ["#lx-out", "#lx-res", "#lt-out", "#le-results", "#rc-cols", "#fn-out", "#fn-list", "#circ-out"].forEach(x => $(x).innerHTML = ""); $("#lt-reason").value = ""; $("#rc-note").textContent = ""; });
+  ["#lx-out", "#lx-res", "#lt-out", "#le-results", "#rc-cols", "#fn-out", "#fn-list", "#circ-out"].forEach(x => $(x).innerHTML = ""); $("#lt-reason").value = ""; $("#rc-note").textContent = ""; }
 $("#lt-fill-demo").onclick = () => { $("#lt-reason").value = lab.docs.find(d => d.id === labTeach).role === "teaching"
   ? "Accept reports issued through the college e-office when they are already digitally signed and carry a verification code. A promise to sign later does not count."
   : "Count it. A substantial number of neighbourhood residents took part alongside our students."; };

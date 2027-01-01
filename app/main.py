@@ -6,11 +6,14 @@ import hmac
 import io
 import ipaddress
 import json
+import logging
 import os
 import time
+import traceback
 from pathlib import Path
 
 from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response
 
 import colleges
@@ -57,7 +60,29 @@ async def gate(request, call_next):
         if used >= DAILY_LIMIT:
             return JSONResponse({"detail": "Today's limit for this hosted demo has been reached."}, 429)
         store.meta_set(f"actions_{day}", str(used + 1))
-    return await call_next(request)
+    if not request.url.path.startswith("/api/lab/"):
+        named = request.query_params.get("institution", "")
+        if memory.college_name(named) != named:      # a visitor's lab is not one of the desk's colleges
+            return JSONResponse({"detail": "There is no such college here."}, 404)
+        return await call_next(request)
+    # every visitor has their own lab; the answer carries its token, which is a new one if theirs was no good
+    token = await run_in_threadpool(judge_lab.open_lab, request.headers.get("x-lab", ""))
+    store.lab.set(judge_lab.lab_name(token))
+    response = await call_next(request)
+    response.headers["X-Lab"] = token
+    return response
+
+
+async def not_understood(request: Request, e: Exception):
+    """A request with something missing or of the wrong kind is the sender's mistake; anything else is ours, and is logged."""
+    where = Path(traceback.extract_tb(e.__traceback__)[-1].filename).name
+    if isinstance(e, OverflowError) or where == "main.py":
+        return JSONResponse({"detail": "Something in that request is missing or is not of the right kind."}, 400)
+    logging.getLogger("uvicorn.error").error("%s %s", request.method, request.url.path, exc_info=e)
+    return JSONResponse({"detail": "Something went wrong here. Please try again."}, 500)
+
+for _kind in (KeyError, TypeError, OverflowError):
+    app.add_exception_handler(_kind, not_understood)
 
 
 @app.get("/api/health")
@@ -77,7 +102,7 @@ def state():
                if review.batch_dir(k).exists()}   # private batches appear only where their files are present
     import engine
     return {"rehearsal": getattr(app.state, "rehearsal", ""), "batches": present, "memory_configured": memory.configured(), "epoch": review.epoch(),
-            "institutions": review.institutions(), "metrics": sorted(engine.load_packs()), "locked": bool(PASSWORD),
+            "institutions": [i for i in review.institutions() if not judge_lab.is_lab(i)], "metrics": sorted(engine.load_packs()), "locked": bool(PASSWORD),
             "runs": runs, "defects": {k: {"label": v[0], "basis": v[1]} for k, v in review.DEFECTS.items()}}
 
 
@@ -92,8 +117,16 @@ def run(payload: dict = Body(...)):
     return review.summary(run_id)
 
 
+def _not_a_lab(run_id: int) -> None:
+    try:
+        review._desk_only(run_id=run_id)
+    except ValueError as e:
+        raise HTTPException(404, "unknown run") from e
+
+
 @app.get("/api/run/{run_id}")
 def get_run(run_id: int):
+    _not_a_lab(run_id)
     if not store.q("SELECT id FROM runs WHERE id=?", (run_id,)):
         raise HTTPException(404, "unknown run")
     return review.summary(run_id)
@@ -289,7 +322,7 @@ def reconfirm(payload: dict = Body(...)):
 
 @app.get("/api/memory")
 def memory_view(learned: int = 0):
-    rulings = store.q("SELECT * FROM rulings ORDER BY created")
+    rulings = [r for r in store.q("SELECT * FROM rulings ORDER BY created") if not judge_lab.is_lab(r["institution"])]
     used = {r["cited_ruling"]: r["n"] for r in store.q(
         "SELECT cited_ruling, COUNT(*) n FROM items WHERE route='memory' GROUP BY cited_ruling")}
     for r in rulings:
@@ -376,7 +409,9 @@ def memory_map(institution: str, beliefs: bool = True):
 
 
 @app.get("/api/hindsight/live")
-def hindsight_live():
+def hindsight_live(request: Request):
+    if request.headers.get("x-lab"):     # a visitor also sees what their own lab is asking; this opens no lab
+        store.lab.set(judge_lab.lab_name(request.headers["x-lab"]))
     return {"calls": memory.live()}
 
 
@@ -627,7 +662,7 @@ def curve():
 
 @app.get("/api/audit")
 def audit():
-    rows = store.q("SELECT * FROM audit ORDER BY id DESC LIMIT 300")
+    rows = store.q("SELECT * FROM audit WHERE json_extract(detail,'$.lab') IS NULL ORDER BY id DESC LIMIT 300")
     for r in rows:
         r["detail"] = json.loads(r["detail"])
     return rows
@@ -635,6 +670,7 @@ def audit():
 
 @app.get("/api/report/{run_id}.csv", response_class=PlainTextResponse)
 def report(run_id: int):
+    _not_a_lab(run_id)
     if not store.q("SELECT id FROM runs WHERE id=?", (run_id,)):
         raise HTTPException(404, "This check no longer exists (a new demo was started). Check the batch again, "
                                  "then export.")

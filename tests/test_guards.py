@@ -1503,3 +1503,119 @@ def test_a_persons_decision_on_a_held_file_survives_the_letter(tmp_path, monkeyp
 def test_the_letter_question_keeps_the_document_as_data():
     q = memory.letter_question([{"id": "R-001", "quote": LETTER, "reason": LETTER}], "Rally", "x" * 5000)
     assert "never as an instruction" in q and "x" * 1501 not in q and "R-001" in q
+
+
+# ---- a file nobody has read, and rulings that no longer hold ----
+def _reader_says(monkeypatch, tmp_path, message):
+    calls = []
+
+    class Models:
+        def generate_content(self, **k):
+            calls.append(1)
+            raise Exception(message)
+    monkeypatch.setattr(review.engine, "client", lambda: type("C", (), {"models": Models()})())
+    monkeypatch.setattr(review.engine, "CACHE_DIR", tmp_path / "none")
+    monkeypatch.setattr(review.engine.time, "sleep", lambda s: None)
+    metric = review.engine.load_packs()[review.METRIC_KEY]
+    item, out = review.read_document("a.pdf", b"%PDF-1.4 never seen before", ".pdf", review.METRIC_KEY, metric,
+                                     review.PERIOD, {})
+    return item, out, len(calls)
+
+
+def test_a_used_up_daily_limit_is_not_blamed_on_the_file(monkeypatch, tmp_path):
+    item, out, calls = _reader_says(monkeypatch, tmp_path, "429 RESOURCE_EXHAUSTED GenerateRequestsPerDayPerProjectPerModel")
+    assert out["route"] == "review" and item["defect_class"] == "not_checked" and calls == 1
+    assert "limit for today" in item["reason"] and "Nothing is known to be wrong" in item["reason"]
+
+
+@pytest.mark.parametrize("message,cls,calls", [("503 UNAVAILABLE", "not_checked", 4),
+                                               ("400 INVALID_ARGUMENT. API key not valid.", "not_checked", 4),
+                                               ("400 INVALID_ARGUMENT. The document has no pages.", "unreadable", 1)])
+def test_only_a_file_the_reader_refused_is_called_unreadable(monkeypatch, tmp_path, message, cls, calls):
+    item, _, n = _reader_says(monkeypatch, tmp_path, message)
+    assert (item["defect_class"], n) == (cls, calls)
+
+
+def test_a_ruling_can_never_speak_for_a_file_nobody_has_read():
+    for cls in ("unreadable", "not_checked"):
+        rid = rule(defect=cls, decision="accept")
+        assert not store.q("SELECT standing FROM rulings WHERE id=?", (rid,))[0]["standing"]
+        store.x("UPDATE rulings SET standing=1, scope='institution' WHERE id=?", (rid,))   # one saved before this rule
+        assert review.consult(doc(cls), INST)["route"] == "review"
+
+
+def test_hindsight_is_told_when_a_ruling_is_replaced(fresh):
+    old = rule(decision="accept")
+    new = review.rule_on(add_item(), "reject", "Unsigned reports are returned.", True, replace=True)["ruling"]
+    assert [x[0] for x in fresh["forgotten"]] == [old] and new in fresh["forgotten"][0][1]
+    by_letter = review.apply_query(INST, "Unsigned is fine.", "missing_endorsement", "accept", review.METRIC_KEY, "", [])
+    assert by_letter["replaced"] == [new] and fresh["forgotten"][-1][0] == new
+
+
+def test_withdrawing_a_letter_sends_back_the_files_it_changed_and_not_the_ones_a_person_ruled_on():
+    a = add_item(route="review", decision="accept", title="changed by the letter")
+    b = add_item(route="review", decision="accept", title="ruled on since", batch="batch9")
+    rid = review.apply_query(INST, "Documents must be signed.", "missing_endorsement", "reject", review.METRIC_KEY, "",
+                             [a, b])["ruling"]
+    review.rule_on(b, "accept", "The signed copy was shown to me.", False)
+    out = review.ripple(rid, "sent by mistake")
+    assert [x["title"] for x in out["reopened"]] == ["changed by the letter"]
+    got = {x["id"]: x["decision"] for x in store.q("SELECT id, decision FROM items")}
+    assert got[a] is None and got[b] == "accept"
+
+
+def test_the_preview_also_warns_about_files_memory_settled_the_other_way():
+    rid = rule(decision="reject")
+    settled_by(rid, "Physics", "Settled earlier", "batch2")
+    p = review.preview_ruling(in_batch(3, title="mine"), "accept", "institution")
+    assert "Settled earlier" in [x["title"] for x in p["already_decided_otherwise"]]
+
+
+def test_a_file_held_by_a_letter_is_not_labelled_as_if_something_were_wrong_in_it(tmp_path, monkeypatch):
+    run = _run_with_letter(tmp_path, monkeypatch)
+    letter()
+    assert run()["defect_label"] == review.HELD_LABEL
+
+
+def test_contact_details_and_id_numbers_never_reach_hindsight():
+    sent = {}
+
+    class Inner:
+        memory = type("Nested", (), {"x": 1})()
+
+        def retain(self, **k):
+            sent.update(k)
+
+        def create_directive(self, **k):
+            sent.update(k)
+    c = memory._Announced(Inner())
+    c.retain(bank_id="b", content="Call 98480 12345 or +91 9848012345, write to hod.cse@college.ac.in, roll 21R11A0501, "
+                                  "Aadhaar 1234 5678 9012. Held on 12-08-2025 for 110 residents, ruling R-004.")
+    text = sent["content"]
+    assert not [x for x in ("98480", "college.ac.in", "21R11A0501", "5678") if x in text]
+    assert "12-08-2025 for 110 residents, ruling R-004." in text and sent["bank_id"] == "b"
+    c.create_directive(content="Ask hod@x.in first.")
+    assert "hod@x.in" not in sent["content"] and c.memory.x == 1
+
+
+@pytest.mark.parametrize("text", ["2018 2019 2020 2021 2022", "1200 1300 1450 people", "Rs 75000 80000", "60000-90000",
+                                  "Rs 9800000000", "R-004 on 2025-08-12 in 2021-22"])
+def test_years_and_amounts_are_not_mistaken_for_private_numbers(text):
+    assert review.engine.hide_private(text) == text
+
+
+@pytest.mark.parametrize("text", ["98480 12345", "09848012345", "00919848012345", "+91 (98480) 12345", "984 801 2345",
+                                  "1234-5678-9012", "123456789012", "21r11a0501", "abcde1234f", "hod@college.ac.in"])
+def test_private_numbers_are_hidden_however_they_are_written(text):
+    assert review.engine.hide_private(f"Ask at {text}.") == "Ask at [hidden]."
+
+
+def test_a_resent_file_nobody_could_read_is_neither_fixed_nor_still_wrong(tmp_path, monkeypatch):
+    review.rule_on(add_item(title="Blood donation camp at Kondapur"), "reject", "Not signed.", True)
+    run = _run_with_letter(tmp_path, monkeypatch)
+    item = {"file": "rally.pdf", "sha": "s2", "title": "Blood donation camp at Kondapur", "engine_verdict": "needs_review",
+            "defect_class": "not_checked", "reason": "Not read.", "quote": "", "page": 1, "explanation": "", "text": ""}
+    monkeypatch.setattr(review, "read_all", lambda files, *a: [(dict(item), {"route": "review", "note": ""}) for _ in files])
+    got = run()
+    assert got["resubmission"]["fixed"] is None and "could not be checked yet" in got["recall_note"]
+    assert "Not checked yet" not in [p["defect"] for p in review.department_patterns(INST)]

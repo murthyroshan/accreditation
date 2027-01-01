@@ -60,7 +60,8 @@ goes back to a person, in every department. Hindsight drops what it had learned 
 
 ### Try to break it yourself
 
-The **Judge Lab** hands the memory to a visitor, at a fictional college kept apart from the rest of the demo.
+The **Judge Lab** hands the memory to a visitor, at a fictional college kept apart from the rest of the demo. Every visitor gets their own
+copy, with its own memory, for a day.
 
 - **One letter:** check three files, give Hindsight the accreditor's letter, check them again, then make it forget.
 - **Teach it** a ruling in your own words. The same case in different words is settled from it; look-alikes go to a person.
@@ -316,8 +317,9 @@ is optimistic. Results are in `eval/replay_results.json`.
   Gemini standing in for Hindsight, it held all 5 from the college above and 3 of the other 28. The question was reworded
   after a first try on the same files, so those counts flatter it.
 - **Documents leave the machine.** Each one is sent to Google Gemini to be read. Extracts, titles and the reviewer's
-  reasons are stored in Hindsight Cloud. Remove names, signatures and phone numbers that are not needed before
-  uploading, and get the college's agreement first. The hosted demo holds only fictional documents, openly licensed
+  reasons are stored in Hindsight Cloud. Email addresses, mobile numbers, Aadhaar, PAN and common roll numbers are taken
+  out of the text on its way to Hindsight. People's names are not, and Gemini sees the whole file. Remove what is not
+  needed before uploading, and get the college's agreement first. The hosted demo holds only fictional documents, openly licensed
   photographs, and counts from real files without the college's name.
 
 - **The checker is weaker on real files than on synthetic ones.** It sometimes names a different defect than the
@@ -374,7 +376,7 @@ Press **Run the story** on the first page: three departments, starting from an e
 | `python run.py --check` | Checks Python, the packages and the keys. It never prints a key |
 | `python run.py --phone` | Lets a phone on the same Wi-Fi open the phone check, and nothing else |
 | `python run.py --rehearse` | With no internet: the Judge Lab on recorded Hindsight answers, marked as recorded on screen |
-| `python -m pytest tests -q` | 190 tests, no keys needed |
+| `python -m pytest tests -q` | 242 tests, no keys needed |
 
 Without a Gemini key the shipped batches still work from saved verdicts. Without a Hindsight key, rulings are kept locally
 and nothing is settled from memory.
@@ -421,7 +423,7 @@ and the wording the simulated reviewer rules in.
 <br>
 
 ```
-python -m pytest tests -q              190 tests; Hindsight and the checker are replaced by stand-ins, no keys needed
+python -m pytest tests -q              242 tests; Hindsight and the checker are replaced by stand-ins, no keys needed
 python eval/replay.py                  the four-way replay above (about $5 of Hindsight credit)
 python eval/why_hindsight.py           the twenty cases above (about $1 of Hindsight credit)
 python eval/make_label_kit.py           a page for two people to check our answer sheets, and to compare them

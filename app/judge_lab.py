@@ -6,16 +6,20 @@
 3. Fairness check: find the same situation decided differently for two departments, and settle which stands.
 4. Rule-change day: read a new circular against every ruling, and reopen what no longer holds.
 
-Everything happens at one fictional college with its own memory bank, so nothing a visitor does reaches the rest of
-the demo. There is no local imitation of Hindsight: when memory is out of reach, the lab says so and settles nothing.
+Every visitor gets their own copy of one fictional college for a day, with its own records and its own memory bank, so
+nothing a visitor does reaches another visitor or the rest of the demo. There is no local imitation of Hindsight: when
+memory is out of reach, the lab says so and settles nothing.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
+import secrets
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from datetime import date
 
 import engine
@@ -27,7 +31,10 @@ LAB = "Lakeside College (fictional, Judge Lab)"
 OFFLINE = "Hindsight is not connected, so there is no memory to consult. Nothing was decided."
 MAX_PAIRS = 6   # how many pairs of rulings one fairness check may ask Hindsight about
 MAX_WORDS = 600   # characters in one ruling
-_seeding = threading.Lock()
+DAY = 86400
+MAX_UNTOUCHED = 200
+RECORDS = ("rulings", "fairness_resolutions", "fairness_checks", "circulars", "runs")   # runs last: they mark a lab as one
+_seeding = threading.RLock()
 
 # The lab's documents. Each department is its own batch, as on the review desk.
 SEED_DOCS = [
@@ -142,6 +149,48 @@ SEED_DOCS = [
 ]
 
 
+def lab_name(token: str) -> str:
+    """The name one visitor's lab goes by in the record. Memory is told only the college's own name."""
+    return f"{LAB} visit {hashlib.sha256(token.encode()).hexdigest()[:24]}"
+
+
+def here() -> str:
+    """The lab this request is for."""
+    return store.lab.get() or LAB
+
+
+def is_lab(institution: str) -> bool:
+    return institution.startswith(LAB)
+
+
+def open_lab(token: str) -> str:
+    """The token of the visitor's own lab. One that is missing, malformed, unknown or a day old gets a fresh lab."""
+    with _seeding:
+        if re.fullmatch(r"[0-9a-f]{48}", token) and store.q(
+                "SELECT 1 FROM runs WHERE institution=? AND created>=? LIMIT 1", (lab_name(token), time.time() - DAY)):
+            return token
+        _clean()
+        token = secrets.token_hex(24)
+        _fill(lab_name(token))
+    return token
+
+
+def _clean() -> None:
+    """Remove every lab that is over a day old, and the oldest untouched ones beyond MAX_UNTOUCHED: anyone can open a lab
+    just by looking, and one in which nothing was taught is as good as a new one. Called with the lock held."""
+    store.x("UPDATE runs SET created=0 WHERE institution IN (SELECT institution FROM runs WHERE institution LIKE ? AND "
+            "institution NOT IN (SELECT institution FROM rulings) GROUP BY institution ORDER BY MAX(id) DESC "
+            "LIMIT -1 OFFSET ?)", (LAB + " visit %", MAX_UNTOUCHED))
+    old = "institution LIKE ? AND institution NOT IN (SELECT institution FROM runs WHERE created>=?)"
+    args = (LAB + "%", time.time() - DAY)
+    store.x(f"DELETE FROM items WHERE run_id IN (SELECT id FROM runs WHERE {old})", args)
+    for t in RECORDS:
+        store.x(f"DELETE FROM {t} WHERE {old}", args)
+    store.x("DELETE FROM meta WHERE k LIKE ? AND substr(k,7) NOT IN (SELECT institution FROM runs)",
+            ("round:" + LAB + "%",))
+    store.x("DELETE FROM audit WHERE json_extract(detail,'$.lab') IS NOT NULL AND json_extract(detail,'$.lab') NOT IN (SELECT institution FROM runs)")
+
+
 def _batch(department: str) -> str:
     return review.LAB_PREFIX + re.sub(r"[^a-z]+", "-", department.lower()).strip("-")
 
@@ -149,47 +198,51 @@ def _batch(department: str) -> str:
 def ensure_docs() -> None:
     """Put the lab's documents on record once. They call no model and store nothing in memory."""
     with _seeding:
-        if store.q("SELECT 1 FROM runs WHERE institution=? LIMIT 1", (LAB,)):
-            return
-        for dept in sorted({d["department"] for d in SEED_DOCS}):
-            run_id = store.x("INSERT INTO runs(batch,institution,department,memory_on,created) VALUES(?,?,?,?,?)",
-                             (_batch(dept), LAB, dept, 1, time.time()))
-            for d in (d for d in SEED_DOCS if d["department"] == dept):
-                store.x("INSERT INTO items(run_id,file,sha,title,engine_verdict,defect_class,reason,quote,page,"
-                        "explanation,route,page_text,activity_date) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                        (run_id, d["file"], "lab-" + d["file"], d["title"], "needs_review", d["defect_class"],
-                         review.defect_label(d["defect_class"]), d["quote"], 1, d["explanation"], "review", d["text"],
-                         d["activity_date"]))
+        if not store.q("SELECT 1 FROM runs WHERE institution=? LIMIT 1", (here(),)):
+            _fill(here())
+
+
+def _fill(lab: str) -> None:
+    store.meta_set("round:" + lab, "-" + secrets.token_hex(8))   # never the same memory twice
+    for dept in sorted({d["department"] for d in SEED_DOCS}):
+        run_id = store.x("INSERT INTO runs(batch,institution,department,memory_on,created) VALUES(?,?,?,?,?)",
+                         (_batch(dept), lab, dept, 1, time.time()))
+        for d in (d for d in SEED_DOCS if d["department"] == dept):
+            store.x("INSERT INTO items(run_id,file,sha,title,engine_verdict,defect_class,reason,quote,page,"
+                    "explanation,route,page_text,activity_date) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (run_id, d["file"], "lab-" + d["file"], d["title"], "needs_review", d["defect_class"],
+                     review.defect_label(d["defect_class"]), d["quote"], 1, d["explanation"], "review", d["text"],
+                     d["activity_date"]))
 
 
 def reset() -> dict:
-    """A clean lab for the next visitor: its records go, and it gets a new memory bank. Nothing else is touched."""
+    """This visitor starts over: the lab's records go, and it gets a new memory bank. Nothing else is touched."""
     with _seeding:
-        store.x("DELETE FROM items WHERE run_id IN (SELECT id FROM runs WHERE institution=?)", (LAB,))
-        for t in ("runs", "rulings", "fairness_resolutions", "fairness_checks", "circulars"):
-            store.x(f"DELETE FROM {t} WHERE institution=?", (LAB,))
-        store.meta_set("round:" + LAB, f"-{time.time_ns():x}")   # never the same memory twice
+        store.x("DELETE FROM items WHERE run_id IN (SELECT id FROM runs WHERE institution=?)", (here(),))
+        for t in RECORDS:
+            store.x(f"DELETE FROM {t} WHERE institution=?", (here(),))
+        ensure_docs()
     store.audit("reviewer", "lab_reset")
     return lab_state()
 
 
 def _item(item_id: int) -> dict:
     row = store.q("SELECT i.*, r.department FROM items i JOIN runs r ON r.id=i.run_id WHERE i.id=? AND "
-                  "r.institution=?", (item_id, LAB))
+                  "r.institution=?", (item_id, here()))
     if not row:
         raise ValueError("That document is not in the Judge Lab.")
     return row[0]
 
 
 def _ruling(ruling_id: str) -> dict:
-    row = store.q("SELECT * FROM rulings WHERE id=? AND institution=?", (ruling_id, LAB))
+    row = store.q("SELECT * FROM rulings WHERE id=? AND institution=?", (ruling_id, here()))
     if not row or not row[0]["active"]:
         raise ValueError("That ruling is not active in the Judge Lab.")
     return row[0]
 
 
 def _active() -> list[dict]:
-    return store.q("SELECT * FROM rulings WHERE institution=? AND active=1 ORDER BY created", (LAB,))
+    return store.q("SELECT * FROM rulings WHERE institution=? AND active=1 ORDER BY created", (here(),))
 
 
 def _show(r: dict) -> dict:
@@ -205,14 +258,14 @@ def lab_state() -> dict:
     ensure_docs()
     meta = {d["file"]: d for d in SEED_DOCS}
     rows = store.q("SELECT i.*, r.department FROM items i JOIN runs r ON r.id=i.run_id WHERE r.institution=? "
-                   "ORDER BY i.id", (LAB,))
+                   "ORDER BY i.id", (here(),))
     docs = [{**{k: it[k] or "" for k in ("id", "file", "title", "department", "defect_class", "activity_date",
                                          "explanation", "route", "decision", "cited_ruling", "recall_note")},
              "text": it["page_text"] or "", "defect_label": review.defect_label(it["defect_class"]),
              "role": meta[it["file"]]["role"], "hint": meta[it["file"]]["hint"]} for it in rows]
     return {"institution": LAB, "memory_configured": memory.configured(), "docs": docs,
             "rulings": [_show(r) for r in store.q("SELECT * FROM rulings WHERE institution=? ORDER BY created DESC",
-                                                  (LAB,))],
+                                                  (here(),))],
             "defects": [{"key": k, "label": v[0]} for k, v in review.DEFECTS.items()]}
 
 
@@ -224,7 +277,7 @@ SAMPLE_LETTER = "Imparting awareness on generic themes should not be considered.
 
 
 def letter_state() -> dict:
-    held = [r for r in review.letters_for(LAB) if r["source_file"] == "accreditor letter"]
+    held = [r for r in review.letters_for(here()) if r["source_file"] == "accreditor letter"]
     return {"files": list(LETTER_FILES), "sample": SAMPLE_LETTER, "letter": _show(held[-1]) if held else None}
 
 
@@ -240,7 +293,7 @@ def letter_check(file: str) -> dict:
     letter = letter_state()["letter"]
     if checker == "clean" and letter and not memory.configured():
         raise ValueError(OFFLINE)
-    out = review.against_letters(item, out, LAB)
+    out = review.against_letters(item, out, here())
     if out.get("memory_down"):
         raise ValueError("Hindsight could not compare this file with the letter. " + out["note"].split("look. ")[-1])
     return {"file": file, "title": item["title"], "text": " ".join(item["text"].split()), "checker_passed": checker == "clean",
@@ -263,9 +316,9 @@ def letter_teach(text: str) -> dict:
     store.x("INSERT INTO rulings(id,institution,department,defect_class,decision,reason,quote,source_file,standing,"
             "created,source_explanation,scope,metric,source_text,origin,origin_ref,judge_name) "
             "VALUES(?,?,?,?,?,?,?,?,1,?,?,?,?,?,?,?,?)",
-            (rid, LAB, "", "not_valid_evidence", "reject", text, text, "accreditor letter", time.time(), "",
+            (rid, here(), "", "not_valid_evidence", "reject", text, text, "accreditor letter", time.time(), "",
              "institution", review.METRIC_KEY, "", "accreditor", "Judge Lab letter", "Accreditor"))
-    stored = review.retry_unstored(LAB)
+    stored = review.retry_unstored(here())
     return {"ruling": rid, "retained_in_memory": rid in stored["stored"],
             "memory_error": "; ".join(f["error"] for f in stored["failed"])}
 
@@ -285,9 +338,11 @@ def teach(item_id: int, decision: str, reason: str, scope: str = "institution", 
 
 
 def _consult(doc: dict, backend: str | None = None) -> dict:
+    if not store.q("SELECT 1 FROM rulings WHERE institution=? LIMIT 1", (here(),)):   # do not make a bank just to ask it
+        return {"route": "review", "note": "Nothing recalled from memory for this defect."}
     return review.consult({"title": doc["title"], "defect_class": doc["defect_class"],
                            "reason": review.defect_label(doc["defect_class"]), "explanation": doc["explanation"],
-                           "text": doc["text"]}, LAB, doc["department"], review.METRIC_KEY, backend)
+                           "text": doc["text"]}, here(), doc["department"], review.METRIC_KEY, backend)
 
 
 def evaluate(item_id: int) -> dict:
@@ -341,7 +396,7 @@ def load_samples(files: list[str]) -> dict:
         if f not in SAMPLES:
             raise ValueError("No sample ruling for that document.")
         it = store.q("SELECT i.* FROM items i JOIN runs r ON r.id=i.run_id WHERE r.institution=? AND i.file=?",
-                     (LAB, f))[0]
+                     (here(), f))[0]
         if it["decision"] and store.q("SELECT 1 FROM rulings WHERE id=? AND active=1", (it["cited_ruling"],)):
             continue
         decision, scope, who, why = SAMPLES[f]
@@ -405,7 +460,7 @@ def _race_table(doc: dict) -> dict:
 
 def _race_blind(doc: dict) -> dict:
     """The same Hindsight bank with nothing weighed: whatever ruling recall ranks first is applied."""
-    found = memory.recall_rulings(review.bank_for(LAB), review.consult_query({
+    found = memory.recall_rulings(review.bank_for(here()), review.consult_query({
         **doc, "reason": review.defect_label(doc["defect_class"])}))
     known = {r["id"]: r for r in _active()}
     top = next((known[f["ruling_id"]] for f in found if f["ruling_id"] in known), None)
@@ -460,7 +515,8 @@ def race(doc: dict) -> dict:
         return {"key": key, "name": name, "how": how, **out, "ms": round((time.perf_counter() - t0) * 1000)}
 
     with ThreadPoolExecutor(max_workers=len(RACERS)) as pool:
-        return {"results": list(pool.map(run, RACERS))}
+        racing = [pool.submit(copy_context().run, run, r) for r in RACERS]   # each one in this visitor's lab
+        return {"results": [r.result() for r in racing]}
 
 
 # ---------------- a ruling that comes from a resolution or a circular rather than from one document ----------------
@@ -469,17 +525,17 @@ def _make_standing(like: dict, decision: str, reason: str, source: str, judge_na
     rid = store.next_ruling_id()
     store.x("INSERT INTO rulings(id,institution,department,defect_class,decision,reason,quote,source_file,standing,"
             "created,source_explanation,scope,metric,source_text,judge_name) VALUES(?,?,?,?,?,?,?,?,1,?,?,?,?,?,?)",
-            (rid, LAB, "All departments", like["defect_class"], decision, reason, like.get("quote") or "", source,
+            (rid, here(), "All departments", like["defect_class"], decision, reason, like.get("quote") or "", source,
              time.time(), like.get("source_explanation") or "", "institution", review.METRIC_KEY,
              like.get("source_text") or "", judge_name.strip() or "Reviewer"))
     errors = []
     for r in replaces:
         store.x("UPDATE rulings SET active=0, superseded_by=? WHERE id=?", (rid, r["id"]))
         try:
-            memory.invalidate_ruling(review.bank_for(LAB), r["id"], f"Replaced by ruling {rid}.")
+            memory.invalidate_ruling(review.bank_for(here()), r["id"], f"Replaced by ruling {rid}.")
         except Exception as e:  # noqa: BLE001  the record already stops it being applied; say memory lags behind
             errors.append(f"{r['id']}: {str(e)[:120]}")
-    stored = review.retry_unstored(LAB)
+    stored = review.retry_unstored(here())
     errors += [f"{f['ruling']}: {f['error']}" for f in stored["failed"]]
     return {"ruling": rid, "retained_in_memory": rid in stored["stored"], "memory_errors": errors}
 
@@ -501,9 +557,9 @@ def _opposed() -> list[tuple[dict, dict]]:
 def fairness() -> dict:
     """What the last checks found. Reading this asks Hindsight nothing."""
     checks = {(c["ruling_a"], c["ruling_b"]): c for c in store.q(
-        "SELECT * FROM fairness_checks WHERE institution=?", (LAB,))}
+        "SELECT * FROM fairness_checks WHERE institution=?", (here(),))}
     kept_apart = {(r["ruling_a"], r["ruling_b"]) for r in store.q(
-        "SELECT * FROM fairness_resolutions WHERE institution=? AND action='distinguish'", (LAB,))}
+        "SELECT * FROM fairness_resolutions WHERE institution=? AND action='distinguish'", (here(),))}
     conflicts, different, waiting = [], [], 0
     for a, b in _opposed():
         key = (a["id"], b["id"])
@@ -517,23 +573,23 @@ def fairness() -> dict:
                "defect_label": review.defect_label(a["defect_class"])}
         (conflicts if c["same"] else different).append(row)
     return {"conflicts": conflicts, "different": different, "unchecked": waiting,
-            "resolutions": store.q("SELECT * FROM fairness_resolutions WHERE institution=? ORDER BY id DESC", (LAB,))}
+            "resolutions": store.q("SELECT * FROM fairness_resolutions WHERE institution=? ORDER BY id DESC", (here(),))}
 
 
 def check_fairness() -> dict:
     """Ask Hindsight whether each opposed pair is really the same situation. Each pair is asked about once."""
     done = {(c["ruling_a"], c["ruling_b"]) for c in store.q(
-        "SELECT ruling_a, ruling_b FROM fairness_checks WHERE institution=?", (LAB,))}
+        "SELECT ruling_a, ruling_b FROM fairness_checks WHERE institution=?", (here(),))}
     todo = [(a, b) for a, b in _opposed() if (a["id"], b["id"]) not in done][:MAX_PAIRS]
     if todo and not memory.configured():
         raise ValueError(OFFLINE)
     for a, b in todo:
         try:
-            out = memory.same_situation(review.bank_for(LAB), review.defect_label(a["defect_class"]), a, b)
+            out = memory.same_situation(review.bank_for(here()), review.defect_label(a["defect_class"]), a, b)
         except Exception as e:  # noqa: BLE001
             raise ValueError("Hindsight could not compare these rulings: " + review._clip(str(e), 120)) from e
         store.x("INSERT INTO fairness_checks(institution,ruling_a,ruling_b,same,why,created) VALUES(?,?,?,?,?,?)",
-                (LAB, a["id"], b["id"], int(out["same"]), out["why"], time.time()))
+                (here(), a["id"], b["id"], int(out["same"]), out["why"], time.time()))
     return {**fairness(), "compared": len(todo)}
 
 
@@ -545,8 +601,8 @@ def resolve_fairness(ruling_a: str, ruling_b: str, action: str, reason: str = ""
         raise ValueError("Write the reason first. It becomes part of the record.")
     why, new, changed = reason.strip()[:400], {}, []
     if action == "distinguish":
-        review._remember(LAB, f"The reviewer compared rulings {a['id']} ({a['department']}, {a['decision']}) and "
-                              f"{b['id']} ({b['department']}, {b['decision']}) and kept both. Reason: {why}",
+        review._remember(here(), f"The reviewer compared rulings {a['id']} ({a['department']}, {a['decision']}) and "
+                                 f"{b['id']} ({b['department']}, {b['decision']}) and kept both. Reason: {why}",
                          f"fairness-{a['id']}-{b['id']}", ["ruling_event", "fairness"])
     elif action in ("accept", "reject"):
         winner = a if a["decision"] == action else b
@@ -561,8 +617,9 @@ def resolve_fairness(ruling_a: str, ruling_b: str, action: str, reason: str = ""
     else:
         raise ValueError("Choose accept, reject or distinguish.")
     store.x("INSERT INTO fairness_resolutions(institution,ruling_a,ruling_b,action,reason,new_ruling,judge_name,created) "
-            "VALUES(?,?,?,?,?,?,?,?)", (LAB, *((a["id"], b["id"]) if a["decision"] == "reject" else (b["id"], a["id"])),
-                                        action, why, new.get("ruling", ""), judge_name.strip(), time.time()))
+            "VALUES(?,?,?,?,?,?,?,?)",
+            (here(), *((a["id"], b["id"]) if a["decision"] == "reject" else (b["id"], a["id"])), action, why,
+             new.get("ruling", ""), judge_name.strip(), time.time()))
     store.audit("reviewer", "fairness_resolved", chosen=action, rulings=[a["id"], b["id"]], reason=why, **new)
     return {"action": action, "changed": changed, **new}
 
@@ -606,7 +663,7 @@ def analyze_circular(text: str) -> dict:
     if not memory.configured():
         raise ValueError(OFFLINE)
     try:
-        read = memory.read_circular(review.bank_for(LAB), text, {k: v[0] for k, v in review.DEFECTS.items()}, rulings)
+        read = memory.read_circular(review.bank_for(here()), text, {k: v[0] for k, v in review.DEFECTS.items()}, rulings)
     except Exception as e:  # noqa: BLE001
         raise ValueError("Hindsight could not read the circular: " + review._clip(str(e), 120)) from e
     if not read["changes_rules"] or read["defect_class"] not in review.DEFECTS \
@@ -621,19 +678,19 @@ def analyze_circular(text: str) -> dict:
         {"stands": kept, "falls": fallen}.get(v["verdict"], unsure).append(row)
     files = [{**it, "why": f"Decided under {it['cited_ruling']}, which no longer holds."} for r in fallen for it in store.q(
         "SELECT i.id, i.title, i.decision, i.cited_ruling, r.department FROM items i JOIN runs r ON r.id=i.run_id "
-        "WHERE r.institution=? AND i.cited_ruling=? AND i.decision IS NOT NULL", (LAB, r["id"]))]
+        "WHERE r.institution=? AND i.cited_ruling=? AND i.decision IS NOT NULL", (here(), r["id"]))]
     m = re.search(r"\b[A-Z]{2,}(?:/[A-Za-z0-9-]+){1,3}\b", text)
     out = {"applies": True, "ref": m.group(0) if m else "the circular", "defect_class": read["defect_class"],
            "defect_label": review.defect_label(read["defect_class"]), "decision": read["decision"],
            "summary": read["summary"], "why": read["why"], "stands": kept, "falls": fallen, "unsure": unsure,
            "recheck": files}
     out["circular_id"] = store.x("INSERT INTO circulars(institution,ref,text,analysis,created) VALUES(?,?,?,?,?)",
-                                 (LAB, out["ref"], text, json.dumps(out), time.time()))
+                                 (here(), out["ref"], text, json.dumps(out), time.time()))
     return out
 
 
 def apply_circular(circular_id: int, judge_name: str = "") -> dict:
-    row = store.q("SELECT * FROM circulars WHERE id=? AND institution=?", (circular_id, LAB))
+    row = store.q("SELECT * FROM circulars WHERE id=? AND institution=?", (circular_id, here()))
     if not row:
         raise ValueError("Read the circular first.")
     if row[0]["applied_at"]:

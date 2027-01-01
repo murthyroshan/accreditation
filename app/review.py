@@ -113,6 +113,7 @@ FLAG_CLASS = {
     "citation_not_found": "citation_unverified",
     "low_confidence": "low_confidence",
     "ai_error": "unreadable",
+    "not_checked": "not_checked",
     "out_of_period": "date_outside_period",
     "does_not_match_metric": "not_valid_evidence",
     "internal_beneficiaries": "not_for_community",
@@ -150,8 +151,13 @@ DEFECTS = {
 }
 
 
+# Nobody has read these files, so no ruling, old or new, can speak for the next one. "Not checked" is not a defect at all,
+# so it stays out of the list above, which accreditors' letters and circulars are read against.
+UNREAD = {"unreadable", "not_checked"}
+
+
 def defect_label(cls: str) -> str:
-    return DEFECTS.get(cls, (cls, ""))[0]
+    return "Not checked yet" if cls == "not_checked" else DEFECTS.get(cls, (cls, ""))[0]
 
 
 def epoch() -> str:
@@ -222,6 +228,8 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
     explanation = (item.get("explanation") or "").strip()
     if backend == "naive":
         return _naive_lookup(cls, institution)
+    if cls in UNREAD:
+        return {"route": "review", "note": "This file has not been read, so no earlier ruling is applied to it."}
     if item.get("other_defects"):
         others = ", ".join(defect_label(c).lower() for c in item["other_defects"])
         return {"route": "review", "note": (f"This document has more than one defect: {defect_label(cls).lower()}, "
@@ -348,6 +356,14 @@ def consult(item: dict, institution: str, department: str = "", metric: str = ME
 # What an accreditor may exclude that no check of the file can see: the kind of activity, or whom it was for. Letters
 # about seals, dates or language are left out, because every file is already checked for those.
 LETTER_CLASSES = ("not_valid_evidence", "not_for_community", "beneficiaries_unclear")
+
+
+HELD_LABEL = "A letter may exclude this"
+
+
+def held_by_letter(judgement: dict | None) -> bool:
+    """Nothing is wrong in the file; only what the accreditor wrote stands against it."""
+    return bool(judgement and judgement.get("letter") and judgement.get("applies"))
 
 
 def letters_for(institution: str, metric: str = METRIC_KEY) -> list[dict]:
@@ -767,12 +783,13 @@ def run_batch(batch: str, memory_on: bool) -> int:
         # is decided by the checker's reading of the new file, not by what the document says about itself.
         resub = resubmission_of(item["title"], item["sha"], cfg["institution"], run_id)
         if resub:
-            resub["fixed"] = item["defect_class"] != resub["defect_class"]
-            fixed_text = ("is fixed" if resub["fixed"] else "is still there")
+            unread = item["defect_class"] in UNREAD
+            resub["fixed"] = None if unread else item["defect_class"] != resub["defect_class"]   # None: nobody knows yet
+            fixed_text = ("could not be checked yet" if unread else "is fixed" if resub["fixed"] else "is still there")
             line = (f"Resubmitted: '{resub['title']}' was returned for {resub['defect_label'].lower() or 'a defect'}"
                     + (f" ({resub['ruling']})" if resub["ruling"] else "") + f"; in this version that {fixed_text}.")
             out["note"] = (line + " " + (out.get("note") or "")).strip()
-            if memory_on and BACKEND == "hindsight":
+            if memory_on and BACKEND == "hindsight" and not unread:
                 _remember(cfg["institution"],
                           f"Resubmission at {cfg['institution']} ({cfg['department']}): the document "
                           f"'{resub['title']}', returned for {resub['defect_label'] or 'a defect'}, was sent again; "
@@ -822,6 +839,8 @@ def summary(run_id: int) -> dict:
         it["defect_label"] = defect_label(it["defect_class"]) if it["defect_class"] else ""
         it["belief"] = json.loads(it["belief"]) if it.get("belief") else None
         it["judgement"] = json.loads(it["judgement"]) if it.get("judgement") else None
+        if held_by_letter(it["judgement"]):
+            it["defect_label"] = HELD_LABEL
         it["resubmission"] = json.loads(it["resubmission"]) if it.get("resubmission") else None
         it["double_claim"] = json.loads(it["double_claim"]) if it.get("double_claim") else None
         it["defect_basis"] = DEFECTS.get(it["defect_class"], ("", ""))[1] if it["defect_class"] else ""
@@ -852,10 +871,20 @@ def summary(run_id: int) -> dict:
 
 
 # ---------------- reviewer actions ----------------
+def _desk_only(item_id: int | None = None, ruling_id: str = "", run_id: int | None = None) -> None:
+    """A Judge Lab visitor's documents and rulings answer to that visitor alone, whatever number is asked for."""
+    for r in (store.q("SELECT r.institution FROM items i JOIN runs r ON r.id=i.run_id WHERE i.id=?", (item_id,))
+              if item_id is not None else []) + store.q("SELECT institution FROM rulings WHERE id=?", (ruling_id,)) + (
+              store.q("SELECT institution FROM runs WHERE id=?", (run_id,)) if run_id is not None else []):
+        if memory.college_name(r["institution"]) != r["institution"] and r["institution"] != store.lab.get():
+            raise ValueError("That belongs to another visitor's Judge Lab.")
+
+
 def rule_on(item_id: int, decision: str, reason: str, standing: bool, replace: bool = False,
             scope: str | None = None, judge_name: str = "") -> dict:
     """`scope` says how far the ruling reaches: the whole institution, this department, or this document only.
     `standing` is kept for callers that only say yes or no."""
+    _desk_only(item_id)
     if decision not in ("accept", "reject", "escalate"):
         raise ValueError("decision must be accept, reject or escalate")
     if not reason.strip():
@@ -866,6 +895,8 @@ def rule_on(item_id: int, decision: str, reason: str, standing: bool, replace: b
         raise ValueError("unknown item")
     it = it[0]
     scope = scope or ("institution" if standing else "document")
+    if it["defect_class"] in UNREAD:
+        scope = "document"
     if scope not in SCOPES:
         raise ValueError("scope must be institution, department or document")
     if decision == "escalate":
@@ -920,8 +951,24 @@ def rule_on(item_id: int, decision: str, reason: str, standing: bool, replace: b
                 reason=reason.strip(), scope=scope, metric=metric_key, exception_ruling=bool(explained),
                 retained_in_memory=stored, superseded=[c["id"] for c in conflict] if replace else [],
                 conflicts_with=[c["id"] for c in conflict] if not replace else [], memory_error=err)
+    if conflict and replace:
+        _retire(it["institution"], [c["id"] for c in conflict], rid)
     return {"ruling": rid, "retained_in_memory": stored, "memory_error": err,
             "conflicts_with": [c["id"] for c in conflict], "replaced": bool(conflict and replace)}
+
+
+def _retire(institution: str, replaced: list[str], by: str) -> None:
+    """A replaced ruling stops being applied here at once. Hindsight is told too, or the beliefs it builds would go
+    on resting on a ruling nobody holds any more."""
+    if BACKEND != "hindsight":
+        return
+    for rid in replaced:
+        n, err = 0, ""
+        try:
+            n = memory.invalidate_ruling(bank_for(institution), rid, f"Replaced by ruling {by}.")
+        except Exception as e:  # noqa: BLE001
+            err = str(e)[:160]
+        store.audit("reviewer", "ruling_replaced", ruling=rid, by=by, facts_invalidated_in_memory=n, memory_error=err)
 
 
 def unstored(institution: str | None = None) -> list[dict]:
@@ -969,6 +1016,7 @@ def _unsettle(item_id: int) -> None:
 def undo(item_id: int, reason: str = "") -> None:
     """A reviewer overturns an automatic settlement. The ruling it came from is not applied again until it
     is reconfirmed."""
+    _desk_only(item_id)
     it = store.q("SELECT i.*, r.institution FROM items i JOIN runs r ON r.id=i.run_id WHERE i.id=?", (item_id,))
     if not it or it[0]["route"] != "memory":
         raise ValueError("Only an automatically settled item can be undone.")
@@ -991,6 +1039,7 @@ def undo(item_id: int, reason: str = "") -> None:
 def withdraw(ruling_id: str, reason: str = "") -> dict:
     """Withdraw a ruling. Locally it stops being applied at once. In memory, every fact Hindsight extracted from
     it is invalidated with the reason, so it drops out of recall and the beliefs built on it are recomputed."""
+    _desk_only(ruling_id=ruling_id)
     r = store.q("SELECT * FROM rulings WHERE id=?", (ruling_id,))
     if not r or not r[0]["active"]:
         raise ValueError("unknown or already withdrawn ruling")
@@ -1112,6 +1161,7 @@ def _latest_items(institution: str) -> list[dict]:
 def lookback(ruling_id: str) -> dict:
     """Earlier documents with the same defect that this ruling bears on: ones still waiting for a person, and ones
     already decided the other way. Nothing is changed here; the reviewer decides what to reopen."""
+    _desk_only(ruling_id=ruling_id)
     r = store.q("SELECT * FROM rulings WHERE id=?", (ruling_id,))
     if not r:
         raise ValueError("unknown ruling")
@@ -1144,6 +1194,7 @@ def lookback(ruling_id: str) -> dict:
 
 def reopen(item_id: int, ruling_id: str) -> None:
     """Send an earlier decision back to the reviewer because a later ruling bears on it."""
+    _desk_only(item_id)
     it = store.q("SELECT * FROM items WHERE id=?", (item_id,))
     if not it or not it[0]["decision"]:
         raise ValueError("Only a decided document can be reopened.")
@@ -1172,6 +1223,7 @@ def _resting_on(ruling: dict) -> list[dict]:
 def trace(ruling_id: str = "", item_id: int | None = None) -> dict:
     """The chain behind an automatic decision: the document, Hindsight's judgement, the ruling, and the document and
     words that taught it. With it, every other standing decision that rests on the same ruling."""
+    _desk_only(item_id, ruling_id)
     doc = None
     if item_id is not None:
         rows = store.q("SELECT i.*, r.department, r.batch FROM items i JOIN runs r ON r.id=i.run_id WHERE i.id=?",
@@ -1208,16 +1260,22 @@ def trace(ruling_id: str = "", item_id: int | None = None) -> dict:
 def ripple(ruling_id: str, reason: str = "") -> dict:
     """Withdraw a ruling and send back to a person every standing decision that rests on it. Decisions people made
     themselves are untouched."""
+    _desk_only(ruling_id=ruling_id)
     r = store.q("SELECT * FROM rulings WHERE id=?", (ruling_id,))
     if not r:
         raise ValueError("unknown ruling")
     resting = _resting_on(r[0])
+    if r[0]["origin"] == "accreditor":   # a letter also changes decisions directly; a person looks at those again
+        resting += [it for it in _latest_items(r[0]["institution"])
+                    if it["route"] != "memory" and it["cited_ruling"] == ruling_id and it["decision"]]
     out = withdraw(ruling_id, reason)
     released = _release(r[0])
     for it in resting:
         _unsettle(it["id"])
-        store.x("UPDATE items SET route='review', decision=NULL, decision_reason=NULL, recall_note=? WHERE id=?",
-                (f"Reopened: ruling {ruling_id}, which had settled this document, was withdrawn.", it["id"]))
+        store.x("UPDATE items SET route='review', decision=NULL, decision_reason=NULL, recall_note=?, "
+                "defect_class=COALESCE(NULLIF(defect_class,''),?) WHERE id=?",
+                (f"Reopened: ruling {ruling_id}, which had settled this document, was withdrawn.",
+                 r[0]["defect_class"], it["id"]))
     store.audit("reviewer", "ripple", ruling=ruling_id, reopened=len(resting),
                 departments=sorted({it["department"] for it in resting}))
     return {**out, "released": [{"item_id": it["id"], "title": it["title"], "department": it["department"]}
@@ -1376,7 +1434,7 @@ def _share(r: dict) -> None:
 
 # ---------------- Hindsight speaks first ----------------
 NOTICE_AT = 3   # how often something has to happen before it is a pattern
-_NEVER_A_RULE = {"low_confidence", "unreadable", "citation_unverified", "duplicate_evidence"}
+_NEVER_A_RULE = UNREAD | {"low_confidence", "citation_unverified", "duplicate_evidence"}
 
 
 def _title_ruled(institution: str, ruling_id: str) -> str:
@@ -1718,7 +1776,8 @@ def apply_query(institution: str, text: str, defect_class: str, decision: str, m
         store.x("UPDATE rulings SET active=0, superseded_by=? WHERE id=?", (rid, r))
     changed = []
     for iid in item_ids:
-        it = store.q("SELECT id, file, title, decision FROM items WHERE id=?", (int(iid),))
+        it = store.q("SELECT i.id, i.file, i.title, i.decision FROM items i JOIN runs r ON r.id=i.run_id WHERE i.id=? "
+                     "AND r.institution=?", (int(iid), institution))   # a letter speaks for its own college only
         if not it:
             continue
         it = it[0]
@@ -1747,6 +1806,7 @@ def apply_query(institution: str, text: str, defect_class: str, decision: str, m
         pass
     store.audit("accreditor", "query_applied", ruling=rid, defect=defect_class, decision=decision, metric=metric,
                 changed=[c["file"] for c in changed], replaced=replaced, retained_in_memory=stored)
+    _retire(institution, replaced, rid)
     return {"ruling": rid, "changed": changed, "replaced": replaced, "retained_in_memory": stored,
             "reply": draft_reply(institution, text, rid, defect_class, decision, metric, changed)}
 
@@ -1790,6 +1850,8 @@ def department_patterns(institution: str) -> list[dict]:
     for r in latest.values():
         for x in store.q("SELECT defect_class, route FROM items WHERE run_id=? AND defect_class IS NOT NULL "
                          "AND route IN ('review','memory')", (r["id"],)):
+            if x["defect_class"] in UNREAD:      # no reading, so nothing to hold against the department
+                continue
             k = (r["department"], x["defect_class"])
             row = rows.setdefault(k, {"department": r["department"], "defect": defect_label(x["defect_class"]),
                                       "documents": 0, "settled_from_memory": 0})
@@ -1848,6 +1910,7 @@ def remove_directive(directive_id: int) -> None:
 
 
 def reconfirm(ruling_id: str) -> None:
+    _desk_only(ruling_id=ruling_id)
     r = store.q("SELECT * FROM rulings WHERE id=?", (ruling_id,))
     if not r or not r[0]["active"]:
         raise ValueError("unknown or withdrawn ruling")
@@ -1961,6 +2024,7 @@ FIX = {
     "citation_unverified": "Take the photo again, flat and in good light, or upload the original file.",
     "low_confidence": "Take the photo again, flat and in good light, or upload the original file.",
     "unreadable": "Take the photo again, flat and in good light, or upload the original file.",
+    "not_checked": "Check it again a little later. Nothing is known to be wrong with your file.",
     "date_outside_period": "Submit it in the cycle its date falls in. It cannot count in this one.",
     "not_for_community": "Use evidence of an activity held for people outside the college.",
     "not_valid_evidence": "Submit the signed activity report, or a captioned photo of the activity itself.",
@@ -1971,7 +2035,8 @@ MAX_UPLOAD = 8 * 1024 * 1024
 
 
 def institutions() -> list[str]:
-    known = [r["institution"] for r in store.q("SELECT DISTINCT institution FROM rulings WHERE active=1")]
+    known = [r["institution"] for r in store.q("SELECT DISTINCT institution FROM rulings WHERE active=1")
+             if memory.college_name(r["institution"]) == r["institution"]]
     shipped = {c["institution"] for b, c in BATCHES.items() if batch_dir(b).exists()}
     return sorted(set(known) | shipped | {A})
 
@@ -1998,7 +2063,7 @@ def precheck(name: str, data: bytes, institution: str, department: str, metric_k
     dup = claimed_before(item, institution, after, "")
     resub = resubmission_of(item["title"], item["sha"], institution, after)
     if resub:
-        resub["fixed"] = item["defect_class"] != resub["defect_class"]
+        resub["fixed"] = None if item["defect_class"] in UNREAD else item["defect_class"] != resub["defect_class"]
         dup = None   # sending a returned document again is a resubmission, not a second claim
     # A photographed page is never settled from memory, because the checker may have missed a faint seal. The person
     # holding the paper can look, so they are told what the reviewer rules when it really is missing.
@@ -2009,8 +2074,11 @@ def precheck(name: str, data: bytes, institution: str, department: str, metric_k
     if out.get("cited_ruling"):
         r = store.q("SELECT * FROM rulings WHERE id=?", (out["cited_ruling"],))
         ruling = r[0] if r else None
-    label = defect_label(item["defect_class"]) if item["defect_class"] else ""
-    if out["route"] == "clean":
+    label = HELD_LABEL if held_by_letter(out.get("judgement")) else \
+        defect_label(item["defect_class"]) if item["defect_class"] else ""
+    if item["defect_class"] == "not_checked":
+        outcome, headline = "reviewer_will_look", "Not checked yet. Nothing is known to be wrong with your file."
+    elif out["route"] == "clean":
         outcome, headline = "ready", "Ready to submit. No defect found."
     elif out["route"] == "rule":
         outcome, headline = "will_be_rejected", f"This will be rejected: {label.lower()}."
@@ -2046,12 +2114,14 @@ def precheck(name: str, data: bytes, institution: str, department: str, metric_k
 def preview_ruling(item_id: int, decision: str, scope: str) -> dict:
     """Show the reviewer what making this a standing rule would touch: documents still waiting that it would
     settle, decisions already made the other way, and standing rulings it would contradict."""
+    _desk_only(item_id)
     it = store.q("SELECT i.*, r.institution, r.department, r.batch FROM items i JOIN runs r ON r.id=i.run_id "
                  "WHERE i.id=?", (item_id,))
     if not it:
         raise ValueError("unknown item")
     it = it[0]
-    if decision not in ("accept", "reject") or scope not in ("institution", "department"):
+    if decision not in ("accept", "reject") or scope not in ("institution", "department") \
+            or it["defect_class"] in UNREAD:
         return {"applies": False, "would_settle": [], "already_decided_otherwise": [], "conflicting_rulings": []}
     cls, explained = it["defect_class"], bool((it["explanation"] or "").strip())
     metric_key = BATCHES.get(it["batch"], {}).get("metric", METRIC_KEY)
@@ -2071,7 +2141,7 @@ def preview_ruling(item_id: int, decision: str, scope: str) -> dict:
             row = {"file": x["file"], "department": r["department"], "title": x["title"]}
             if x["route"] == "review" and x["decision"] is None:
                 settle.append(row)
-            elif x["route"] == "review" and x["decision"] in ("accept", "reject") and x["decision"] != decision:
+            elif x["route"] in ("review", "memory") and x["decision"] in ("accept", "reject") and x["decision"] != decision:
                 otherwise.append({**row, "decision": x["decision"], "ruling": x["cited_ruling"]})
     conflicts = []
     if not explained:

@@ -9,10 +9,12 @@ import json
 import sqlite3
 import threading
 import time
+from contextvars import ContextVar
 from pathlib import Path
 
 DB_PATH = Path(__file__).parent / "accreditation.db"
 _lock = threading.Lock()
+lab: ContextVar[str] = ContextVar("lab", default="")   # whose Judge Lab this request is for; empty on the desk
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
@@ -102,13 +104,18 @@ def meta_set(k: str, v: str) -> None:
 
 
 def audit(actor: str, action: str, **detail) -> None:
+    if lab.get():
+        detail["lab"] = lab.get()   # keeps it out of the desk's own trail
     x("INSERT INTO audit(ts,actor,action,detail) VALUES(?,?,?,?)",
       (time.time(), actor, action, json.dumps(detail, ensure_ascii=False)))
 
 
 def next_ruling_id() -> str:
-    n = int(meta_get("ruling_seq", "0")) + 1
-    meta_set("ruling_seq", str(n))
+    with _lock, db() as con:   # read and written together, so two visitors never get the same number
+        row = con.execute("SELECT v FROM meta WHERE k='ruling_seq'").fetchone()
+        n = int(row["v"] if row else 0) + 1
+        con.execute("INSERT OR REPLACE INTO meta(k,v) VALUES('ruling_seq',?)", (str(n),))
+        con.commit()
     return f"R-{n:03d}"
 
 

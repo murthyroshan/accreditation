@@ -15,10 +15,12 @@ import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from datetime import datetime, timezone
 from pathlib import Path
 
-from engine import load_env
+import store
+from engine import hide_private, load_env
 
 load_env()
 DEFAULT_BASE_URL = "https://api.hindsight.ai"
@@ -35,7 +37,7 @@ def on_memory_thread(fn):
     def run(*args, **kwargs):
         if threading.current_thread().name.startswith("hindsight"):
             return fn(*args, **kwargs)          # already there: a memory function calling another one
-        return _MEMORY_THREAD.submit(fn, *args, **kwargs).result()
+        return _MEMORY_THREAD.submit(copy_context().run, fn, *args, **kwargs).result()   # still this visitor's call
     return run
 _ready_banks: set[str] = set()
 
@@ -55,15 +57,16 @@ _OPS = {"retain": "learn", "recall": "recall", "reflect": "judge", "refresh_ment
 
 
 def live(limit: int = 24) -> list[dict]:
-    """The latest real calls to Hindsight: what was asked, whether it has answered, and how long it took."""
+    """The latest real calls to Hindsight: what was asked, whether it has answered, and how long it took. What a Judge Lab
+    visitor asks is shown to that visitor only."""
     with _live_lock:
-        return [dict(e) for e in _live[-limit:]]
+        return [{k: v for k, v in e.items() if k != "lab"} for e in _live if e["lab"] in ("", store.lab.get())][-limit:]
 
 
 def _announce(op: str, about: str) -> dict:
     with _live_lock:
         e = {"n": (_live[-1]["n"] + 1) if _live else 1, "op": op, "about": " ".join(about.split())[:140], "ms": None,
-             "got": "", "at": time.time()}
+             "got": "", "at": time.time(), "lab": store.lab.get()}
         _live.append(e)
         del _live[:-60]
     return e
@@ -93,13 +96,20 @@ def _got(name: str, r) -> str:
 
 
 class _Announced:
-    """The Hindsight client, with each call that matters put on the live list while it runs."""
+    """The Hindsight client. Contact details and ID numbers are taken out of every text on its way there, and each call
+    that matters is put on the live list while it runs."""
 
     def __init__(self, inner):
         self._inner = inner
 
     def __getattr__(self, name):
-        fn = getattr(self._inner, name)
+        inner = getattr(self._inner, name)
+        if not callable(inner):
+            return inner
+
+        def fn(*a, **k):
+            return inner(*a, **{x: hide_private(v) if x in ("content", "query") and isinstance(v, str) else v
+                                for x, v in k.items()})
         if name not in _OPS:
             return fn
 
@@ -150,10 +160,11 @@ MISSION = ("You are the memory of an evidence reviewer for accreditation submiss
 def ensure_bank(bank: str, name: str, models: bool = True) -> None:
     """Create the bank with its missions, and the mental models Hindsight keeps rewriting as rulings arrive. A bank
     made for one visitor does without the models."""
+    models = models and college_name(name) == name
     if bank in _ready_banks:
         return
     try:
-        client().create_bank(bank_id=bank, name=name, mission=MISSION,
+        client().create_bank(bank_id=bank, name=college_name(name), mission=MISSION,
                              retain_mission=TEMPLATE["bank"]["retain_mission"],
                              observations_mission=TEMPLATE["bank"]["observations_mission"])
     except Exception:  # noqa: BLE001  bank already exists, or the server creates it on first write
@@ -165,6 +176,11 @@ def ensure_bank(bank: str, name: str, models: bool = True) -> None:
         except Exception:  # noqa: BLE001  already there
             pass
     _ready_banks.add(bank)
+
+
+def college_name(institution: str) -> str:
+    """The mark that keeps one Judge Lab visitor's college apart from another's is for the record, not for memory."""
+    return re.sub(r" visit [0-9a-f]{24}$", "", institution)
 
 
 def ruling_text(r: dict) -> str:
@@ -179,10 +195,10 @@ def ruling_text(r: dict) -> str:
             if r.get("source_explanation") else " The document gave no explanation for the defect.")
     facts = f" What that document said: \"{r['source_text'][:500]}\"" if r.get("source_text") else ""
     if r.get("origin") == "accreditor":
-        return (f"Accreditor's ruling {r['id']} at {r['institution']}, from a query the accreditor sent "
+        return (f"Accreditor's ruling {r['id']} at {college_name(r['institution'])}, from a query the accreditor sent "
                 f"({r.get('origin_ref') or 'no link'}). Defect: {r['defect_label']}. Documents with this defect are "
                 f"{verb} for the whole institution. The query said: \"{r.get('quote') or ''}\" Standing rule: {r['reason']}")
-    return (f"Reviewer ruling {r['id']} at {r['institution']} ({r['department']}). "
+    return (f"Reviewer ruling {r['id']} at {college_name(r['institution'])} ({r['department']}). "
             f"Defect: {r['defect_label']}. The document '{r['source_title']}' was {verb}.{said} "
             f"Reviewer's reason: {r['reason']} {scope}{facts}")
 
@@ -720,7 +736,7 @@ def invalidate_ruling(bank: str, ruling_id: str, reason: str) -> int:
         if d.get("fact_type") == "observation" or d.get("state") == "invalidated":
             continue
         _run_async(c.memory.update_memory(bank_id=bank, memory_id=d["id"],
-                                          update_memory_request=UpdateMemoryRequest(state="invalidated", reason=reason)))
+                                          update_memory_request=UpdateMemoryRequest(state="invalidated", reason=hide_private(reason))))
         n += 1
     e["ms"], e["got"] = round((time.time() - t) * 1000), f"{n} fact{'' if n == 1 else 's'} dropped"
     return n

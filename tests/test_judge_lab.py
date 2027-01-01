@@ -248,6 +248,7 @@ def test_one_letter_stops_the_same_files_and_forgetting_it_lets_them_pass(bank, 
     monkeypatch.setattr(memory, "letter_covers", lambda b, letters, title, text: bank.calls.append("letter") or {
         "verdict": "still_counts" if "spectacles" in text else "excluded", "ruling_id": letters[0]["id"], "why": "w"})
     web = TestClient(main.app)
+    web.headers["X-Lab"] = web.get("/api/lab/state").headers["X-Lab"]
 
     def check():
         return [web.post("/api/lab/letter/check", json={"file": f}).json() for f in lab.LETTER_FILES]
@@ -260,8 +261,9 @@ def test_one_letter_stops_the_same_files_and_forgetting_it_lets_them_pass(bank, 
     after = check()
     assert [r["passed"] for r in after] == [False, False, True] and after[0]["letter"] == made["ruling"]
     assert all(r["checker_passed"] for r in after)          # the checker did not change its mind; memory did
-    lab.undo_ruling(made["ruling"])
-    assert all(r["passed"] and not r["compared"] for r in check()) and lab.letter_state()["letter"] is None
+    assert web.post("/api/lab/undo_ruling", json={"ruling_id": made["ruling"]}).status_code == 200
+    assert all(r["passed"] and not r["compared"] for r in check())
+    assert web.get("/api/lab/letter").json()["letter"] is None
     assert len(review.shared_rulebook()) == shared
 
 
@@ -283,3 +285,235 @@ def test_the_sample_letter_is_a_sentence_an_accreditor_published():
     assert lab.SAMPLE_LETTER.rstrip(".") in [f["finding"] if "finding" in f else " ".join(map(str, f.values()))
                                             for f in review.findings()] or any(
         lab.SAMPLE_LETTER.rstrip(".") in str(v) for f in review.findings() for v in f.values())
+
+
+# ---- every visitor has their own lab ----
+class Visitor:
+    """One browser: it keeps the token it is given and sends it with every call."""
+    def __init__(self, token=""):
+        self.web = TestClient(main.app, client=("127.0.0.1", 1))
+        self.token = token
+
+    def __call__(self, path, body=None, status=200):
+        r = self.web.request("GET" if body is None else "POST", "/api/lab/" + path, json=body,
+                             headers={"X-Lab": self.token})
+        assert r.status_code == status, r.text
+        self.token = r.headers["X-Lab"]
+        return r.json()
+
+    def doc(self, file):
+        return next(d for d in self("state")["docs"] if d["file"] == file)
+
+    def sees(self):
+        s = self("state")
+        return [s["docs"], s["rulings"], self("letter")["letter"], self("fairness")]
+
+
+@pytest.fixture
+def banks(monkeypatch):
+    """One set of rulings per bank, and a list of every memory call."""
+    held, calls = {}, []
+
+    def on(name, fn):
+        monkeypatch.setattr(memory, name, lambda b, *a, **k: (calls.append(name), fn(b, *a))[1])
+
+    on("ensure_bank", lambda b, *a: None)
+    on("note", lambda b, *a: None)
+    on("retain_ruling", lambda b, r: held.setdefault(b, {}).update({r["id"]: r}))
+    on("invalidate_ruling", lambda b, rid, why: len([held[b].pop(rid)]))
+    on("recall_rulings", lambda b, q: [{"ruling_id": i, "text": "", "score": 0.9} for i in held.get(b, {})])
+    held["calls"] = calls
+    return held
+
+
+def test_two_visitors_do_not_see_each_other(banks):
+    one, two = Visitor(), Visitor()
+    untouched = two.sees()
+    one("letter/teach", {"text": "One's letter."})
+    one("teach", {"item_id": one.doc(TEACH)["id"], "decision": "accept", "reason": "One accepts."})
+    one("samples", {"files": [CSE, MECH]})
+    assert one("fairness/check", {})["conflicts"] and one("evaluate", {"item_id": one.doc(FITS)["id"]})["settled"]
+    assert two.sees() == untouched and one.token != two.token
+    two("letter/teach", {"text": "Two's letter."})
+    two("teach", {"item_id": two.doc(TEACH)["id"], "decision": "reject", "reason": "Two returns."})
+    assert one("letter")["letter"]["reason"] == "One's letter." and two("letter")["letter"]["reason"] == "Two's letter."
+    assert (one.doc(TEACH)["decision"], two.doc(TEACH)["decision"]) == ("accept", "reject")
+    race = [{x["key"]: x["verdict"] for x in v("race", lab.RACE_PRESETS[1])["results"]} for v in (one, two)]
+    assert [r["hindsight"] for r in race] == ["accept", "reject"]   # each race asked its own visitor's memory
+    calls = banks.pop("calls")
+    assert calls and sorted(len(b) for b in banks.values()) == [2, 4]
+    # one visitor cannot reach the other's records by their numbers
+    theirs = one("state")["rulings"][0]["id"]
+    assert "not active" in two("undo_ruling", {"ruling_id": theirs}, 400)["detail"]
+    assert "not in the Judge Lab" in two("evaluate", {"item_id": one.doc(LOOKALIKE)["id"]}, 400)["detail"]
+
+
+def test_a_circular_read_by_one_visitor_cannot_be_applied_by_another(bank):
+    one, two = Visitor(), Visitor()
+    one("samples", {"files": [TEACH]})
+    bank.circular = reading()
+    c = one("circular/analyze", {"text": "Digital signatures are not accepted."})
+    assert "Read the circular first" in two("circular/apply", {"circular_id": c["circular_id"]}, 400)["detail"]
+    assert one("circular/apply", {"circular_id": c["circular_id"]})["ruling"]
+
+
+def test_starting_over_leaves_the_other_visitor_alone(banks):
+    one, two = Visitor(), Visitor()
+    for v in (one, two):
+        v("letter/teach", {"text": "Mine."})
+        v("samples", {"files": [TEACH]})
+    kept, token, bank_of = two.sees(), one.token, lambda v: review.bank_for(lab.lab_name(v.token))
+    before = bank_of(one), bank_of(two)
+    one("reset", {})
+    assert one.token == token and one("state")["rulings"] == [] and one("letter")["letter"] is None
+    assert two.sees() == kept and bank_of(two) == before[1] and bank_of(one) not in before
+
+
+@pytest.mark.parametrize("made_up", ["", "x", "0" * 48, "A" * 48, "0" * 47, "0" * 48 + "0", "%", "' OR 1=1 --", lab.LAB])
+def test_a_made_up_token_gets_a_fresh_lab(banks, made_up):
+    one = Visitor()
+    one("letter/teach", {"text": "Private."})
+    other = Visitor(made_up)
+    docs, rulings, letter, _ = other.sees()
+    assert other.token not in (made_up, one.token) and len(other.token) == 48
+    assert rulings == [] and letter is None and len(docs) == len(lab.SEED_DOCS)
+    assert not {d["id"] for d in docs} & {d["id"] for d in one("state")["docs"]}
+
+
+def test_a_lab_over_a_day_old_is_replaced_and_removed(banks):
+    one, two = Visitor(), Visitor()
+    for v in (one, two):
+        v("letter/teach", {"text": "Mine."})
+    old, name = one.token, lab.lab_name(one.token)
+    store.x("UPDATE runs SET created=created-90000 WHERE institution=?", (name,))
+    assert one("letter")["letter"] is None and one.token != old
+    for t in ("runs", "rulings"):
+        assert not store.q(f"SELECT 1 FROM {t} WHERE institution=?", (name,))
+    assert store.meta_get("round:" + name) is None and name not in str(store.q("SELECT detail FROM audit"))
+    assert store.q("SELECT COUNT(*) n FROM items")[0]["n"] == 2 * len(lab.SEED_DOCS)
+    assert two("letter")["letter"]["reason"] == "Mine."
+
+
+def test_opening_the_lab_asks_memory_nothing(banks):
+    v = Visitor()
+    for path in ("state", "letter", "fairness", "examples"):
+        v(path)
+    assert not v("evaluate", {"item_id": v.doc(FITS)["id"]})["settled"]   # nothing taught, so there is nothing to ask
+    v("letter/check", {"file": lab.LETTER_FILES[0]})
+    v("reset", {})
+    assert banks["calls"] == []
+    v("samples", {"files": [TEACH]})
+    assert banks["calls"][0] == "ensure_bank"
+
+
+def test_what_visitors_do_stays_off_the_desk(banks):
+    v = Visitor()
+    web, before = v.web, None
+    for taught in (False, True):
+        if taught:
+            v("letter/teach", {"text": "Only mine."})
+            v("samples", {"files": [TEACH]})
+            v("evaluate", {"item_id": v.doc(FITS)["id"]})
+        got = [web.get("/api/" + p).json() for p in ("state", "memory", "audit", "overview", "shared_rulebook")]
+        before = before or got
+    assert got == before
+
+
+def test_the_saved_rehearsal_plays_for_two_visitors_at_once(monkeypatch):
+    import json
+
+    import rehearse
+    rehearse.Tape(json.loads(rehearse.TAPE.read_text(encoding="utf-8"))).plug_in(memory, monkeypatch.setattr)
+    visitors = Visitor(), Visitor()
+    for v in visitors:
+        v("samples", {"files": [TEACH]})
+    for v in visitors:
+        assert v("evaluate", {"item_id": v.doc(FITS)["id"]})["settled"]
+        v("reset", {})   # the letter was recorded in a memory holding nothing else
+        assert v("letter/teach", {"text": lab.SAMPLE_LETTER})["retained_in_memory"]
+    for v in visitors:
+        stopped = [not v("letter/check", {"file": f})["passed"] for f in lab.LETTER_FILES]
+        v("undo_ruling", {"ruling_id": v("letter")["letter"]["id"]})
+        assert stopped == [True, True, False] and v("letter")["letter"] is None
+
+
+def test_memory_is_told_the_plain_name_of_the_college():
+    r = {"id": "R-001", "department": "CSE", "defect_label": "No seal", "decision": "accept", "reason": "Yes.",
+         "source_title": "Camp", "scope": "institution"}
+    for origin in ("", "accreditor"):
+        a, b = ({**r, "origin": origin, "institution": i} for i in (lab.LAB, lab.lab_name("0" * 48)))
+        assert memory.ruling_text(a) == memory.ruling_text(b)
+
+
+def test_rulings_made_at_the_same_moment_get_different_numbers():
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(8) as pool:
+        assert len(set(pool.map(lambda _: store.next_ruling_id(), range(40)))) == 40
+
+
+def test_what_one_visitor_asks_hindsight_is_not_shown_to_another():
+    web = TestClient(main.app, client=("127.0.0.1", 1))
+    a, b = web.get("/api/lab/examples").headers["X-Lab"], web.get("/api/lab/examples").headers["X-Lab"]
+    store.lab.set(lab.lab_name(a))
+    memory._announce("recall", "only visitor A asked this")
+    store.lab.set("")
+
+    def seen(path, **h):
+        return "only visitor A asked this" in web.get(path, headers=h).text
+    assert seen("/api/hindsight/live", **{"X-Lab": a})
+    assert not seen("/api/hindsight/live", **{"X-Lab": b}) and not seen("/api/hindsight/live")
+
+
+def test_the_desk_cannot_touch_a_visitors_lab_by_guessing_numbers():
+    web = TestClient(main.app, client=("127.0.0.1", 1))
+    token = web.get("/api/lab/examples").headers["X-Lab"]
+    theirs = lab.lab_name(token)
+    item = store.q("SELECT i.id FROM items i JOIN runs r ON r.id=i.run_id WHERE r.institution=? LIMIT 1", (theirs,))[0]["id"]
+    r = web.post("/api/rule", json={"item_id": item, "decision": "accept", "reason": "x", "standing": True, "scope": "institution"})
+    assert r.status_code == 400 and "another visitor" in r.json()["detail"]
+    assert not store.q("SELECT 1 FROM rulings WHERE institution=?", (theirs,)) and theirs not in review.institutions()
+
+
+def test_a_malformed_request_gets_a_plain_answer_and_a_lab_is_not_one_of_the_desks_colleges():
+    web = TestClient(main.app, client=("127.0.0.1", 1))
+    for path, body in (("/api/rule", {}), ("/api/rule", {"item_id": None}), ("/api/ripple", {}),
+                       ("/api/undo", {"item_id": 10 ** 30}), ("/api/lab/evaluate", {"item_id": 10 ** 30})):
+        assert web.post(path, json=body).status_code == 400, path
+    theirs = lab.lab_name(web.get("/api/lab/examples").headers["X-Lab"])
+    for path in ("/api/handbook.md", "/api/history", "/api/memory_map"):
+        assert web.get(path, params={"institution": theirs}).status_code == 404
+
+
+def test_a_visitors_lab_cannot_be_read_or_changed_from_the_desk_by_any_number():
+    web = TestClient(main.app, client=("127.0.0.1", 1))
+    token = web.get("/api/lab/examples").headers["X-Lab"]
+    theirs = lab.lab_name(token)
+    web.post("/api/lab/letter/teach", json={"text": lab.SAMPLE_LETTER}, headers={"X-Lab": token})
+    run = store.q("SELECT id FROM runs WHERE institution=? LIMIT 1", (theirs,))[0]["id"]
+    item = store.q("SELECT id FROM items WHERE run_id=? LIMIT 1", (run,))[0]["id"]
+    rid = store.q("SELECT id FROM rulings WHERE institution=?", (theirs,))[0]["id"]
+    assert web.get(f"/api/run/{run}").status_code == web.get(f"/api/report/{run}.csv").status_code == 404
+    assert web.post("/api/reconfirm", json={"ruling_id": rid}).status_code == 400
+    review.apply_query(review.A, "Sign everything.", "missing_endorsement", "reject", review.METRIC_KEY, "", [item])
+    assert store.q("SELECT decision FROM items WHERE id=?", (item,))[0]["decision"] is None
+
+
+def test_opening_labs_never_touches_the_desks_audit_trail_and_does_not_grow_without_end(monkeypatch):
+    store.audit("department", "precheck", file="a.pdf")
+    monkeypatch.setattr(lab, "MAX_UNTOUCHED", 5)
+    mine = lab.open_lab("")
+    store.x("INSERT INTO rulings(id,institution,department,defect_class,decision,reason,created) VALUES('R-900',?,'','x','accept','r',1)",
+            (lab.lab_name(mine),))
+    for _ in range(20):
+        last = lab.open_lab("")
+    left = {r["institution"] for r in store.q("SELECT DISTINCT institution FROM runs WHERE institution LIKE ?", (lab.LAB + " visit %",))}
+    assert len(left) <= 7 and lab.lab_name(last) in left and lab.open_lab(mine) == mine   # a lab in use is kept
+    assert store.q("SELECT COUNT(*) n FROM audit WHERE action='precheck'")[0]["n"] == 1
+
+
+def test_the_new_demo_button_works_and_a_visitor_then_gets_a_fresh_lab():
+    web = TestClient(main.app, client=("127.0.0.1", 1))
+    token = web.get("/api/lab/examples").headers["X-Lab"]
+    assert web.post("/api/reset", json={}).status_code == 200
+    again = web.get("/api/lab/state", headers={"X-Lab": token})
+    assert again.headers["X-Lab"] != token and len(again.json()["docs"]) == len(lab.SEED_DOCS)

@@ -247,3 +247,14 @@ def test_the_results_by_set_add_up_to_the_published_totals(db):
     for m in db.get("/api/replay").json()["modes"].values():
         for total, step in (("documents", "documents"), ("reviewer", "reviewer"), ("settled_from_memory", "settled"), ("wrong", "wrong")):
             assert m[total] == sum(s[step] for s in m["steps"])
+
+
+def test_the_recording_that_ships_still_answers_the_whole_demo(monkeypatch, tmp_path, capsys):
+    """Recorded answers are found by the exact question. Any change to what Hindsight is asked shows up here."""
+    monkeypatch.setattr(store, "DB_PATH", tmp_path / "shipped.db")
+    store.init()
+    store.meta_set("epoch", "test")
+    rehearse.Tape(json.loads(rehearse.TAPE.read_text(encoding="utf-8"))).plug_in(memory, monkeypatch.setattr)
+    rehearse.walk()
+    said = capsys.readouterr().out
+    assert rehearse.MISSING not in said and "failed" not in said and said.count("forgotten") == 3

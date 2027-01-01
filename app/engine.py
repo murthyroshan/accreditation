@@ -149,6 +149,21 @@ def audience_check(data: bytes, mime: str, model: str, digest: str) -> dict:
                 _cache_path(digest, model, AUDIENCE_VERSION))
 
 
+class NotChecked(RuntimeError):
+    """The AI reader did not answer. That says nothing about the file, so nothing may be concluded about it."""
+
+
+DAY_LIMIT = ("The AI reader's limit for today is used up, so this file has not been checked. Nothing is known to be wrong "
+             "with it. Check it again after the limit resets.")
+NO_ANSWER = ("The AI reader gave no answer, so this file has not been checked. Nothing is known to be wrong with it. "
+             "Check it again in a few minutes.")
+
+
+def _refused(msg: str) -> bool:
+    """The reader turned this file down. A bad key is also an 'invalid argument', but that is not the file's fault."""
+    return "INVALID_ARGUMENT" in msg and "api key" not in msg.lower()
+
+
 def _ask(data: bytes, mime: str, model: str, system: str, prompt: str, schema: dict, cp: Path) -> dict:
     """One Gemini call about one document, answered from the saved answer when there is one."""
     for known in (cp, SEED_DIR / cp.name):
@@ -176,13 +191,42 @@ def _ask(data: bytes, mime: str, model: str, system: str, prompt: str, schema: d
         except Exception as e:  # noqa: BLE001
             last_err = e
             msg = str(e)
+            if "PerDay" in msg:        # the day's allowance is gone: waiting a few seconds cannot help
+                raise NotChecked(DAY_LIMIT) from e
+            if _refused(msg):          # asking again cannot help
+                break
             # Overload, rate limits and dropped connections are all worth another try, with growing waits;
             # several documents are read at once, so these happen more often than when reading one at a time.
             if attempt < 3:
                 time.sleep((8 if any(s in msg for s in ("429", "RESOURCE_EXHAUSTED")) else 4) * (attempt + 1))
                 continue
             break
-    raise RuntimeError(f"Gemini call failed: {last_err}")
+    if _refused(str(last_err)):
+        raise RuntimeError(f"Gemini call failed: {last_err}")
+    raise NotChecked(NO_ANSWER) from last_err
+
+
+# Email addresses, Indian mobile numbers, Aadhaar and PAN numbers, and JNTU-style roll numbers. Names are not found.
+PRIVATE = re.compile(r"""
+    [\w.+-]+@[\w-]+(?:\.[\w-]+)+
+  | (?<!\d)(?:\(?(?:\+|00)?91\)?[\s-]?|0)?\(?[6-9]\d{4}\)?[\s-]?\d{5}(?!\d)        # 98480 12345
+  | (?<!\d)(?:\(?(?:\+|00)?91\)?[\s-]?|0)?[6-9]\d{2}[\s-]\d{3}[\s-]\d{4}(?!\d)       # 984 801 2345
+  | (?<!\d)(?<!\d{4}[\s-])\d{4}[\s-]?\d{4}[\s-]?\d{4}(?![\s-]?\d)                   # Aadhaar
+  | \b[A-Z]{5}\d{4}[A-Z]\b                                                         # PAN
+  | \b\d{2}[A-Z0-9]{2}[15][A-Z]\d{2}[A-Z0-9]\d\b                                  # roll number
+""", re.X | re.I)
+
+
+def _hide(m: re.Match) -> str:
+    """Years, amounts and round counts look like phone and ID numbers, and the rulings need them."""
+    groups = re.findall(r"\d+", m.group(0))
+    figures = (re.search(r"(?:rs\.?|inr|\u20b9)\s*$", m.string[max(0, m.start() - 5):m.start()], re.I)
+               or len(groups) > 1 and (all(g.endswith("0") for g in groups) or all(re.fullmatch("(19|20)\\d\\d", g) for g in groups)))
+    return m.group(0) if figures else "[hidden]"
+
+
+def hide_private(text: str) -> str:
+    return PRIVATE.sub(_hide, text)
 
 
 # ---------- deterministic checks ----------
@@ -291,6 +335,9 @@ def check_proof(name: str, data: bytes, mime: str, metric_key: str, metric: dict
     seen[digest] = name
     try:
         g = gemini_check(data, mime, metric, model, digest, metric_key)
+    except NotChecked as e:
+        return ProofResult(name, digest, "needs_review", str(e), flags=["not_checked"],
+                           gemini={"error": str(e.__cause__)[:200]})
     except RuntimeError as e:
         return ProofResult(name, digest, "needs_review", "Could not read this file automatically; reviewer to check.",
                            flags=["ai_error"], gemini={"error": str(e)[:200]})
@@ -346,7 +393,11 @@ def check_proof(name: str, data: bytes, mime: str, metric_key: str, metric: dict
         r.reason = "The AI is not confident this proof fits the metric; reviewer to check."
     # 5) nobody looks at a file that passes, so passing needs proof of its own
     if r.verdict == "supports" and rule == "community":
-        ok, why = _audience_shown(data, mime, model, digest)
+        try:
+            ok, why = _audience_shown(data, mime, model, digest)
+        except NotChecked as e:
+            r.verdict, r.flags, r.reason = "needs_review", r.flags + ["not_checked"], str(e)
+            return r
         if not ok:
             r.verdict, r.flags, r.reason = "needs_review", r.flags + ["beneficiaries_unclear"], why
     if r.verdict == "supports" and g.get("document_type") in metric.get("not_enough_alone", []):
@@ -360,6 +411,8 @@ def _audience_shown(data: bytes, mime: str, model: str, digest: str) -> tuple[bo
     that they are there. Anything else, including no answer, goes to a person."""
     try:
         a = audience_check(data, mime, model, digest)
+    except NotChecked:
+        raise
     except (RuntimeError, KeyError):
         return False, "Who benefited could not be checked automatically; reviewer to check."
     if a.get("who_benefited") not in ("people_outside_college", "public_place_outside_campus"):
