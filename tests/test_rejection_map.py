@@ -19,7 +19,7 @@ import rejections  # noqa: E402
 import review  # noqa: E402
 import store  # noqa: E402
 
-HERE = review.A
+HERE, REAL_SECOND = review.A, rejections.second_reader
 CAMP = {"title": "Yoga Day", "text": "Two hundred of our students did yoga on the college ground on 21 June. " * 3, "quote": "", "reason": ""}
 
 
@@ -100,6 +100,43 @@ def test_only_sensible_warnings_are_taken(web):
     assert [say(institution=HERE, refusal="isbn"), say(institution=HERE, refusal="made-up"), say(institution="Nowhere", refusal="days"),
             say(institution=main.judge_lab.lab_name("x"), refusal="days"), say()] == [400] * 5
     assert store.q("SELECT COUNT(*) n FROM rulings")[0]["n"] == 1
+
+
+@pytest.fixture(autouse=True)
+def _no_real_gemini(monkeypatch):
+    monkeypatch.setattr(rejections, "second_reader", lambda claim: None)
+
+
+@pytest.mark.parametrize("hindsight,gemini,shown", [
+    ("refused", "refused", "refused"), ("refused", "fine", "disagree"), ("refused", "depends", "disagree"),
+    ("cannot_tell", "depends", "cannot_tell"), ("cannot_tell", "refused", "disagree"),
+    ("not_refused", "fine", "not_refused"), ("not_refused", "refused", "disagree"), ("refused", None, "refused")])
+def test_the_app_answers_only_when_its_two_readers_agree(web, monkeypatch, hindsight, gemini, shown):
+    _answers(monkeypatch, hindsight, "days", ask="Who came?", words="Yoga Day")
+    monkeypatch.setattr(rejections, "second_reader", lambda claim: gemini and {"verdict": gemini, "why": "its own reason"})
+    r = web.post("/api/rejections/ask", json={"claim": "Yoga Day on campus with our students"}).json()
+    assert r["verdict"] == shown and r["readers"]["hindsight"]["why"] == "w"
+    assert (r["readers"]["gemini"] or {}).get("why") == ("its own reason" if gemini else None)
+    assert not (shown == "disagree" and r["ask"])
+
+
+def test_the_readers_are_compared_even_when_memory_finds_nothing(monkeypatch):
+    _answers(monkeypatch, "refused", "days", found=())
+    monkeypatch.setattr(rejections, "second_reader", lambda claim: {"verdict": "refused", "why": "r"})
+    assert rejections.would_refuse("Yoga Day on campus with our students")["verdict"] == "disagree"
+
+
+def test_the_second_reader_sees_no_phone_number_and_its_absence_or_nonsense_is_no_opinion(tmp_path, monkeypatch):
+    sent = []
+    monkeypatch.setattr(engine, "_ask", lambda data, *a, **k: sent.append(data.decode()) or {"why": "w", "verdict": "fine"})
+    assert REAL_SECOND("Yoga Day, call 9876543210", tmp_path) == {"verdict": "fine", "why": "w"} and "9876543210" not in sent[0]
+    monkeypatch.setattr(engine, "_ask", lambda *a, **k: {"why": "w", "verdict": "maybe"})
+    assert REAL_SECOND("Yoga Day on campus", tmp_path) is None
+
+    def down(*a, **k):
+        raise engine.NotChecked("busy")
+    monkeypatch.setattr(engine, "_ask", down)
+    assert REAL_SECOND("Yoga Day on campus", tmp_path) is None
 
 
 def _answers(monkeypatch, verdict, pid, found=("days", "own_students", "other_metric"), ask="", words=""):

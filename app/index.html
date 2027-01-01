@@ -537,7 +537,7 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
 .rm-eg{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
 .rm-out{margin-top:13px;padding:13px 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card2)}
 .rm-out h4{margin:0 0 5px;font:600 17px/1.3 var(--serif)}.rm-out p{margin:4px 0}
-.rm-out.refused{border-color:#efc3b8;background:#fbe9e4}.rm-out.cannot_tell{border-color:#e9c08f;background:#fdf3e3}
+.rm-out.refused{border-color:#efc3b8;background:#fbe9e4}.rm-out.cannot_tell,.rm-out.disagree{border-color:#e9c08f;background:#fdf3e3}
 .rm-grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
 .rm-filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}.rm-filters button.on{background:var(--ink);color:#fdf9f0;border-color:var(--ink)}
 .rm-scroll{overflow-x:auto}
@@ -736,7 +736,7 @@ button.lab-doc-item:hover{border-color:var(--mem);box-shadow:none}
     <div class="rm-nums" id="rm-nums"></div></div>
   <div id="rm-err" class="banner hide" role="alert" style="margin:0 0 14px"></div>
   <div class="box" id="rm-askbox"><b>Ask before you claim it</b>
-    <p class="muted" style="margin:4px 0 10px">Describe what you want to claim. Hindsight looks for a refusal another college already met, and compares. It is a warning, not a decision.</p>
+    <p class="muted" style="margin:4px 0 10px">Describe what you want to claim. Hindsight finds refusals other colleges already met and compares. Gemini reads your claim separately. You get an answer only when they agree, and it is a warning, not a decision.</p>
     <div class="rm-ask"><textarea id="rm-claim" maxlength="600" aria-label="What you want to claim" placeholder="What was done, where, and for whom"></textarea><button class="primary" id="rm-go">Would this be refused?</button></div>
     <div class="rm-eg" id="rm-eg"></div><div id="rm-out" aria-live="polite"></div></div>
   <div class="rm-grid">
@@ -1407,7 +1407,7 @@ async function rmLoad(){ $("#rm-err").classList.add("hide");
   const most = rm.letters;
   $("#rm-asknote").textContent = `How many of the ${most} colleges were asked for each. Counted by a word search, so these numbers are rough.`;
   $("#rm-asked").innerHTML = rm.asked.map(a => `<div class="rm-bar" title="${esc(a.what)}: ${a.colleges} of ${most} colleges"><span>${esc(a.what)}</span><i style="width:${100 * a.colleges / most}%"></i><span>${a.colleges} of ${most}</span></div>`).join("");
-  $("#rm-how").textContent = `How this was made: we read letters that ${most} colleges had published; ${rm.colleges} of them refuse something. Every sentence was checked word for word against its letter. An AI sorted the refusals into these ${rm.patterns.length} kinds` + (rm.sorting_checked_by_people ? " and people checked the sorting." : ", and people have not checked that sorting yet.") + ` The other ${rm.refusals - rm.repeated} refusals were seen at one college only, or were unclear. The letters have different dates, so a dot says a college met this refusal, not who met it first. ${most} letters are a small sample of India's colleges.`;
+  $("#rm-how").textContent = `How this was made: we read letters that ${most} colleges had published; ${rm.colleges} of them refuse something. Every sentence was checked word for word against its letter. Three AI readers sorted the refusals separately into these ${rm.patterns.length} kinds, and one counts only where two of them agree` + (rm.sorting_checked_by_people ? " and people checked the sorting." : ". People have not checked that sorting yet.") + ` The other ${rm.refusals - rm.repeated} refusals were seen at one college only, or were unclear. The letters have different dates, so a dot says a college met this refusal, not who met it first. ${most} letters are a small sample of India's colleges.`;
   rmDraw(); }
 function rmInst(){ return S.institutions.find(i => i.startsWith("Lakeview")) || S.institutions[0]; }
 function rmDraw(){ const cols = rm.by_college.map((c, k) => k + 1), rows = rm.patterns.filter(p => !rmGroup || p.group === rmGroup);
@@ -1439,10 +1439,11 @@ function rmSide(){ const box = $("#rm-side");
     if (!r.retained_in_memory) alertMsg(`Warning ${r.ruling} is saved, but Hindsight could not store it. Use Store again on the Memory page.`); });
   act($("#rm-undo"), "Withdrawing\u2026", () => api("/api/ripple", {ruling_id: on, reason: "Warning withdrawn on the Rejection Map."}));
   if ($("#rm-desk")) $("#rm-desk").onclick = () => go("precheck"); }
-async function rmAsk(){ const b = $("#rm-go"), box = $("#rm-out"); b.disabled = true; b.textContent = "Hindsight is comparing\u2026"; box.innerHTML = "";
+async function rmAsk(){ const b = $("#rm-go"), box = $("#rm-out"); b.disabled = true; b.textContent = "Two readers are comparing\u2026"; box.innerHTML = "";
   try { const r = await api("/api/rejections/ask", {claim: $("#rm-claim").value}), p = r.refusal;
-    const head = {refused: "Likely to be refused", not_refused: "No known refusal fits this", cannot_tell: "It depends on one thing", unknown: "Nothing like this on the map"}[r.verdict];
-    box.innerHTML = `<div class="rm-out ${esc(r.verdict)}"><h4>${head}</h4><p>${esc(r.why)}</p>${r.ask ? `<p><b>Tell us:</b> ${esc(r.ask)}</p>` : ""}
+    const head = {refused: "Likely to be refused", not_refused: "No known refusal fits this", cannot_tell: "It depends on one thing", unknown: "Nothing like this on the map", disagree: "The two readers disagree. Ask a person"}[r.verdict], g = r.readers.gemini;
+    const word = {refused: "likely refused", fine: "no refusal fits", depends: "depends on a missing fact"}, says = (n, x) => `<p><b>${n}:</b> ${word[x.verdict]}. ${esc(x.why)}</p>`;
+    box.innerHTML = `<div class="rm-out ${esc(r.verdict)}"><h4>${head}</h4>${r.verdict === "disagree" ? "" : `<p>${esc(r.why)}</p>`}${r.verdict === "disagree" ? says("Hindsight", r.readers.hindsight) + says("Gemini", g) : `<p class="muted">${g ? "Two readers answered separately, Hindsight and Gemini, and they agree." : "Only Hindsight answered. The second reader, Gemini, could not be reached."}</p>`}${r.ask ? `<p><b>Tell us:</b> ${esc(r.ask)}</p>` : ""}
       ${p ? `<p class="muted" style="margin-top:8px">Met at ${p.colleges.length} of ${rm.colleges} colleges: <a class="link" role="button" tabindex="0" id="rm-see">${esc(p.name)}</a></p><div class="quote">${esc(p.quotes[0])}</div>` : ""}
       ${r.verdict === "not_refused" || r.verdict === "unknown" ? `<p class="muted">That is not a promise that it will be accepted. The map holds ${rm.patterns.length} kinds of refusal from ${rm.colleges} colleges.</p>` : ""}</div>`;
     if (p) { const see = $("#rm-see"); see.onclick = () => { rmRow = p.id; rmCol = 0; rmGroup = ""; rmLoad(); $("#rm-side").scrollIntoView({behavior: "smooth", block: "center"}); }; see.onkeydown = e => { if (e.key === "Enter") see.onclick(); }; } }

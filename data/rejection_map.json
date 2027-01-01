@@ -2,12 +2,12 @@
  "colleges": 24,
  "letters": 27,
  "refusals": 259,
- "sorted": 201,
- "repeated": 201,
+ "sorted": 197,
+ "repeated": 195,
  "by_college": [
   {
    "refusals": 44,
-   "repeated": 37
+   "repeated": 34
   },
   {
    "refusals": 20,
@@ -15,11 +15,11 @@
   },
   {
    "refusals": 35,
-   "repeated": 20
+   "repeated": 21
   },
   {
    "refusals": 27,
-   "repeated": 17
+   "repeated": 18
   },
   {
    "refusals": 17,
@@ -27,11 +27,11 @@
   },
   {
    "refusals": 11,
-   "repeated": 11
+   "repeated": 8
   },
   {
    "refusals": 11,
-   "repeated": 8
+   "repeated": 10
   },
   {
    "refusals": 11,
@@ -39,11 +39,11 @@
   },
   {
    "refusals": 7,
-   "repeated": 5
+   "repeated": 4
   },
   {
    "refusals": 7,
-   "repeated": 7
+   "repeated": 6
   },
   {
    "refusals": 5,
@@ -58,20 +58,20 @@
    "repeated": 5
   },
   {
-   "refusals": 6,
-   "repeated": 5
-  },
-  {
-   "refusals": 5,
-   "repeated": 5
-  },
-  {
    "refusals": 8,
    "repeated": 5
   },
   {
    "refusals": 8,
    "repeated": 7
+  },
+  {
+   "refusals": 5,
+   "repeated": 4
+  },
+  {
+   "refusals": 6,
+   "repeated": 5
   },
   {
    "refusals": 6,
@@ -99,7 +99,7 @@
   },
   {
    "refusals": 1,
-   "repeated": 1
+   "repeated": 0
   }
  ],
  "sorting_checked_by_people": false,
@@ -120,17 +120,18 @@
     2,
     4,
     5,
-    7,
+    6,
+    8,
     9,
     11,
     12,
     13,
+    14,
     15,
     16,
-    17,
     18
    ],
-   "sentences": 16,
+   "sentences": 17,
    "protects": ""
   },
   {
@@ -148,14 +149,14 @@
     2,
     3,
     5,
-    7,
+    6,
     8,
     9,
     11,
-    13,
-    17
+    15,
+    16
    ],
-   "sentences": 15,
+   "sentences": 16,
    "protects": ""
   },
   {
@@ -179,31 +180,8 @@
     10,
     12
    ],
-   "sentences": 10,
-   "protects": ""
-  },
-  {
-   "id": "own_students",
-   "group": "Outreach",
-   "name": "Events for the college's own students",
-   "rule": "An event for the college's own students is not outreach.",
-   "counts": "Activities for the benefit of the community.",
-   "quotes": [
-    "Kindly note that events conducted for the benefit of their own students not to be included under outreach programs.",
-    "Only extension activities for the benefit of community will be considered."
-   ],
-   "colleges": [
-    1,
-    2,
-    4,
-    6,
-    7,
-    10,
-    13,
-    19
-   ],
    "sentences": 9,
-   "protects": "not_for_community"
+   "protects": ""
   },
   {
    "id": "not_teachers",
@@ -218,12 +196,12 @@
     1,
     4,
     5,
-    6,
     7,
+    8,
     10,
     20
    ],
-   "sentences": 11,
+   "sentences": 12,
    "protects": ""
   },
   {
@@ -241,7 +219,7 @@
     4,
     5,
     9,
-    14,
+    15,
     17
    ],
    "sentences": 9,
@@ -262,7 +240,7 @@
     2,
     4,
     12,
-    13,
+    14,
     16,
     18
    ],
@@ -283,7 +261,7 @@
     3,
     10,
     11,
-    16,
+    14,
     18,
     19
    ],
@@ -312,6 +290,27 @@
    "protects": ""
   },
   {
+   "id": "own_students",
+   "group": "Outreach",
+   "name": "Events for the college's own students",
+   "rule": "An event for the college's own students is not outreach.",
+   "counts": "Activities for the benefit of the community.",
+   "quotes": [
+    "Kindly note that events conducted for the benefit of their own students not to be included under outreach programs.",
+    "Kindly do no consider events conducted for the benefit of own students"
+   ],
+   "colleges": [
+    2,
+    4,
+    7,
+    8,
+    10,
+    19
+   ],
+   "sentences": 6,
+   "protects": "not_for_community"
+  },
+  {
    "id": "same_teacher",
    "group": "Counting twice",
    "name": "The same teacher counted more than once",
@@ -323,10 +322,10 @@
    "colleges": [
     2,
     6,
-    8,
+    7,
     9,
     12,
-    16
+    14
    ],
    "sentences": 6,
    "protects": ""
@@ -345,7 +344,7 @@
     2,
     3,
     4,
-    6
+    7
    ],
    "sentences": 14,
    "protects": ""
@@ -363,7 +362,7 @@
     1,
     2,
     5,
-    7,
+    8,
     9
    ],
    "sentences": 8,
@@ -383,7 +382,7 @@
     2,
     5,
     12,
-    14
+    17
    ],
    "sentences": 7,
    "protects": ""
@@ -404,25 +403,25 @@
     5,
     21
    ],
-   "sentences": 7,
+   "sentences": 5,
    "protects": ""
   },
   {
-   "id": "running_costs",
-   "group": "Money and partners",
-   "name": "Everyday running costs",
-   "rule": "Electricity, cleaning, exam fees and similar costs are not repairs or new buildings.",
-   "counts": "Repairs and maintenance, or new building work, each under its own heading.",
+   "id": "minor_awards",
+   "group": "Awards",
+   "name": "Teacher awards from clubs or private bodies",
+   "rule": "Awards to teachers from clubs, foundations or journals are not counted.",
+   "counts": "Awards from government or government-recognised bodies.",
    "quotes": [
-    "Routine administrative expenses like Magazine Expenses, Supervision charges, Water charges, Cleaning charges etc. cannot be considered."
+    "DVV has not cosnidered awards recieved from rotary."
    ],
    "colleges": [
-    1,
-    2,
-    6,
-    7
+    3,
+    9,
+    15,
+    21
    ],
-   "sentences": 6,
+   "sentences": 7,
    "protects": ""
   },
   {
@@ -437,8 +436,26 @@
    "colleges": [
     1,
     10,
-    14,
+    17,
     22
+   ],
+   "sentences": 5,
+   "protects": ""
+  },
+  {
+   "id": "running_costs",
+   "group": "Money and partners",
+   "name": "Everyday running costs",
+   "rule": "Electricity, cleaning, exam fees and similar costs are not repairs or new buildings.",
+   "counts": "Repairs and maintenance, or new building work, each under its own heading.",
+   "quotes": [
+    "Routine administrative expenses like Magazine Expenses, Supervision charges, Water charges, Cleaning charges etc. cannot be considered."
+   ],
+   "colleges": [
+    1,
+    2,
+    7,
+    8
    ],
    "sentences": 5,
    "protects": ""
@@ -456,7 +473,7 @@
     1,
     3,
     11,
-    15
+    13
    ],
    "sentences": 5,
    "protects": "not_valid_evidence"
@@ -491,8 +508,8 @@
    "colleges": [
     1,
     3,
-    15,
-    24
+    6,
+    13
    ],
    "sentences": 4,
    "protects": ""
@@ -509,44 +526,10 @@
    "colleges": [
     1,
     2,
-    13,
+    16,
     23
    ],
    "sentences": 4,
-   "protects": ""
-  },
-  {
-   "id": "parent_body",
-   "group": "Money and partners",
-   "name": "Money, awards or partners from the same trust",
-   "rule": "Anything given by the college itself, its parent trust or a sister college is not counted.",
-   "counts": "",
-   "quotes": [
-    "Awards from own trust / sister institutions not to be considered."
-   ],
-   "colleges": [
-    5,
-    9,
-    20
-   ],
-   "sentences": 7,
-   "protects": ""
-  },
-  {
-   "id": "minor_awards",
-   "group": "Awards",
-   "name": "Teacher awards from clubs or private bodies",
-   "rule": "Awards to teachers from clubs, foundations or journals are not counted.",
-   "counts": "Awards from government or government-recognised bodies.",
-   "quotes": [
-    "DVV has not cosnidered awards recieved from rotary."
-   ],
-   "colleges": [
-    3,
-    17,
-    21
-   ],
-   "sentences": 6,
    "protects": ""
   },
   {
@@ -579,7 +562,7 @@
    "colleges": [
     4,
     5,
-    15
+    13
    ],
    "sentences": 4,
    "protects": ""
@@ -596,7 +579,24 @@
    "colleges": [
     1,
     4,
-    14
+    17
+   ],
+   "sentences": 4,
+   "protects": ""
+  },
+  {
+   "id": "same_mou",
+   "group": "Counting twice",
+   "name": "The same partnership counted more than once",
+   "rule": "An agreement that runs for several years is counted once.",
+   "counts": "Each agreement, once.",
+   "quotes": [
+    "Kindly note that if the MoU is for three years viz 2018-2020, it shall be counted only once."
+   ],
+   "colleges": [
+    1,
+    6,
+    22
    ],
    "sentences": 4,
    "protects": ""
@@ -612,10 +612,26 @@
    ],
    "colleges": [
     3,
-    6,
+    7,
     11
    ],
    "sentences": 4,
+   "protects": ""
+  },
+  {
+   "id": "parent_body",
+   "group": "Money and partners",
+   "name": "Money, awards or partners from the same trust",
+   "rule": "Anything given by the college itself, its parent trust or a sister college is not counted.",
+   "counts": "",
+   "quotes": [
+    "Awards from own trust / sister institutions not to be considered."
+   ],
+   "colleges": [
+    5,
+    20
+   ],
+   "sentences": 6,
    "protects": ""
   },
   {
@@ -629,7 +645,7 @@
    ],
    "colleges": [
     3,
-    8
+    6
    ],
    "sentences": 5,
    "protects": ""
@@ -646,38 +662,6 @@
    "colleges": [
     1,
     12
-   ],
-   "sentences": 3,
-   "protects": ""
-  },
-  {
-   "id": "same_mou",
-   "group": "Counting twice",
-   "name": "The same partnership counted more than once",
-   "rule": "An agreement that runs for several years is counted once.",
-   "counts": "Each agreement, once.",
-   "quotes": [
-    "Kindly note that if the MoU is for three years viz 2018-2020, it shall be counted only once."
-   ],
-   "colleges": [
-    1,
-    22
-   ],
-   "sentences": 3,
-   "protects": ""
-  },
-  {
-   "id": "same_paper",
-   "group": "Counting twice",
-   "name": "The same publication counted more than once",
-   "rule": "One publication is counted once, even with several authors from the college.",
-   "counts": "Each publication, once.",
-   "quotes": [
-    "kindly note that multiple counting of the same publication with same ISSN number by the same or different author should be counted as one ."
-   ],
-   "colleges": [
-    1,
-    14
    ],
    "sentences": 3,
    "protects": ""
@@ -725,7 +709,7 @@
    ],
    "colleges": [
     3,
-    8
+    6
    ],
    "sentences": 2,
    "protects": "not_valid_evidence"

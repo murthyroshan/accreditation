@@ -1,0 +1,154 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "colleges": [
+  {
+   "refusals": 44,
+   "unanswered": 0,
+   "also_sent_elsewhere": 16,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 35,
+   "unanswered": 10,
+   "also_sent_elsewhere": 6,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 27,
+   "unanswered": 0,
+   "also_sent_elsewhere": 14,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 20,
+   "unanswered": 0,
+   "also_sent_elsewhere": 11,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 17,
+   "unanswered": 0,
+   "also_sent_elsewhere": 9,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 11,
+   "unanswered": 0,
+   "also_sent_elsewhere": 6,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 11,
+   "unanswered": 0,
+   "also_sent_elsewhere": 8,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 11,
+   "unanswered": 0,
+   "also_sent_elsewhere": 2,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 8,
+   "unanswered": 0,
+   "also_sent_elsewhere": 4,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 8,
+   "unanswered": 0,
+   "also_sent_elsewhere": 4,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 8,
+   "unanswered": 0,
+   "also_sent_elsewhere": 0,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 7,
+   "unanswered": 0,
+   "also_sent_elsewhere": 4,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 7,
+   "unanswered": 0,
+   "also_sent_elsewhere": 5,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 7,
+   "unanswered": 0,
+   "also_sent_elsewhere": 3,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 6,
+   "unanswered": 0,
+   "also_sent_elsewhere": 1,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 6,
+   "unanswered": 0,
+   "also_sent_elsewhere": 4,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 5,
+   "unanswered": 0,
+   "also_sent_elsewhere": 4,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 5,
+   "unanswered": 0,
+   "also_sent_elsewhere": 1,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 5,
+   "unanswered": 0,
+   "also_sent_elsewhere": 1,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 4,
+   "unanswered": 0,
+   "also_sent_elsewhere": 1,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 2,
+   "unanswered": 0,
+   "also_sent_elsewhere": 2,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 2,
+   "unanswered": 0,
+   "also_sent_elsewhere": 1,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 2,
+   "unanswered": 0,
+   "also_sent_elsewhere": 0,
+   "made_up_matched": 0
+  },
+  {
+   "refusals": 1,
+   "unanswered": 1,
+   "also_sent_elsewhere": 0,
+   "made_up_matched": 0
+  }
+ ],
+ "refusals": 259,
+ "also_sent_elsewhere": 107,
+ "made_up_asked": 240,
+ "made_up_matched": 0,
+ "unanswered": 11
+}

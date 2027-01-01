@@ -48,8 +48,8 @@ it compares every file that would pass, and one the letter may exclude goes to a
 ### The Rejection Map: one college's refusal warns the others
 
 Accreditors refuse the same things at college after college, and each finds out alone. We read letters that 27 colleges had
-published; 24 refuse something. Of 259 refusals, 201 (78%) are of a kind that at least two of those colleges met: awards below
-university level at 13 colleges, certificates for taking part at 10, events for the college's own students at 8.
+published; 24 refuse something. Of 259 refusals, 195 (75%) are of a kind that at least two of those colleges met: awards below
+university level at 14 colleges, certificates for taking part at 10, one event split into many at 8.
 
 - **See it:** one dot for each college and refusal, with the accreditor's words. Colleges are numbers, never names.
 - **Ask first:** describe a claim, and Hindsight compares it with the refusals it holds. A refusal it names that is not on the
@@ -328,12 +328,25 @@ is optimistic. Results are in `eval/replay_results.json`.
   fictional reports in the Judge Lab, and was right on all three both times. On 33 real and synthetic files that passed, tried with
   Gemini standing in for Hindsight, it held all 5 from the college above and 3 of the other 28. The question was reworded
   after a first try on the same files, so those counts flatter it.
-- **The Rejection Map is small and its sorting is not checked by people yet.** An AI read every refusal and sorted it. Code
-  checked that each sentence is in its letter, word for word. 27 letters, all published by the colleges themselves, are not a
-  fair sample of India's colleges. The letters have different dates, so the map shows that colleges met the same refusal,
-  not that one could have been warned by another in time. How well Hindsight warns about a new claim has
-  not been measured properly. While it was being built, 14 live tries gave 10 right answers, and it was changed after the
-  misses. The version here was right on the next 6, five of them new. We wrote all of those claims knowing the map.
+- **The Rejection Map is small and its sorting is not checked by people yet.** Three AI readers sorted every refusal
+  separately, two of them without seeing the first sorting, and a kind is kept where two agree. Any two gave the same answer
+  on 91 to 95% of refusals (`python eval/sorting_check.py`), but AI models can share a mistake. Code checked that each
+  sentence is in its letter, word for word. 27 letters, all published by the colleges themselves, are not a fair sample of
+  India's colleges. The letters have different dates, so the map shows that colleges met the same refusal, not that one
+  could have been warned by another in time.
+- **A stricter count is lower.** With one college hidden at a time and no kinds to lean on, Gemini found the same refusal in
+  another college's letter for 107 of 259 (41%), and for none of 240 made-up ones (`python eval/hide_one.py`). The first
+  version matched 58 made-up ones, so a second, stricter question was added. It also turns down some real matches.
+- **On new claims, Hindsight alone is no better than a plain prompt.** AI agents that never saw the map wrote three sealed
+  exams of 20 claims, and for each a second agent agreed with every answer. No person has checked them. Hindsight got 15, 18
+  and 14 right. One plain prompt holding the whole map got 18, 17 and 16. Matching words got 9, 10 and 9
+  (`python eval/map_exam.py`). Of the 30 claims that should be refused, Hindsight called none fine and the prompt called 3
+  fine. Of the 21 good ones, Hindsight refused 4 and the prompt 1.
+- **So the app answers only when two readers agree.** Hindsight does not always answer the same when asked twice. Hindsight and
+  Gemini now read a claim separately, and when they differ the app shows both reasons and says to ask a person. This rule was
+  found by looking at the first two exams, so only the third tests it fairly: it answered 16 of 20 and was right on 14 (88%).
+  We had set 90% as the target beforehand, so it just missed. Both wrong answers said that no refusal fits when a deciding
+  fact was missing.
 - **Documents leave the machine.** Each one is sent to Google Gemini to be read. Extracts, titles and the reviewer's
   reasons are stored in Hindsight Cloud. Email addresses, mobile numbers, Aadhaar, PAN and common roll numbers are taken
   out of the text on its way to Hindsight. People's names are not, and Gemini sees the whole file. Remove what is not
@@ -394,7 +407,7 @@ Press **Run the story** on the first page: three departments, starting from an e
 | `python run.py --check` | Checks Python, the packages and the keys. It never prints a key |
 | `python run.py --phone` | Lets a phone on the same Wi-Fi open the phone check, and nothing else |
 | `python run.py --rehearse` | With no internet: the Judge Lab on recorded Hindsight answers, marked as recorded on screen |
-| `python -m pytest tests -q` | 264 tests, no keys needed |
+| `python -m pytest tests -q` | 274 tests, no keys needed |
 
 Without a Gemini key the shipped batches still work from saved verdicts. Without a Hindsight key, rulings are kept locally
 and nothing is settled from memory.
@@ -441,7 +454,7 @@ and the wording the simulated reviewer rules in.
 <br>
 
 ```
-python -m pytest tests -q              264 tests; Hindsight and the checker are replaced by stand-ins, no keys needed
+python -m pytest tests -q              274 tests; Hindsight and the checker are replaced by stand-ins, no keys needed
 python eval/replay.py                  the four-way replay above (about $5 of Hindsight credit)
 python eval/why_hindsight.py           the twenty cases above (about $1 of Hindsight credit)
 python eval/build_map.py                the Rejection Map (needs the private letters; the result is in data/)

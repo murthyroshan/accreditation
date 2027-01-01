@@ -164,13 +164,13 @@ def _refused(msg: str) -> bool:
     return "INVALID_ARGUMENT" in msg and "api key" not in msg.lower()
 
 
-def _ask(data: bytes, mime: str, model: str, system: str, prompt: str, schema: dict, cp: Path) -> dict:
+def _ask(data: bytes, mime: str, model: str, system: str, prompt: str, schema: dict, cp: Path, tries: int = 4) -> dict:
     """One Gemini call about one document, answered from the saved answer when there is one."""
     for known in (cp, SEED_DIR / cp.name):
         if known.exists():
             return json.loads(known.read_text(encoding="utf-8")) | {"cached": True}
     last_err = None
-    for attempt in range(4):  # retry on overload / rate limit
+    for attempt in range(tries):  # retry on overload / rate limit
         try:
             t0 = time.perf_counter()
             resp = client().models.generate_content(
@@ -197,7 +197,7 @@ def _ask(data: bytes, mime: str, model: str, system: str, prompt: str, schema: d
                 break
             # Overload, rate limits and dropped connections are all worth another try, with growing waits;
             # several documents are read at once, so these happen more often than when reading one at a time.
-            if attempt < 3:
+            if attempt < tries - 1:
                 time.sleep((8 if any(s in msg for s in ("429", "RESOURCE_EXHAUSTED")) else 4) * (attempt + 1))
                 continue
             break

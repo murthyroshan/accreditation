@@ -4,8 +4,8 @@
 
 Reads the private findings (eval/read_letters.py) and the private sorting of each refusal into a pattern, and writes
 data/rejection_map.json, which is public. That file never names a college: each has only a number, and the quotes are
-short general sentences, checked here word for word against the letters. The sorting was done by an AI that read every
-refusal; people are still to check it, and the file says so.
+short general sentences, checked here word for word against the letters. Three AI readers sorted the refusals separately and
+a kind is kept where two agree (eval/sorting_check.py); people are still to check it, and the file says so.
 """
 import hashlib
 import json
@@ -49,7 +49,7 @@ PATTERNS = {
         "", ["Activities claimed in 7.1.10 cannot be again claimed in this question."]),
     "own_students": ("Outreach", "Events for the college's own students", "An event for the college's own students is not outreach.",
         "Activities for the benefit of the community.", ["Kindly note that events conducted for the benefit of their own students not to be included under outreach programs.",
-         "Only extension activities for the benefit of community will be considered."]),
+         "Kindly do no consider events conducted for the benefit of own students"]),
     "days": ("Outreach", "Day celebrations and festivals", "Yoga Day, Women's Day, national days and festivals are not counted as outreach.",
         "", ["Exclude National festivals, Days celebrations like Yoga day, Women\u2019s day etc.,"]),
     "awareness": ("Outreach", "General awareness programmes, talks and seminars", "Spreading awareness of a general theme is not counted as outreach, whether by a talk, a seminar or a rally.",
@@ -133,7 +133,8 @@ def build(findings: list[dict], sorting: dict[str, list[str]]) -> dict:
         rows.append({"id": pid, "group": group, "name": name, "rule": rule, "counts": counts, "quotes": quotes,
                      "colleges": sorted(number[c] for c in at[pid]), "sentences": count[pid], "protects": PROTECTS.get(pid, "")})
     rows.sort(key=lambda r: (-len(r["colleges"]), -r["sentences"], r["name"]))
-    shared = {r["id"] for r in rows if len(r["colleges"]) > 1}
+    rows = [r for r in rows if len(r["colleges"]) > 1]      # a repeat needs two colleges
+    shared = {r["id"] for r in rows}
     asked = [f for f in findings if f["kind"] == "proof_missing"]
     return {"colleges": len(order), "letters": len({f["college"] for f in findings}), "refusals": len(refused),
             "sorted": sum(any(k) for v in by_college.values() for k in v),
